@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>星芒節奏</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,#1b2450 0%,#0b1029 45%,#05070f 100%);
+  color:#f3ead2;min-height:100vh;
+  padding:10px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.wrap{max-width:520px;margin:0 auto}
+header{text-align:center;padding:4px 0 8px}
+h1{margin:0;font-size:30px;letter-spacing:.35em;text-indent:.35em;
+  background:linear-gradient(180deg,#ffe9a8,#f5c542 55%,#b8860b);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(245,197,66,.35))}
+.sub{margin-top:2px;font-size:12px;letter-spacing:.5em;text-indent:.5em;color:#8fa3d9}
+.hud{display:flex;gap:8px;margin:8px 0}
+.stat{flex:1;background:rgba(20,28,64,.72);border:1px solid rgba(245,197,66,.35);
+  border-radius:12px;padding:6px 4px;text-align:center}
+.stat .k{font-size:11px;color:#9db1e3;letter-spacing:.2em}
+.stat .v{font-size:20px;font-weight:700;color:#ffe9a8;font-variant-numeric:tabular-nums;line-height:1.25}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#37c8f5,#f5c542,#ff6fa5)}
+.stage{position:relative;border-radius:18px;overflow:hidden;
+  border:1px solid rgba(245,197,66,.45);
+  box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 60px rgba(30,50,140,.35);
+  background:#070b1e}
+canvas{display:block;width:100%;height:min(62vh,560px);min-height:420px;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:20px;background:rgba(5,8,22,.78);backdrop-filter:blur(3px);z-index:3}
+.overlay[hidden]{display:none}
+.overlay h2{margin:0;font-size:26px;letter-spacing:.25em;text-indent:.25em;color:#ffe9a8}
+.overlay p{margin:0;font-size:14px;line-height:1.8;color:#c9d4f5}
+.keys{display:flex;gap:8px}
+.keys span{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;font-weight:800;font-size:18px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35)}
+.keys span:nth-child(1){color:#37c8f5}.keys span:nth-child(2){color:#ff6fa5}
+.keys span:nth-child(3){color:#f5c542}.keys span:nth-child(4){color:#a78bfa}
+.diff{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:10px 20px;
+  border:1px solid rgba(245,197,66,.6);background:rgba(20,28,64,.85);color:#ffe9a8;font-weight:700}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(180deg,#ffd968,#e8a81c);color:#3a2703;border-color:#ffe9a8;
+  font-size:18px;padding:12px 38px;box-shadow:0 6px 22px rgba(245,197,66,.4)}
+.diff button.on{background:linear-gradient(180deg,#ffd968,#e8a81c);color:#3a2703}
+.controls{display:flex;gap:8px;margin-top:10px}
+.controls button{flex:1}
+.grade{font-size:76px;font-weight:900;line-height:1;color:#ffd968;
+  text-shadow:0 0 34px rgba(245,197,66,.75)}
+.result{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 26px;font-size:15px;color:#c9d4f5}
+.result b{color:#ffe9a8;font-variant-numeric:tabular-nums}
+.foot{text-align:center;font-size:12px;color:#7286b8;margin-top:10px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>星芒節奏</h1>
+    <div class="sub">STARLIGHT RHYTHM</div>
+  </header>
+
+  <div class="hud">
+    <div class="stat"><div class="k">分數</div><div class="v" id="score">0</div></div>
+    <div class="stat"><div class="k">連擊</div><div class="v" id="combo">0</div></div>
+    <div class="stat"><div class="k">準確率</div><div class="v" id="acc">—</div></div>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+
+    <div class="overlay" id="startOv">
+      <h2>♪ 星芒之歌 ♪</h2>
+      <p>音符落到判定線時，按下對應按鍵<br>或直接點按該軌道</p>
+      <div class="keys"><span>D</span><span>F</span><span>J</span><span>K</span></div>
+      <div class="diff">
+        <button id="diffN" class="on">普通</button>
+        <button id="diffH">困難</button>
+      </div>
+      <button class="primary" id="startBtn">開始演奏</button>
+      <p style="font-size:12px;color:#7286b8">全曲約 45 秒・音樂由程式即時合成</p>
+    </div>
+
+    <div class="overlay" id="endOv" hidden>
+      <div class="grade" id="grade">S</div>
+      <div class="result">
+        <span>分數 <b id="rScore">0</b></span>
+        <span>最高連擊 <b id="rCombo">0</b></span>
+        <span>完美 <b id="rPerfect">0</b></span>
+        <span>好 <b id="rGood">0</b></span>
+        <span>失誤 <b id="rMiss">0</b></span>
+        <span>準確率 <b id="rAcc">0%</b></span>
+      </div>
+      <button class="primary" id="againBtn">再來一首</button>
+      <button id="menuBtn">回主選單</button>
+    </div>
+
+    <div class="overlay" id="pauseOv" hidden>
+      <h2>暫停中</h2>
+      <button class="primary" id="resumeBtn">繼續演奏</button>
+      <button id="quitBtn">結束本曲</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="pauseBtn">⏸ 暫停</button>
+    <button id="muteBtn">🔊 音效開</button>
+  </div>
+  <div class="foot">鍵盤 D / F / J / K（或 ← ↓ ↑ →）・手機點按軌道<br>完美 ±70ms・好 ±140ms</div>
+</div>
+
+<script>
+"use strict";
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var LANES=4,COLORS=["#37c8f5","#ff6fa5","#f5c542","#a78bfa"],KEYS=["D","F","J","K"];
+var BPM=132,BEAT=60/BPM,BARS=24,COUNTIN=4*BEAT;
+var DURATION=COUNTIN+BARS*4*BEAT+1.2;
+var APPROACH=1.55; // seconds a note is visible falling
+
+var state="menu"; // menu | playing | paused | ended
+var difficulty="normal";
+var notes=[],events=[],evIdx=0;
+var score=0,combo=0,maxCombo=0,nPerfect=0,nGood=0,nMiss=0,judged=0;
+var laneFlash=[0,0,0,0],judgeText="",judgeColor="#fff",judgeAt=-9,particles=[];
+var stars=[];
+for(var i=0;i<90;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,p:Math.random()*6.28});
+
+var AC=null,master=null,muted=false,startAt=0,schedTimer=null;
+
+function $(id){return document.getElementById(id)}
+function fmt(n){return n.toLocaleString("en-US")}
+
+/* ---------- chart & music generation ---------- */
+// Am – F – C – G, roots & chord tones (Hz)
+var CHORDS=[
+  {root:110.00,tones:[220.00,261.63,329.63,440.00]},
+  {root:87.31, tones:[174.61,220.00,261.63,349.23]},
+  {root:130.81,tones:[261.63,329.63,392.00,523.25]},
+  {root:98.00, tones:[196.00,246.94,293.66,392.00]}
+];
+var LANE_SEQ=[0,2,1,3,2,0,3,1,1,3,0,2,3,1,2,0,2,3,1,0,0,1,3,2];
+
+function buildSong(){
+  notes=[];events=[];
+  var step=BEAT/4,seq=0;
+  for(var bar=0;bar<BARS;bar++){
+    var ch=CHORDS[bar%4],barT=COUNTIN+bar*4*BEAT;
+    var intense=bar>=8&&bar<20;
+    // rhythm section
+    for(var b=0;b<4;b++){
+      events.push({t:barT+b*BEAT,kind:"kick"});
+      events.push({t:barT+b*BEAT+BEAT/2,kind:"hat"});
+      events.push({t:barT+b*BEAT,kind:"bass",f:ch.root*(b===3?1.5:1)});
+    }
+    for(var s=0;s<8;s++)
+      events.push({t:barT+s*BEAT/2,kind:"arp",f:ch.tones[s%4]*2});
+    // chart notes (also the lead melody)
+    var steps;
+    if(difficulty==="hard") steps=intense?[0,2,4,6,8,10,12,14]:[0,4,6,8,12,14];
+    else steps=intense?[0,4,6,8,12,14]:[0,4,8,12];
+    if(bar===BARS-1)steps=[0,4,8,12];
+    for(var j=0;j<steps.length;j++){
+      var lane=LANE_SEQ[seq%LANE_SEQ.length];seq++;
+      var t=barT+steps[j]*step;
+      var f=ch.tones[lane]*2;
+      notes.push({t:t,lane:lane,hit:false,missed:false});
+      events.push({t:t,kind:"lead",f:f});
+    }
+  }
+  // count-in clicks
+  for(var c=0;c<4;c++)events.push({t:c*BEAT,kind:"click",hi:c===3});
+  events.sort(function(a,b){return a.t-b.t});
+}
+
+/* ---------- audio ---------- */
+function ensureAudio(){
+  if(AC)return;
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  master=AC.createGain();master.gain.value=muted?0:0.9;master.connect(AC.destination);
+}
+function tone(f,t,dur,type,vol,slideTo){
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
+}
+function noise(t,dur,vol,hp){
+  var len=Math.max(1,AC.sampleRate*dur|0),buf=AC.createBuffer(1,len,AC.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=AC.createBufferSource();src.buffer=buf;
+  var f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=hp;
+  var g=AC.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(master);src.start(t);
+}
+function playEvent(e){
+  var t=startAt+e.t;
+  if(e.kind==="kick")tone(150,t,0.16,"sine",0.55,45);
+  else if(e.kind==="hat")noise(t,0.05,0.10,7000);
+  else if(e.kind==="bass")tone(e.f,t,BEAT*0.92,"triangle",0.30);
+  else if(e.kind==="arp")tone(e.f,t,0.16,"sine",0.055);
+  else if(e.kind==="lead"){tone(e.f,t,0.34,"square",0.10);tone(e.f*2,t,0.22,"sine",0.07);}
+  else if(e.kind==="click")tone(e.hi?1568:1046,t,0.09,"sine",0.22);
+}
+function scheduler(){
+  var ahead=AC.currentTime-startAt+0.18;
+  while(evIdx<events.length&&events[evIdx].t<ahead){playEvent(events[evIdx]);evIdx++;}
+}
+function hitSound(perfect){
+  if(!AC)return;
+  tone(perfect?2093:1568,AC.currentTime,0.12,"sine",0.12);
+}
+
+/* ---------- game flow ---------- */
+function startGame(){
+  ensureAudio();
+  if(AC.state==="suspended")AC.resume();
+  buildSong();
+  score=0;combo=0;maxCombo=0;nPerfect=0;nGood=0;nMiss=0;judged=0;
+  particles=[];judgeText="";evIdx=0;
+  startAt=AC.currentTime+0.15;
+  state="playing";
+  $("startOv").hidden=true;$("endOv").hidden=true;$("pauseOv").hidden=true;
+  clearInterval(schedTimer);schedTimer=setInterval(scheduler,40);scheduler();
+  updateHud();
+}
+function endGame(){
+  state="ended";clearInterval(schedTimer);
+  var total=notes.length,acc=total?(nPerfect+nGood*0.6)/total*100:0;
+  var g=acc>=92?"S":acc>=82?"A":acc>=68?"B":acc>=50?"C":"D";
+  $("grade").textContent=g;
+  $("rScore").textContent=fmt(score);
+  $("rCombo").textContent=maxCombo;
+  $("rPerfect").textContent=nPerfect;
+  $("rGood").textContent=nGood;
+  $("rMiss").textContent=nMiss;
+  $("rAcc").textContent=acc.toFixed(1)+"%";
+  $("endOv").hidden=false;
+  if(AC&&!muted){var t=AC.currentTime;
+    [523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,t+i*0.11,0.4,"triangle",0.16)});}
+}
+function toMenu(){
+  state="menu";clearInterval(schedTimer);
+  if(AC&&AC.state==="suspended")AC.resume();
+  $("endOv").hidden=true;$("pauseOv").hidden=true;$("startOv").hidden=false;
+  score=0;combo=0;judged=0;notes=[];updateHud();$("prog").style.width="0%";
+}
+function pauseGame(){
+  if(state!=="playing")return;
+  state="paused";AC.suspend();$("pauseOv").hidden=false;
+}
+function resumeGame(){
+  if(state!=="paused")return;
+  AC.resume();state="playing";$("pauseOv").hidden=true;
+}
+function songTime(){return AC?AC.currentTime-startAt:-COUNTIN}
+
+function updateHud(){
+  $("score").textContent=fmt(score);
+  $("combo").textContent=combo;
+  $("acc").textContent=judged?(((nPerfect+nGood*0.6)/judged*100).toFixed(0)+"%"):"—";
+}
+
+function pressLane(lane){
+  laneFlash[lane]=1;
+  if(state!=="playing")return;
+  var now=songTime(),best=null,bestDt=1e9;
+  for(var i=0;i<notes.length;i++){
+    var n=notes[i];
+    if(n.lane!==lane||n.hit||n.missed)continue;
+    var dt=Math.abs(n.t-now);
+    if(dt<bestDt){bestDt=dt;best=n;}
+    if(n.t-now>0.2)break;
+  }
+  if(!best||bestDt>0.14)return;
+  best.hit=true;judged++;combo++;
+  if(combo>maxCombo)maxCombo=combo;
+  var perfect=bestDt<=0.07;
+  if(perfect){nPerfect++;score+=300+Math.min(combo,50)*2;showJudge("完美 PERFECT","#ffd968");}
+  else{nGood++;score+=100+Math.min(combo,50);showJudge("好 GOOD","#37c8f5");}
+  hitSound(perfect);
+  spawnParticles(lane,COLORS[lane]);
+  updateHud();
+}
+function showJudge(txt,color){judgeText=txt;judgeColor=color;judgeAt=performance.now()/1000}
+function spawnParticles(lane,color){
+  var g=geom();
+  for(var i=0;i<14;i++){
+    var a=Math.random()*6.28,sp=60+Math.random()*180;
+    particles.push({x:g.x+lane*g.lw+g.lw/2,y:g.lineY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,
+      life:0.55,max:0.55,color:color,r:2+Math.random()*3});
+  }
+}
+
+/* ---------- rendering ---------- */
+function resize(){
+  var r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+}
+window.addEventListener("resize",resize);
+function geom(){
+  var W=cv.width,H=cv.height,lw=Math.min(W*0.21,150*(W/520+0.4));
+  lw=Math.min(lw,W/4.4);
+  return{W:W,H:H,lw:lw,x:(W-lw*4)/2,lineY:H*0.86,top:H*0.04};
+}
+function draw(nowMs){
+  requestAnimationFrame(draw);
+  var g=geom(),W=g.W,H=g.H,now=performance.now()/1000;
+  ctx.clearRect(0,0,W,H);
+  var bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#0d1433");bg.addColorStop(1,"#05070f");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // stars
+  for(var i=0;i<stars.length;i++){
+    var s=stars[i],tw=0.35+0.65*Math.abs(Math.sin(now*1.4+s.p));
+    ctx.globalAlpha=tw*0.8;ctx.fillStyle="#cfe0ff";
+    ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,6.29);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  var t=(state==="playing"||state==="paused"||state==="ended")?songTime():-COUNTIN;
+  // beat pulse on lanes
+  var beatPhase=t>0?1-((t%BEAT)/BEAT):0;
+  for(var l=0;l<4;l++){
+    var x=g.x+l*g.lw;
+    ctx.fillStyle=l%2?"rgba(255,255,255,0.028)":"rgba(255,255,255,0.055)";
+    ctx.fillRect(x,0,g.lw,H);
+    if(laneFlash[l]>0){
+      ctx.globalAlpha=laneFlash[l]*0.30;ctx.fillStyle=COLORS[l];
+      ctx.fillRect(x,0,g.lw,H);ctx.globalAlpha=1;
+      laneFlash[l]=Math.max(0,laneFlash[l]-0.06);
+    }
+    ctx.strokeStyle="rgba(160,180,240,0.22)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(160,180,240,0.22)";
+  ctx.beginPath();ctx.moveTo(g.x+4*g.lw,0);ctx.lineTo(g.x+4*g.lw,H);ctx.stroke();
+
+  // judgment line
+  ctx.save();
+  ctx.shadowColor="#f5c542";ctx.shadowBlur=12+beatPhase*14;
+  ctx.fillStyle="#ffe9a8";
+  ctx.fillRect(g.x-8,g.lineY-2,g.lw*4+16,4);
+  ctx.restore();
+
+  // receptors
+  for(var l2=0;l2<4;l2++){
+    var cx=g.x+l2*g.lw+g.lw/2,r=Math.min(g.lw*0.34,34);
+    ctx.beginPath();ctx.arc(cx,g.lineY,r,0,6.29);
+    ctx.fillStyle=laneFlash[l2]>0.4?COLORS[l2]:"rgba(10,16,40,0.9)";
+    ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle=COLORS[l2];ctx.stroke();
+    ctx.fillStyle=laneFlash[l2]>0.4?"#0b1029":COLORS[l2];
+    ctx.font="800 "+Math.round(r*0.95)+"px system-ui,sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(KEYS[l2],cx,g.lineY+1);
+  }
+
+  // notes
+  if(state==="playing"||state==="paused"){
+    for(var n=0;n<notes.length;n++){
+      var note=notes[n];
+      if(note.hit)continue;
+      var dt=note.t-t;
+      if(dt>APPROACH)break;
+      if(dt<-0.14){
+        if(!note.missed&&state==="playing"){
+          note.missed=true;judged++;nMiss++;combo=0;
+          showJudge("失誤 MISS","#ff5a6e");updateHud();
+        }
+        continue;
+      }
+      var p=1-dt/APPROACH;
+      var y=g.top+(g.lineY-g.top)*p;
+      var nx=g.x+note.lane*g.lw+6,nw=g.lw-12,nh=Math.max(16,H*0.032);
+      ctx.save();
+      ctx.shadowColor=COLORS[note.lane];ctx.shadowBlur=16;
+      var grad=ctx.createLinearGradient(nx,y-nh/2,nx,y+nh/2);
+      grad.addColorStop(0,"#ffffff");grad.addColorStop(0.35,COLORS[note.lane]);
+      grad.addColorStop(1,COLORS[note.lane]);
+      ctx.fillStyle=grad;
+      roundRect(nx,y-nh/2,nw,nh,nh/2);ctx.fill();
+      ctx.restore();
+      // star core
+      drawStar(g.x+note.lane*g.lw+g.lw/2,y,nh*0.42,"rgba(255,255,255,0.95)");
+    }
+    $("prog").style.width=Math.max(0,Math.min(100,t/DURATION*100))+"%";
+    if(state==="playing"&&t>DURATION)endGame();
+  }
+
+  // particles
+  particles=particles.filter(function(p){return p.life>0});
+  for(var pi=0;pi<particles.length;pi++){
+    var pt=particles[pi];pt.life-=1/60;pt.x+=pt.vx/60;pt.y+=pt.vy/60;pt.vy+=420/60;
+    ctx.globalAlpha=Math.max(0,pt.life/pt.max);ctx.fillStyle=pt.color;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // count-in numbers
+  if(state==="playing"&&t<0){
+    var num=Math.ceil(-t/BEAT);
+    ctx.fillStyle="#ffe9a8";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font="900 "+Math.round(H*0.16)+"px system-ui,sans-serif";
+    ctx.save();ctx.shadowColor="#f5c542";ctx.shadowBlur=30;
+    ctx.fillText(num,W/2,H*0.38);ctx.restore();
+    ctx.font="700 "+Math.round(H*0.035)+"px system-ui,sans-serif";
+    ctx.fillStyle="#c9d4f5";ctx.fillText("準備…",W/2,H*0.50);
+  }
+  // judgment popup + combo
+  var age=now-judgeAt;
+  if(judgeText&&age<0.55&&(state==="playing")){
+    var scale=1+Math.max(0,0.35-age*1.4);
+    ctx.save();ctx.translate(W/2,H*0.30);ctx.scale(scale,scale);
+    ctx.globalAlpha=1-age/0.55;
+    ctx.font="900 "+Math.round(H*0.045)+"px system-ui,sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.shadowColor=judgeColor;ctx.shadowBlur=18;ctx.fillStyle=judgeColor;
+    ctx.fillText(judgeText,0,0);ctx.restore();
+    if(combo>=5){
+      ctx.save();ctx.globalAlpha=1-age/0.55;
+      ctx.font="800 "+Math.round(H*0.038)+"px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.fillStyle="#ffffff";
+      ctx.fillText(combo+" 連擊",W/2,H*0.375);ctx.restore();
+    }
+  }
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawStar(cx,cy,r,color){
+  ctx.fillStyle=color;ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var rad=i%2?r*0.45:r,a=-Math.PI/2+i*Math.PI/5;
+    var px=cx+Math.cos(a)*rad,py=cy+Math.sin(a)*rad;
+    if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+  }
+  ctx.closePath();ctx.fill();
+}
+
+/* ---------- input ---------- */
+var KEYMAP={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+document.addEventListener("keydown",function(e){
+  if(e.repeat)return;
+  if(e.code==="Space"||e.code==="Enter"){
+    if(state==="menu"){startGame();e.preventDefault();}
+    else if(state==="ended"){startGame();e.preventDefault();}
+    return;
+  }
+  if(e.code==="KeyP"||e.code==="Escape"){
+    if(state==="playing")pauseGame();else if(state==="paused")resumeGame();
+    return;
+  }
+  var lane=KEYMAP[e.code];
+  if(lane!==undefined){pressLane(lane);e.preventDefault();}
+});
+cv.addEventListener("pointerdown",function(e){
+  var r=cv.getBoundingClientRect(),g=geom();
+  var x=(e.clientX-r.left)/r.width*cv.width;
+  var lane=Math.floor((x-g.x)/g.lw);
+  if(lane<0)lane=0;if(lane>3)lane=3;
+  pressLane(lane);e.preventDefault();
+});
+
+$("startBtn").onclick=startGame;
+$("againBtn").onclick=startGame;
+$("menuBtn").onclick=toMenu;
+$("resumeBtn").onclick=resumeGame;
+$("quitBtn").onclick=function(){if(AC&&AC.state==="suspended")AC.resume();endGame();};
+$("pauseBtn").onclick=function(){if(state==="playing")pauseGame();else if(state==="paused")resumeGame();};
+$("muteBtn").onclick=function(){
+  muted=!muted;
+  if(master)master.gain.value=muted?0:0.9;
+  $("muteBtn").textContent=muted?"🔇 音效關":"🔊 音效開";
+};
+$("diffN").onclick=function(){difficulty="normal";$("diffN").classList.add("on");$("diffH").classList.remove("on");};
+$("diffH").onclick=function(){difficulty="hard";$("diffH").classList.add("on");$("diffN").classList.remove("on");};
+
+resize();updateHud();requestAnimationFrame(draw);
+</script>
+</body>
+</html>

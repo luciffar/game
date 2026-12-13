@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>星盤爬塔</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#070b1a; --panel:#121a3d;
+    --gold:#e8c15a; --gold2:#f6dd9a; --blue:#5aa8ff;
+    --ink:#eef2ff; --muted:#9aa8d8; --red:#ff6b7a;
+    --line:rgba(232,193,90,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -10%, #1c2a66 0%, transparent 60%),
+      radial-gradient(700px 400px at 90% 110%, #14204d 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:14px 14px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  h1{font-family:"Noto Serif TC","Songti TC",serif;font-size:26px;margin:2px 0 2px;color:var(--gold2);letter-spacing:2px;text-align:center}
+  .sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 12px}
+  .status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+  .chip{background:rgba(18,26,61,.85);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;display:flex;align-items:center;gap:6px;min-height:36px}
+  .chip b{color:var(--gold2)}
+  .chip .hpbar{width:90px;height:10px;background:#2a1440;border-radius:99px;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+  .chip .hpfill{height:100%;background:linear-gradient(90deg,#ff5f6d,#ff9a7a);transition:width .35s}
+  .floors{display:flex;gap:5px;align-items:center}
+  .fdot{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--gold);opacity:.45}
+  .fdot.done{background:var(--gold);opacity:1}
+  .fdot.now{background:var(--blue);border-color:var(--blue);opacity:1;box-shadow:0 0 10px var(--blue)}
+  .fdot.boss{border-radius:3px;transform:rotate(45deg)}
+  .arena{position:relative;background:linear-gradient(180deg,rgba(24,34,84,.55),rgba(10,15,40,.85));
+    border:1px solid var(--line);border-radius:20px;padding:18px 14px 14px;overflow:hidden}
+  .arena::before{content:"";position:absolute;inset:auto -20% -55% -20%;height:80%;
+    background:radial-gradient(closest-side,rgba(90,168,255,.20),transparent 70%);pointer-events:none}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .enemybox{position:relative;text-align:center}
+  .ename{font-family:"Noto Serif TC",serif;font-size:22px;color:var(--gold2);letter-spacing:2px}
+  .intent{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:rgba(255,107,122,.14);
+    border:1px solid rgba(255,107,122,.55);color:#ffb3bc;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}
+  .intent.def{background:rgba(90,168,255,.14);border-color:rgba(90,168,255,.55);color:#bcd9ff}
+  .intent.buff{background:rgba(185,140,255,.14);border-color:rgba(185,140,255,.55);color:#ddc9ff}
+  .esprite{width:168px;height:168px;margin:4px auto 2px;position:relative}
+  .esprite svg{width:100%;height:100%;overflow:visible}
+  .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 90%}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .shake{animation:shake .38s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+  .ehpwrap{max-width:340px;margin:6px auto 0}
+  .ehpbar{height:16px;background:#2a1440;border:1px solid rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+  .ehpfill{height:100%;background:linear-gradient(90deg,#ff5f6d,#ffb35c);transition:width .4s}
+  .ehptext{font-size:13px;color:var(--muted);margin-top:4px}
+  .ebadges{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap;min-height:26px}
+  .badge{font-size:12.5px;border-radius:999px;padding:3px 10px;border:1px solid}
+  .badge.block{color:#bcd9ff;border-color:rgba(90,168,255,.6);background:rgba(90,168,255,.12)}
+  .badge.poison{color:#b6f2c6;border-color:rgba(95,224,138,.6);background:rgba(95,224,138,.12)}
+  .badge.str{color:#ddc9ff;border-color:rgba(185,140,255,.6);background:rgba(185,140,255,.12)}
+  .floater{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-weight:900;font-size:30px;
+    color:#ffd76a;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none;animation:floatUp 1s ease-out forwards;z-index:5}
+  .floater.hurt{color:#ff8b96}.floater.heal{color:#7df0a4}.floater.blockf{color:#9cc9ff;font-size:24px}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}18%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:0;transform:translate(-50%,-56px) scale(1)}}
+  .log{text-align:center;color:var(--muted);font-size:14px;min-height:22px;margin:12px 4px 4px}
+  .log b{color:var(--gold2)}
+  .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 8px;flex-wrap:wrap}
+  .energy{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+  .orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 55%,#a97e22);
+    box-shadow:0 0 12px rgba(232,193,90,.75);display:inline-block}
+  .orb.off{background:#232c55;box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+  .pblock{font-size:14px;color:#bcd9ff}
+  .btn{appearance:none;border:1px solid var(--gold);background:linear-gradient(180deg,#2a3a7d,#1a2560);color:var(--gold2);
+    font-size:16px;font-weight:800;letter-spacing:1px;border-radius:14px;padding:12px 26px;cursor:pointer;min-height:48px;
+    box-shadow:0 4px 18px rgba(0,0,0,.45);font-family:inherit}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;border-color:rgba(154,168,216,.5);color:var(--muted);box-shadow:none;font-size:14px;padding:10px 18px}
+  .btn.small{min-height:40px;padding:8px 16px;font-size:14px}
+  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+  .card{position:relative;border-radius:16px;padding:10px 8px;cursor:pointer;text-align:center;
+    background:linear-gradient(180deg,#1d2a66,#111a45);border:1.5px solid var(--line);min-height:148px;
+    display:flex;flex-direction:column;align-items:center;transition:transform .15s;user-select:none}
+  .card:hover{transform:translateY(-6px)}
+  .card.atk{border-color:rgba(255,140,120,.65)}
+  .card.def{border-color:rgba(90,168,255,.65)}
+  .card.skl{border-color:rgba(185,140,255,.65)}
+  .card.cant{opacity:.42;cursor:default}
+  .card.cant:hover{transform:none}
+  .card .cost{position:absolute;top:-9px;left:-7px;width:30px;height:30px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 55%,#a97e22);color:#3a2a05;
+    font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .card .icon{font-size:34px;line-height:1.15;margin-top:4px}
+  .card .cname{font-family:"Noto Serif TC",serif;font-weight:800;font-size:16.5px;color:var(--gold2);letter-spacing:1px}
+  .card .ctype{font-size:11.5px;color:var(--muted);letter-spacing:2px;margin:1px 0 5px}
+  .card .cdesc{font-size:13px;line-height:1.45;color:#dbe4ff}
+  .card.playing{animation:playCard .32s ease-out}
+  @keyframes playCard{40%{transform:translateY(-26px) scale(1.07);opacity:1}100%{transform:translateY(-46px) scale(.92);opacity:0}}
+  .piles{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:12px;padding:0 4px}
+  .piles button{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:8px 6px;min-height:36px;text-decoration:underline dotted;font-family:inherit}
+  .toolbar{display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .overlay{position:fixed;inset:0;background:rgba(4,7,20,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .overlay.show{display:flex}
+  .sheet{background:linear-gradient(180deg,#16215a,#0d1436);border:1px solid var(--line);border-radius:22px;
+    max-width:640px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    max-height:92vh;overflow:auto}
+  .sheet h2{font-family:"Noto Serif TC",serif;color:var(--gold2);letter-spacing:3px;margin:4px 0 8px;font-size:28px}
+  .sheet p{color:#cdd8ff;line-height:1.7;font-size:15px;margin:8px 0}
+  .sheet .how{text-align:left;max-width:440px;margin:14px auto;color:#cdd8ff;font-size:14.5px;line-height:1.85}
+  .reward{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 6px}
+  .reward .card{min-height:170px}
+  .decklist{text-align:left;max-width:420px;margin:12px auto;font-size:15px;line-height:2;color:#dbe4ff}
+  .decklist span{color:var(--muted);font-size:13px}
+  @media (max-width:620px){
+    h1{font-size:22px}
+    .hand{grid-template-columns:repeat(3,1fr)}
+    .card{min-height:132px}
+    .card .icon{font-size:28px}
+    .esprite{width:138px;height:138px}
+    .reward{gap:8px}
+    .reward .card{min-height:150px;padding:10px 5px}
+    .reward .card .cname{font-size:14.5px}
+    .reward .card .cdesc{font-size:12px}
+  }
+  @media (prefers-reduced-motion:reduce){ .bob,.shake,.card.playing{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>✦ 星盤爬塔 ✦</h1>
+  <p class="sub">抽牌出牌、看穿敵人預告，爬上星盤之巔擊敗守衛</p>
+  <div class="status">
+    <div class="chip">樓層 <span class="floors" id="floorDots"></span> <b id="floorText">1 / 5</b></div>
+    <div class="chip">❤️ <div class="hpbar"><div class="hpfill" id="phpFill" style="width:100%"></div></div> <b id="phpText">60 / 60</b></div>
+    <div class="chip">🃏 牌組 <b id="deckCount">10</b> 張</div>
+  </div>
+  <div class="arena" id="arena">
+    <div class="stars" id="stars"></div>
+    <div class="enemybox">
+      <div class="ename" id="eName">史萊姆</div>
+      <div><span class="intent" id="eIntent">⚔️ 攻擊 7</span></div>
+      <div class="esprite" id="eSprite"></div>
+      <div class="ehpwrap">
+        <div class="ehpbar"><div class="ehpfill" id="ehpFill" style="width:100%"></div></div>
+        <div class="ehptext" id="ehpText">HP 34 / 34</div>
+        <div class="ebadges" id="eBadges"></div>
+      </div>
+    </div>
+  </div>
+  <div class="log" id="log">準備戰鬥…</div>
+  <div class="prow">
+    <div class="energy" id="energyBox"></div>
+    <div class="pblock" id="pBlock"></div>
+    <button class="btn" id="endTurnBtn">結束回合 ▶</button>
+  </div>
+  <div class="hand" id="hand"></div>
+  <div class="piles">
+    <button id="drawPileBtn" type="button">抽牌堆 <span id="drawCount">0</span></button>
+    <button id="discardPileBtn" type="button">棄牌堆 <span id="discardCount">0</span></button>
+  </div>
+  <div class="toolbar">
+    <button class="btn ghost small" id="soundBtn" type="button">🔊 音效開</button>
+    <button class="btn ghost small" id="restartBtn" type="button">↻ 重新開始</button>
+  </div>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="sheet">
+    <h2>✦ 星盤爬塔 ✦</h2>
+    <p>路西法遊戲廳 · 卡牌爬塔雛形</p>
+    <div class="how">
+      🃏 每回合抽 <b>5 張牌</b>、有 <b>3 點能量</b>，點卡片出牌<br>
+      👀 敵人頭上會<b>預告下一步</b>，先想好再出牌<br>
+      🛡️ 格擋只擋這一回合，回合結束就消失<br>
+      🏆 打贏一層可<b>三選一</b>新卡加入牌組，並回復 6 HP<br>
+      👑 爬滿 <b>5 層</b>，擊敗星盤守衛！
+    </div>
+    <button class="btn" id="startBtn">開始爬塔</button>
+  </div>
+</div>
+
+<div class="overlay" id="rewardOverlay">
+  <div class="sheet">
+    <h2 id="rewardTitle">勝利！</h2>
+    <p id="rewardText">選擇一張新卡加入牌組</p>
+    <div class="reward" id="rewardCards"></div>
+    <button class="btn ghost" id="skipRewardBtn" type="button">跳過，不拿卡</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="sheet">
+    <h2 id="endTitle">🏆 登頂成功！</h2>
+    <p id="endText"></p>
+    <button class="btn" id="againBtn">再爬一次</button>
+  </div>
+</div>
+
+<div class="overlay" id="deckOverlay">
+  <div class="sheet">
+    <h2 id="deckTitle" style="font-size:22px">牌堆</h2>
+    <div class="decklist" id="deckList"></div>
+    <button class="btn ghost" id="deckCloseBtn" type="button">關閉</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var CARDS = {
+  strike:{name:"斬擊",   type:"atk", icon:"🗡️", cost:1, desc:"造成 6 點傷害", dmg:6},
+  heavy: {name:"重擊",   type:"atk", icon:"🪓", cost:2, desc:"造成 14 點傷害", dmg:14},
+  double:{name:"雙連斬", type:"atk", icon:"⚔️", cost:1, desc:"造成 4 點傷害兩次", dmg:4, hits:2},
+  poison:{name:"毒刃",   type:"atk", icon:"🧪", cost:1, desc:"造成 4 點傷害，敵人中毒 3（每回合扣血）", dmg:4, poison:3},
+  drain: {name:"吸血斬", type:"atk", icon:"🩸", cost:2, desc:"造成 8 點傷害，回復 4 HP", dmg:8, heal:4},
+  star:  {name:"星芒術", type:"atk", icon:"✨", cost:1, desc:"造成 8 點傷害，抽 1 張牌", dmg:8, draw:1},
+  nova:  {name:"星爆",   type:"atk", icon:"💥", cost:3, desc:"造成 22 點傷害", dmg:22},
+  defend:{name:"防禦",   type:"def", icon:"🛡️", cost:1, desc:"獲得 5 點格擋", block:5},
+  shield:{name:"堅盾",   type:"def", icon:"🔰", cost:2, desc:"獲得 12 點格擋", block:12},
+  surge: {name:"蓄力",   type:"skl", icon:"🔮", cost:0, desc:"獲得 2 點能量，抽 1 張牌", energy:2, draw:1}
+};
+var REWARD_POOL = ["heavy","double","poison","drain","star","nova","shield","surge","strike","defend"];
+
+function enemySVG(kind){
+  if(kind==="slime") return '<svg viewBox="0 0 200 200"><g class="bob">'
+    +'<ellipse cx="100" cy="168" rx="62" ry="12" fill="rgba(0,0,0,.35)"/>'
+    +'<path d="M38 162 Q34 82 100 74 Q166 82 162 162 Q100 176 38 162Z" fill="#4fc96f" stroke="#2c8a47" stroke-width="4"/>'
+    +'<ellipse cx="72" cy="104" rx="16" ry="10" fill="rgba(255,255,255,.45)"/>'
+    +'<circle cx="78" cy="128" r="8" fill="#12351f"/><circle cx="122" cy="128" r="8" fill="#12351f"/>'
+    +'<circle cx="81" cy="125" r="2.6" fill="#fff"/><circle cx="125" cy="125" r="2.6" fill="#fff"/>'
+    +'<path d="M88 146 Q100 154 112 146" stroke="#12351f" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="58" cy="142" r="7" fill="rgba(255,150,160,.7)"/><circle cx="142" cy="142" r="7" fill="rgba(255,150,160,.7)"/></g></svg>';
+  if(kind==="goblin") return '<svg viewBox="0 0 200 200"><g class="bob">'
+    +'<ellipse cx="100" cy="182" rx="52" ry="10" fill="rgba(0,0,0,.35)"/>'
+    +'<path d="M52 84 L14 62 L44 106Z" fill="#3f9e57" stroke="#27703c" stroke-width="3"/>'
+    +'<path d="M148 84 L186 62 L156 106Z" fill="#3f9e57" stroke="#27703c" stroke-width="3"/>'
+    +'<rect x="70" y="128" width="60" height="50" rx="14" fill="#6b4a2b" stroke="#4a3018" stroke-width="3"/>'
+    +'<circle cx="100" cy="92" r="46" fill="#57b96e" stroke="#27703c" stroke-width="4"/>'
+    +'<path d="M66 66 Q100 40 134 66 L128 52 Q100 34 72 52Z" fill="#2c8a47"/>'
+    +'<circle cx="84" cy="90" r="6.5" fill="#5c1a1a"/><circle cx="116" cy="90" r="6.5" fill="#5c1a1a"/>'
+    +'<path d="M72 78 L94 84 M128 78 L106 84" stroke="#1d4d2a" stroke-width="4" stroke-linecap="round"/>'
+    +'<path d="M82 114 Q100 104 118 114 L112 126 L104 116 L96 126 L88 116Z" fill="#fff" stroke="#c9c9c9"/>'
+    +'<path d="M140 140 L172 104" stroke="#c9d4e8" stroke-width="7" stroke-linecap="round"/>'
+    +'<path d="M172 104 L182 88 L160 96Z" fill="#e8eefc"/></g></svg>';
+  if(kind==="mage") return '<svg viewBox="0 0 200 200"><g class="bob">'
+    +'<ellipse cx="100" cy="184" rx="54" ry="10" fill="rgba(0,0,0,.35)"/>'
+    +'<path d="M100 96 L58 182 L142 182Z" fill="#3b2a7a" stroke="#241854" stroke-width="4"/>'
+    +'<path d="M100 96 L84 182 L116 182Z" fill="#4d38a0"/>'
+    +'<circle cx="100" cy="82" r="34" fill="#e9e4d8" stroke="#b9b2a0" stroke-width="3"/>'
+    +'<path d="M58 66 Q100 18 128 8 Q118 44 142 62 Q100 46 58 66Z" fill="#2c1e63" stroke="#e8c15a" stroke-width="3"/>'
+    +'<circle cx="87" cy="82" r="7" fill="#1a1033"/><circle cx="113" cy="82" r="7" fill="#1a1033"/>'
+    +'<circle cx="87" cy="82" r="2.6" fill="#6fe3e0"/><circle cx="113" cy="82" r="2.6" fill="#6fe3e0"/>'
+    +'<path d="M90 104 L110 104 M94 104 L94 112 M100 104 L100 112 M106 104 L106 112" stroke="#8a8272" stroke-width="3"/>'
+    +'<path d="M148 182 L158 74" stroke="#7a5a2b" stroke-width="6" stroke-linecap="round"/>'
+    +'<circle cx="160" cy="62" r="14" fill="#b98cff" stroke="#e8c15a" stroke-width="3"/>'
+    +'<path d="M160 50 L164 58 L172 58 L166 63 L168 71 L160 66 L152 71 L154 63 L148 58 L156 58Z" fill="#fff3c4"/></g></svg>';
+  return '<svg viewBox="0 0 200 200"><g class="bob">'
+    +'<ellipse cx="100" cy="186" rx="64" ry="11" fill="rgba(0,0,0,.4)"/>'
+    +'<path d="M100 78 L44 186 L156 186Z" fill="#101a45" stroke="#e8c15a" stroke-width="4"/>'
+    +'<path d="M100 78 L78 186 L122 186Z" fill="#1a2a6e"/>'
+    +'<path d="M30 120 Q10 70 52 44 Q34 92 52 128Z" fill="#1c2a66" stroke="#5aa8ff" stroke-width="3"/>'
+    +'<path d="M170 120 Q190 70 148 44 Q166 92 148 128Z" fill="#1c2a66" stroke="#5aa8ff" stroke-width="3"/>'
+    +'<circle cx="100" cy="66" r="36" fill="#0a1030" stroke="#e8c15a" stroke-width="4"/>'
+    +'<circle cx="100" cy="66" r="46" fill="none" stroke="rgba(232,193,90,.5)" stroke-width="2" stroke-dasharray="6 7"/>'
+    +'<path d="M100 34 L106 54 L127 54 L110 66 L116 86 L100 74 L84 86 L90 66 L73 54 L94 54Z" fill="#e8c15a"/>'
+    +'<circle cx="86" cy="70" r="4.5" fill="#ff6b7a"/><circle cx="114" cy="70" r="4.5" fill="#ff6b7a"/>'
+    +'<path d="M100 108 L106 126 L125 126 L110 137 L115 155 L100 144 L85 155 L90 137 L75 126 L94 126Z" fill="#5aa8ff"/></g></svg>';
+}
+var ENEMIES = [
+  {kind:"slime", name:"星塵史萊姆", hp:34, atk:[6,8]},
+  {kind:"goblin",name:"哥布林盜賊", hp:42, atk:[7,10]},
+  {kind:"mage",  name:"骷髏法師",   hp:46, atk:[8,11]},
+  {kind:"goblin",name:"哥布林隊長", hp:56, atk:[9,12]},
+  {kind:"boss",  name:"👑 星盤守衛", hp:88, atk:[10,14]}
+];
+
+var AC=null, soundOn=true;
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC&&AC.state==="suspended") AC.resume(); return AC; }
+function tone(f,t0,dur,type,vol){
+  if(!soundOn) return; var ac=audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||"sine"; o.frequency.value=f;
+  g.gain.setValueAtTime(vol||0.16, ac.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+t0+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(ac.currentTime+t0); o.stop(ac.currentTime+t0+dur+0.02);
+}
+var sfx={
+  play:function(){tone(660,0,.12,"triangle",.14);tone(880,.06,.14,"triangle",.12);},
+  hit:function(){tone(180,0,.16,"sawtooth",.14);tone(120,.05,.18,"square",.08);},
+  block:function(){tone(420,0,.14,"triangle",.14);tone(560,.07,.16,"triangle",.12);},
+  hurt:function(){tone(240,0,.2,"sawtooth",.15);tone(170,.1,.24,"sawtooth",.12);},
+  heal:function(){tone(523,0,.18,"sine",.13);tone(659,.1,.18,"sine",.13);tone(784,.2,.26,"sine",.13);},
+  draw:function(){tone(980,0,.07,"triangle",.07);},
+  win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,i*.13,.3,"triangle",.15);});},
+  lose:function(){[392,330,262,196].forEach(function(f,i){tone(f,i*.18,.34,"triangle",.14);});},
+  turn:function(){tone(740,0,.1,"triangle",.1);}
+};
+
+var S=null;
+function starterDeck(){ return ["strike","strike","strike","strike","strike","defend","defend","defend","defend","heavy"]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function newGame(){
+  S={ floor:1, php:60, pmax:60, pblock:0, energy:3,
+      deck:starterDeck(), drawPile:[], hand:[], discard:[],
+      enemy:null, busy:false, over:false, turns:0 };
+  startFloor();
+}
+function startFloor(){
+  var base=ENEMIES[S.floor-1];
+  S.enemy={ kind:base.kind, name:base.name, hp:base.hp, max:base.hp,
+            atkMin:base.atk[0], atkMax:base.atk[1], block:0, poison:0, str:0, intent:null };
+  S.drawPile=shuffle(S.deck.slice());
+  S.hand=[]; S.discard=[]; S.pblock=0;
+  pickIntent();
+  log("第 <b>"+S.floor+"</b> 層 — "+base.name+" 出現了！");
+  startPlayerTurn(true);
+}
+function pickIntent(){
+  var e=S.enemy, r=Math.random();
+  if(r<0.68){ e.intent={kind:"atk", val:e.atkMin+Math.floor(Math.random()*(e.atkMax-e.atkMin+1))+e.str}; }
+  else if(r<0.86){ e.intent={kind:"def", val:6+Math.floor(Math.random()*5)}; }
+  else { e.intent={kind:"buff"}; }
+}
+function startPlayerTurn(first){
+  S.turns++;
+  S.energy=3; S.pblock=0;
+  drawCards(5);
+  if(!first) sfx.turn();
+  render();
+}
+function drawCards(n){
+  for(var i=0;i<n;i++){
+    if(S.drawPile.length===0){
+      if(S.discard.length===0) break;
+      S.drawPile=shuffle(S.discard); S.discard=[];
+    }
+    if(S.hand.length<10) S.hand.push(S.drawPile.pop());
+    else S.discard.push(S.drawPile.pop());
+  }
+}
+function damageEnemy(amount){
+  var e=S.enemy, dealt=0;
+  for(var i=0;i<amount;i++){
+    if(e.block>0){ e.block--; } else { e.hp--; dealt++; }
+  }
+  return dealt;
+}
+function playCard(idx, el){
+  if(!S || S.busy || S.over) return;
+  var id=S.hand[idx], c=CARDS[id];
+  if(!c || c.cost>S.energy) return;
+  S.busy=true;
+  if(el) el.classList.add("playing");
+  sfx.play();
+  setTimeout(function(){
+    S.energy-=c.cost;
+    S.hand.splice(idx,1);
+    S.discard.push(id);
+    var msgs=[];
+    if(c.dmg){
+      var hits=c.hits||1, total=0;
+      for(var h=0;h<hits;h++) total+=damageEnemy(c.dmg);
+      floater("-"+total,""); shakeEnemy(); sfx.hit();
+      msgs.push(c.name+" 造成 "+total+" 點傷害");
+    }
+    if(c.poison){ S.enemy.poison+=c.poison; msgs.push("敵人中毒 "+c.poison); }
+    if(c.block){ S.pblock+=c.block; floater("🛡️+"+c.block,"blockf"); sfx.block(); msgs.push("格擋 +"+c.block); }
+    if(c.heal){ var healed=Math.min(c.heal,S.pmax-S.php); S.php+=healed;
+      if(healed>0) floater("+"+healed,"heal"); sfx.heal(); msgs.push("回復 "+healed+" HP"); }
+    if(c.energy){ S.energy+=c.energy; msgs.push("能量 +"+c.energy); }
+    if(c.draw){ drawCards(c.draw); sfx.draw(); msgs.push("抽 "+c.draw+" 張牌"); }
+    log(msgs.join("，"));
+    S.busy=false;
+    if(checkEnemyDead()) return;
+    render();
+  }, el?240:0);
+}
+function checkEnemyDead(){
+  if(S.enemy.hp>0) return false;
+  S.enemy.hp=0; render(); sfx.win();
+  if(S.floor>=5){ S.over=true; setTimeout(function(){ showEnd(true); },700); }
+  else setTimeout(showReward,700);
+  return true;
+}
+function endTurn(){
+  if(!S || S.busy || S.over) return;
+  S.busy=true;
+  S.discard=S.discard.concat(S.hand); S.hand=[];
+  render();
+  var e=S.enemy;
+  setTimeout(function(){
+    if(e.poison>0){
+      e.hp-=e.poison;
+      floater("☠️-"+e.poison,"heal");
+      log("中毒發作，"+e.name+" 失去 "+e.poison+" HP");
+      e.poison=Math.max(0,e.poison-1);
+      render();
+      if(checkEnemyDead()){ S.busy=false; return; }
+    }
+    setTimeout(function(){
+      e.block=0; /* enemy block from last turn expires now */
+      var it=e.intent;
+      if(it.kind==="atk"){
+        var raw=it.val, blocked=Math.min(S.pblock,raw);
+        S.pblock-=blocked;
+        var dmg=raw-blocked;
+        S.php-=dmg;
+        floater(dmg>0?("-"+dmg):"擋下了！", dmg>0?"hurt":"blockf");
+        if(dmg>0) sfx.hurt(); else sfx.block();
+        log(e.name+" 攻擊 "+raw+(blocked?"，格擋擋下 "+blocked:"")+(dmg?"，你失去 "+dmg+" HP":"，毫髮無傷！"));
+      }else if(it.kind==="def"){
+        e.block+=it.val; sfx.block();
+        log(e.name+" 防禦，獲得 "+it.val+" 格擋");
+      }else{
+        e.str+=2; sfx.heal();
+        log(e.name+" 蓄力，攻擊力 +2！");
+      }
+      render();
+      if(S.php<=0){ S.php=0; S.over=true; sfx.lose(); render();
+        setTimeout(function(){ showEnd(false); },800); return; }
+      pickIntent();
+      S.busy=false;
+      startPlayerTurn(false);
+    },650);
+  },450);
+}
+function showReward(){
+  var pool=shuffle(REWARD_POOL.slice()).slice(0,3);
+  document.getElementById("rewardTitle").textContent="🎉 第 "+S.floor+" 層勝利！";
+  document.getElementById("rewardText").innerHTML="回復 6 HP。選擇一張新卡加入牌組（目前 "+S.deck.length+" 張）：";
+  S.php=Math.min(S.pmax,S.php+6);
+  var box=document.getElementById("rewardCards"); box.innerHTML="";
+  pool.forEach(function(id){
+    var el=cardEl(id,false);
+    el.addEventListener("click",function(){
+      S.deck.push(id); sfx.heal();
+      hide("rewardOverlay"); nextFloor();
+    });
+    box.appendChild(el);
+  });
+  show("rewardOverlay"); render();
+}
+function nextFloor(){ S.floor++; startFloor(); }
+function showEnd(won){
+  document.getElementById("endTitle").textContent = won ? "🏆 登頂成功！" : "💀 倒在第 "+S.floor+" 層…";
+  document.getElementById("endText").innerHTML = won
+    ? "星盤守衛被擊敗了！你用了 <b>"+S.turns+"</b> 回合、牌組共 <b>"+S.deck.length+"</b> 張，剩下 <b>"+S.php+"</b> HP。<br>路西法遊戲廳為你喝采 ✦"
+    : "牌組共 <b>"+S.deck.length+"</b> 張，撐了 <b>"+S.turns+"</b> 回合。<br>調整出牌順序、留格擋擋大招，再爬一次吧！";
+  show("endOverlay");
+}
+function $(id){return document.getElementById(id);}
+function show(id){$(id).classList.add("show");}
+function hide(id){$(id).classList.remove("show");}
+function log(html){ $("log").innerHTML=html; }
+function floater(text,cls){
+  var f=document.createElement("div");
+  f.className="floater "+(cls||""); f.textContent=text;
+  $("arena").appendChild(f);
+  setTimeout(function(){ f.remove(); },1050);
+}
+function shakeEnemy(){
+  var s=$("eSprite"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake");
+}
+function cardEl(id,cant){
+  var c=CARDS[id];
+  var el=document.createElement("div");
+  el.className="card "+c.type+(cant?" cant":"");
+  el.setAttribute("role","button");
+  el.innerHTML='<div class="cost">'+c.cost+'</div>'
+    +'<div class="icon">'+c.icon+'</div>'
+    +'<div class="cname">'+c.name+'</div>'
+    +'<div class="ctype">'+(c.type==="atk"?"攻擊":c.type==="def"?"防禦":"技能")+'</div>'
+    +'<div class="cdesc">'+c.desc+'</div>';
+  return el;
+}
+function render(){
+  if(!S) return;
+  var e=S.enemy, dots="";
+  for(var i=1;i<=5;i++){
+    dots+='<span class="fdot'+(i===5?" boss":"")+(i<S.floor?" done":i===S.floor?" now":"")+'"></span>';
+  }
+  $("floorDots").innerHTML=dots;
+  $("floorText").textContent=S.floor+" / 5";
+  $("phpFill").style.width=Math.max(0,S.php/S.pmax*100)+"%";
+  $("phpText").textContent=S.php+" / "+S.pmax;
+  $("deckCount").textContent=S.deck.length;
+  $("eName").textContent=e.name;
+  $("eSprite").innerHTML=enemySVG(e.kind);
+  $("ehpFill").style.width=Math.max(0,e.hp/e.max*100)+"%";
+  $("ehpText").textContent="HP "+Math.max(0,e.hp)+" / "+e.max;
+  var it=e.intent, intentEl=$("eIntent");
+  if(it.kind==="atk"){ intentEl.className="intent"; intentEl.textContent="⚔️ 下一步：攻擊 "+it.val; }
+  else if(it.kind==="def"){ intentEl.className="intent def"; intentEl.textContent="🛡️ 下一步：防禦 +"+it.val; }
+  else { intentEl.className="intent buff"; intentEl.textContent="🔮 下一步：蓄力強化"; }
+  var badges="";
+  if(e.block>0) badges+='<span class="badge block">🛡️ 格擋 '+e.block+'</span>';
+  if(e.poison>0) badges+='<span class="badge poison">☠️ 中毒 '+e.poison+'</span>';
+  if(e.str>0) badges+='<span class="badge str">💪 攻擊 +'+e.str+'</span>';
+  $("eBadges").innerHTML=badges;
+  var orbs="能量 ", shown=Math.max(3,S.energy);
+  for(var o=0;o<shown;o++) orbs+='<span class="orb'+(o<S.energy?"":" off")+'"></span>';
+  orbs+=" <b style='color:var(--gold2)'>"+S.energy+"</b>";
+  $("energyBox").innerHTML=orbs;
+  $("pBlock").textContent=S.pblock>0?("🛡️ 你的格擋 "+S.pblock):"";
+  $("endTurnBtn").disabled=S.busy||S.over;
+  var hand=$("hand"); hand.innerHTML="";
+  S.hand.forEach(function(id,idx){
+    var cant=CARDS[id].cost>S.energy||S.busy||S.over;
+    var el=cardEl(id,cant);
+    el.addEventListener("click",function(){ playCard(idx,el); });
+    hand.appendChild(el);
+  });
+  if(S.hand.length===0){
+    hand.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:22px 0">手牌打完了，結束回合吧</div>';
+  }
+  $("drawCount").textContent=S.drawPile.length;
+  $("discardCount").textContent=S.discard.length;
+}
+function showPile(title,list){
+  $("deckTitle").textContent=title+"（"+list.length+" 張）";
+  if(list.length===0){ $("deckList").innerHTML="（空的）"; }
+  else{
+    var counts={};
+    list.forEach(function(id){ counts[id]=(counts[id]||0)+1; });
+    var html="";
+    Object.keys(counts).forEach(function(id){
+      var c=CARDS[id];
+      html+=c.icon+" "+c.name+" × "+counts[id]+" <span>費用 "+c.cost+" · "+c.desc+"</span><br>";
+    });
+    $("deckList").innerHTML=html;
+  }
+  show("deckOverlay");
+}
+(function(){
+  var box=$("stars"), html="";
+  for(var i=0;i<46;i++){
+    var x=(Math.random()*100).toFixed(1), y=(Math.random()*100).toFixed(1), s=(Math.random()*2+1).toFixed(1);
+    html+='<span style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s
+      +'px;border-radius:50%;background:rgba(246,221,154,'+(0.25+Math.random()*0.6).toFixed(2)+')"></span>';
+  }
+  box.innerHTML=html;
+})();
+$("startBtn").addEventListener("click",function(){ audio(); hide("startOverlay"); newGame(); });
+$("againBtn").addEventListener("click",function(){ hide("endOverlay"); newGame(); });
+$("restartBtn").addEventListener("click",function(){ hide("endOverlay"); hide("rewardOverlay"); newGame(); });
+$("endTurnBtn").addEventListener("click",endTurn);
+$("skipRewardBtn").addEventListener("click",function(){ hide("rewardOverlay"); nextFloor(); });
+$("drawPileBtn").addEventListener("click",function(){ if(S) showPile("抽牌堆",S.drawPile); });
+$("discardPileBtn").addEventListener("click",function(){ if(S) showPile("棄牌堆",S.discard); });
+$("deckCloseBtn").addEventListener("click",function(){ hide("deckOverlay"); });
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?"🔊 音效開":"🔇 音效關";
+  if(soundOn) sfx.turn();
+});
+document.addEventListener("keydown",function(ev){
+  if(!S||S.over) return;
+  if(ev.key>="1"&&ev.key<="9"){
+    var idx=parseInt(ev.key,10)-1;
+    if(idx<S.hand.length) playCard(idx,$("hand").children[idx]);
+  }else if(ev.key===" "||ev.key==="Enter"){
+    if(!$("startOverlay").classList.contains("show")&&!$("rewardOverlay").classList.contains("show")
+       &&!$("endOverlay").classList.contains("show")){ ev.preventDefault(); endTurn(); }
+  }
+});
+newGame();
+})();
+</script>
+</body>
+</html>
