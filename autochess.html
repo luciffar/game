@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>小英雄自動戰棋</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0b1020; --panel:#151c33; --panel2:#1b2442; --line:#2c3860;
+    --gold:#f5c451; --gold2:#ffe08a; --blue:#57c7ff; --text:#eef2ff;
+    --muted:#9aa7cc; --red:#ff6b7a; --green:#5fe3a1;
+  }
+  body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,#1d2a55 0%,var(--bg) 60%);
+    color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font:inherit;cursor:pointer;min-height:40px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);padding:8px 14px;font-weight:700}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .wrap{max-width:1120px;margin:0 auto;padding:12px 12px 28px}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 14px;
+    font-weight:800;font-size:15px;display:flex;gap:6px;align-items:center}
+  .stat b{color:var(--gold2);font-size:18px}
+  .stat.life b{color:var(--red)} .stat.pop b{color:var(--blue)}
+  .hud .spacer{flex:1}
+  .iconbtn{width:44px;padding:8px 0;text-align:center}
+  .layout{display:grid;grid-template-columns:minmax(0,680px) 1fr;gap:14px;align-items:start}
+  .boardbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;position:relative}
+  canvas#board{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+  .msg{min-height:24px;text-align:center;font-weight:800;color:var(--gold2);padding:6px 4px 2px;font-size:15px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:16px;letter-spacing:.06em}
+  .panel h2 span{color:var(--muted);font-size:12px;font-weight:600;margin-left:6px}
+  .shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .card{background:linear-gradient(180deg,#232f57,#182141);border:2px solid var(--line);border-radius:14px;
+    padding:10px 6px 8px;text-align:center;color:var(--text);min-height:132px}
+  .card:hover:not(:disabled){border-color:var(--gold)}
+  .card canvas{width:64px;height:64px;display:block;margin:0 auto}
+  .card .nm{font-weight:900;font-size:16px;margin-top:2px}
+  .card .ds{color:var(--muted);font-size:11px;line-height:1.35;min-height:30px}
+  .card .cost{color:var(--gold2);font-weight:900}
+  .card.sold{opacity:.35}
+  .rowbtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .rowbtns button{flex:1;min-width:120px}
+  .big{width:100%;min-height:56px;font-size:20px;font-weight:900;letter-spacing:.08em;
+    background:linear-gradient(180deg,#ffd76e,#e8a91e);color:#3a2703;border-color:#ffdf8e;
+    box-shadow:0 6px 18px rgba(245,196,81,.25)}
+  .big:disabled{background:#3a4266;color:#8b96bd;box-shadow:none}
+  .bond{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px dashed #26315a;font-size:13px}
+  .bond:last-child{border-bottom:none}
+  .bond .who{font-weight:800;white-space:nowrap}
+  .bond .fx{color:var(--muted);text-align:right}
+  .bond.on .who{color:var(--gold2)} .bond.on .fx{color:var(--green);font-weight:700}
+  .how{color:var(--muted);font-size:13px;line-height:1.75;margin:0;padding-left:18px}
+  .how b{color:var(--text)}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(6,9,20,.78);border-radius:16px;z-index:5;text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  .overlay .box h2{font-size:34px;margin:0 0 8px;color:var(--gold2)}
+  .overlay .box p{color:var(--muted);margin:0 0 18px;line-height:1.7}
+  .overlay .box button{min-width:180px}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    .stat{padding:6px 10px;font-size:13px}.stat b{font-size:16px}
+    .card{min-height:124px}.card .ds{font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="stat">回合 <b id="hRound">1 / 8</b></div>
+    <div class="stat">🪙 金幣 <b id="hGold">12</b></div>
+    <div class="stat life">❤️ 生命 <b id="hLife">20</b></div>
+    <div class="stat pop">👥 上陣 <b id="hPop">0 / 3</b></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btnSpeed" title="戰鬥速度">▶ 1x</button>
+    <button class="iconbtn" id="btnSound" title="音樂音效">🔊</button>
+    <button class="iconbtn" id="btnRestart" title="重新開始">↻</button>
+  </div>
+
+  <div class="layout">
+    <div class="boardbox">
+      <canvas id="board" width="640" height="696"></canvas>
+      <div class="msg" id="msg">在商店買棋子，排好陣型後開始戰鬥！</div>
+      <div class="overlay" id="overlay"><div class="box">
+        <h2 id="ovTitle">勝利！</h2><p id="ovText"></p>
+        <button class="big" id="btnAgain">再來一局</button>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>商店<span>點卡片購買 · 3 隻相同自動合成升星</span></h2>
+        <div class="shop" id="shop"></div>
+        <div class="rowbtns">
+          <button id="btnRefresh">🔄 刷新商店（1 金）</button>
+          <button id="btnUpgrade">👥 升級人口（5 金）</button>
+          <button id="btnSell" disabled>賣出棋子</button>
+        </div>
+      </div>
+      <button class="big" id="btnBattle">⚔️ 開始戰鬥</button>
+      <div class="panel" style="margin-top:14px">
+        <h2>羈絆<span>上陣 2 名同職業啟動</span></h2>
+        <div id="bonds"></div>
+      </div>
+      <div class="panel">
+        <h2>玩法</h2>
+        <ul class="how">
+          <li><b>買棋</b>：點商店卡片，棋子會自動站上棋盤（滿了放備戰區）。</li>
+          <li><b>站位</b>：點一下棋子，再點目標格移動；點另一隻可交換位置。坦克站前排、脆皮站後排。</li>
+          <li><b>合成</b>：3 隻相同棋子自動合成升星，數值大幅提升。</li>
+          <li><b>戰鬥</b>：按下開始後自動開打。贏了 +2 金獎金；輸了依敵方存活棋子扣生命。</li>
+          <li>撐過 <b>8 回合</b>、擊敗最後的 Boss 隊就獲勝！</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 資料 ============ */
+var TYPES = {
+  knight:  {name:"騎士", cost:2, hp:680, atk:56,  range:1.05, as:0.85, color:"#7fb2ff", dark:"#2c4f9e", desc:"血厚擋前排", bond:"全隊護盾 +130", front:true},
+  archer:  {name:"弓箭手",cost:2, hp:330, atk:62,  range:3.1,  as:1.05, color:"#8fe388", dark:"#2e7d46", desc:"遠程穩定輸出", bond:"全隊攻速 +25%"},
+  mage:    {name:"法師", cost:3, hp:310, atk:88,  range:2.7,  as:0.62, color:"#c79bff", dark:"#6b3fb8", desc:"範圍魔法傷害", bond:"全隊傷害 +20%"},
+  assassin:{name:"刺客", cost:3, hp:400, atk:98,  range:1.05, as:1.15, color:"#ff9db0", dark:"#9e2c47", desc:"跳後排切脆皮", bond:"全隊暴擊率 +25%", front:true},
+  priest:  {name:"牧師", cost:2, hp:360, atk:30,  range:2.6,  as:0.75, color:"#fff0b3", dark:"#b8912c", desc:"治療受傷隊友", bond:"治療效果 +60%", heal:95},
+  golem:   {name:"石像", cost:4, hp:1150,atk:72,  range:1.05, as:0.45, color:"#c9cfdd", dark:"#5a6378", desc:"超高血量慢攻", bond:"全隊生命 +20%", front:true}
+};
+var ORDER = ["knight","archer","mage","assassin","priest","golem"];
+var STAR_MUL = [0,1,1.85,3.3];
+/* 敵方陣容：[type, star, col, row]，row0=後排 row2=前排 */
+var ENEMIES = [
+  {scale:.78, units:[["knight",1,1,2],["archer",1,2,0]]},
+  {scale:.85, units:[["knight",1,1,2],["archer",1,2,0],["assassin",1,3,1]]},
+  {scale:.9,  units:[["knight",1,1,2],["golem",1,2,2],["mage",1,1,0],["archer",1,3,0]]},
+  {scale:.95, units:[["knight",2,1,2],["archer",1,2,0],["mage",1,3,0],["priest",1,0,0]]},
+  {scale:1.0, units:[["golem",1,1,2],["knight",1,2,2],["assassin",2,3,1],["mage",1,1,0],["priest",1,2,0]]},
+  {scale:1.05,units:[["knight",2,1,2],["golem",1,2,2],["archer",2,0,0],["mage",1,2,0],["assassin",1,3,1]]},
+  {scale:1.1, units:[["golem",2,1,2],["knight",1,2,2],["mage",2,1,0],["archer",1,3,0],["priest",2,2,0],["assassin",1,0,1]]},
+  {scale:1.18,units:[["golem",2,1,2],["knight",2,2,2],["mage",2,1,0],["assassin",2,3,1],["priest",1,2,0],["archer",1,0,0]], boss:true}
+];
+
+/* ============ 狀態 ============ */
+var S;
+function newGame(){
+  S = {gold:12, life:20, round:1, popCap:3, units:[], shop:[null,null,null],
+       selected:null, phase:"prep", speed:1, nextId:1, wins:0};
+  rollShop(true); syncUI(); setMsg("在商店買棋子，排好陣型後開始戰鬥！");
+  document.getElementById("overlay").classList.remove("show");
+}
+function boardUnits(){ return S.units.filter(function(u){return u.loc==="board";}); }
+function unitAt(loc,col,row){ return S.units.find(function(u){return u.loc===loc && u.col===col && u.row===row;}); }
+function setMsg(t){ document.getElementById("msg").textContent = t; }
+
+/* ============ 音效（合成） ============ */
+var AC=null, soundOn=true, musicTimer=null, noteI=0;
+function audio(){
+  if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(f,dur,type,vol,when,slide){
+  if(!soundOn || !audio()) return;
+  var t = AC.currentTime + (when||0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(f,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol||.12,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.02);
+}
+var sfx = {
+  click:function(){tone(660,.07,"triangle",.08);},
+  coin:function(){tone(990,.09,"square",.05);tone(1320,.14,"square",.05,.07);},
+  place:function(){tone(330,.1,"triangle",.12,0,220);},
+  merge:function(){[523,659,784,1046].forEach(function(f,i){tone(f,.16,"triangle",.12,i*.08);});},
+  hit:function(){tone(160,.06,"sawtooth",.035,0,90);},
+  shoot:function(){tone(880,.08,"sine",.04,0,440);},
+  boom:function(){tone(120,.25,"sawtooth",.1,0,45);},
+  heal:function(){tone(784,.18,"sine",.06,0,1175);},
+  win:function(){[523,659,784,1046,1318].forEach(function(f,i){tone(f,.22,"triangle",.13,i*.11);});},
+  lose:function(){[392,330,262,196].forEach(function(f,i){tone(f,.26,"triangle",.12,i*.14);});}
+};
+var MELODY=[262,330,392,523,392,330,294,392,262,330,392,587,523,392,330,294];
+function startMusic(){
+  if(musicTimer || !soundOn) return;
+  musicTimer = setInterval(function(){
+    if(!soundOn) return;
+    tone(MELODY[noteI%MELODY.length],.32,"triangle",.028);
+    if(noteI%4===0) tone(131,.5,"sine",.035);
+    noteI++;
+  },340);
+}
+document.addEventListener("pointerdown",function(){ audio(); startMusic(); },{once:false});
+
+/* ============ 商店 / 經濟 ============ */
+function rollShop(free){
+  var pool=[["knight",3],["archer",3],["priest",3],["mage",2],["assassin",2],["golem",1]];
+  var bag=[]; pool.forEach(function(p){for(var i=0;i<p[1];i++)bag.push(p[0]);});
+  for(var i=0;i<3;i++) S.shop[i]=bag[Math.floor(Math.random()*bag.length)];
+  renderShop();
+}
+function renderShop(){
+  var box=document.getElementById("shop"); box.innerHTML="";
+  S.shop.forEach(function(type,i){
+    var b=document.createElement("button"); b.className="card"+(type?"":" sold");
+    if(!type){ b.innerHTML='<div class="nm" style="padding:38px 0">已售出</div>'; b.disabled=true; }
+    else{
+      var t=TYPES[type];
+      b.innerHTML='<canvas width="128" height="128"></canvas><div class="nm">'+t.name+'</div>'+
+        '<div class="ds">'+t.desc+'<br>❤'+t.hp+' ⚔'+t.atk+'</div><div class="cost">🪙 '+t.cost+'</div>';
+      drawUnit(b.querySelector("canvas").getContext("2d"),64,66,34,type,1,false,0);
+      b.disabled = S.phase!=="prep" || S.gold<t.cost;
+      b.onclick=function(){ buy(i); };
+    }
+    box.appendChild(b);
+  });
+}
+function preferredCell(type){
+  var rows = TYPES[type].front ? [0,1,2] : [2,1,0];
+  for(var r=0;r<3;r++) for(var c=0;c<4;c++)
+    if(!unitAt("board",c,rows[r])) return {col:c,row:rows[r]};
+  return null;
+}
+function buy(i){
+  if(S.phase!=="prep") return;
+  var type=S.shop[i]; if(!type) return;
+  var cost=TYPES[type].cost;
+  if(S.gold<cost){ setMsg("金幣不足！"); return; }
+  var spot=null, loc=null;
+  if(boardUnits().length<S.popCap){ spot=preferredCell(type); if(spot) loc="board"; }
+  if(!spot){ for(var c=0;c<6;c++) if(!unitAt("bench",c,0)){spot={col:c,row:0};loc="bench";break;} }
+  if(!spot){ setMsg("棋盤和備戰區都滿了，先賣出或合成棋子。"); return; }
+  S.gold-=cost; S.shop[i]=null;
+  S.units.push({id:S.nextId++,type:type,star:1,loc:loc,col:spot.col,row:spot.row});
+  sfx.coin(); checkMerge(); syncUI();
+  if(boardUnits().length>=S.popCap) setMsg("陣容已滿！可以開始戰鬥，或升級人口。");
+}
+function checkMerge(){
+  var merged=true;
+  while(merged){
+    merged=false;
+    for(var ti=0;ti<ORDER.length && !merged;ti++) for(var star=1;star<3;star++){
+      var same=S.units.filter(function(u){return u.type===ORDER[ti]&&u.star===star;});
+      if(same.length>=3){
+        same.sort(function(a,b){return (a.loc==="board"?0:1)-(b.loc==="board"?0:1);});
+        var keep=same[0];
+        S.units=S.units.filter(function(u){return same.slice(0,3).indexOf(u)<0;});
+        S.units.push({id:S.nextId++,type:keep.type,star:star+1,loc:keep.loc,col:keep.col,row:keep.row});
+        if(S.selected && same.slice(0,3).some(function(u){return u.id===S.selected;})) S.selected=null;
+        setMsg("✨ 合成成功！"+TYPES[keep.type].name+" 升上 "+(star+1)+" 星！");
+        sfx.merge(); spawnBurst(cellCenter(keep), "#ffe08a", 26);
+        merged=true; break;
+      }
+    }
+  }
+}
+function upgradeCost(){ return 5+(S.popCap-3)*2; }
+
+/* ============ 羈絆 ============ */
+function activeBonds(){
+  var counts={};
+  boardUnits().forEach(function(u){counts[u.type]=(counts[u.type]||0)+1;});
+  var on={}; ORDER.forEach(function(t){ on[t]=(counts[t]||0)>=2; });
+  return {counts:counts,on:on};
+}
+function renderBonds(){
+  var ab=activeBonds(), html="";
+  ORDER.forEach(function(t){
+    html+='<div class="bond'+(ab.on[t]?" on":"")+'"><span class="who">'+TYPES[t].name+
+      ' ×'+(ab.counts[t]||0)+'</span><span class="fx">'+TYPES[t].bond+(ab.on[t]?" ✓":"")+'</span></div>';
+  });
+  document.getElementById("bonds").innerHTML=html;
+}
+
+/* ============ UI 同步 ============ */
+function syncUI(){
+  document.getElementById("hRound").textContent=S.round+" / 8";
+  document.getElementById("hGold").textContent=S.gold;
+  document.getElementById("hLife").textContent=S.life;
+  document.getElementById("hPop").textContent=boardUnits().length+" / "+S.popCap;
+  var prep=S.phase==="prep";
+  document.getElementById("btnBattle").disabled=!prep||boardUnits().length===0;
+  document.getElementById("btnBattle").textContent = prep?"⚔️ 開始戰鬥（第 "+S.round+" 回合）":"⚔️ 戰鬥中…";
+  document.getElementById("btnRefresh").disabled=!prep||S.gold<1;
+  var up=document.getElementById("btnUpgrade");
+  up.textContent = S.popCap>=6?"👥 人口已滿（6）":"👥 升級人口（"+upgradeCost()+" 金）";
+  up.disabled=!prep||S.popCap>=6||S.gold<upgradeCost();
+  var sel=S.units.find(function(u){return u.id===S.selected;});
+  var sell=document.getElementById("btnSell");
+  sell.disabled=!prep||!sel;
+  sell.textContent=sel?("賣出"+TYPES[sel.type].name+"（+"+sellValue(sel)+" 金）"):"賣出棋子";
+  renderShop(); renderBonds();
+}
+function sellValue(u){ return TYPES[u.type].cost*Math.pow(2,u.star-1); }
+
+/* ============ 棋盤幾何 ============ */
+var cv=document.getElementById("board"), ctx=cv.getContext("2d");
+var CELL_W=118, CELL_H=80, GAP=8, OX=72, ENEMY_Y=36, PLAYER_Y=330, BENCH_Y=612, BENCH_W=76;
+function cellRect(side,col,row){
+  var y=(side==="enemy"?ENEMY_Y:PLAYER_Y)+row*(CELL_H+GAP);
+  return {x:OX+col*(CELL_W+GAP),y:y,w:CELL_W,h:CELL_H};
+}
+function benchRect(col){ return {x:OX+col*(BENCH_W+GAP+8),y:BENCH_Y,w:BENCH_W,h:72}; }
+function cellCenter(u){
+  var r=u.loc==="bench"?benchRect(u.col):cellRect("player",u.col,u.row);
+  return {x:r.x+r.w/2,y:r.y+r.h/2+4};
+}
+function enemyCenter(col,row){ var r=cellRect("enemy",col,row); return {x:r.x+r.w/2,y:r.y+r.h/2+4}; }
+
+/* ============ 繪圖：Q版棋子 ============ */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawUnit(c,x,y,s,type,star,enemy,t,flash){
+  var T=TYPES[type], bob=Math.sin(t*3+x*.05)*s*.04;
+  c.save(); c.translate(x,y+bob);
+  /* 影子 */
+  c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(0,s*.92,s*.62,s*.18,0,0,7); c.fill();
+  var body = flash>0 ? "#ffffff" : T.color, dark = flash>0 ? "#ffd9d9" : T.dark;
+  if(enemy && flash<=0){ /* 敵方紅色腰帶標記 */ }
+  /* 身體 */
+  c.fillStyle=dark; rr(c,-s*.52,s*.08,s*1.04,s*.82,s*.34); c.fill();
+  c.fillStyle=body; rr(c,-s*.42,s*.16,s*.84,s*.62,s*.28); c.fill();
+  if(enemy){ c.fillStyle="#e23b4e"; c.fillRect(-s*.42,s*.52,s*.84,s*.16); }
+  /* 頭 */
+  c.fillStyle=flash>0?"#fff":"#ffd9b8"; c.beginPath(); c.arc(0,-s*.28,s*.46,0,7); c.fill();
+  /* 眼睛 */
+  c.fillStyle="#22263a";
+  c.beginPath();c.arc(-s*.16,-s*.26,s*.055,0,7);c.arc(s*.16,-s*.26,s*.055,0,7);c.fill();
+  c.strokeStyle="#22263a";c.lineWidth=Math.max(1.4,s*.04);c.lineCap="round";
+  c.beginPath();c.arc(0,-s*.16,s*.13,.25,Math.PI-.25);c.stroke();
+  /* 腮紅 */
+  c.fillStyle="rgba(255,130,150,.55)";
+  c.beginPath();c.arc(-s*.3,-s*.14,s*.09,0,7);c.arc(s*.3,-s*.14,s*.09,0,7);c.fill();
+
+  c.lineWidth=Math.max(2,s*.09);
+  if(type==="knight"){
+    c.fillStyle="#d7e3f7"; c.beginPath(); c.arc(0,-s*.34,s*.5,Math.PI,0); c.fill();
+    c.fillRect(-s*.5,-s*.36,s*1.0,s*.14);
+    c.fillStyle="#e23b4e"; c.beginPath(); c.ellipse(0,-s*.88,s*.13,s*.24,0,0,7); c.fill();
+    /* 盾牌 */
+    c.fillStyle="#f5c451"; c.beginPath();
+    c.moveTo(-s*.95,-s*.05);c.lineTo(-s*.5,-s*.05);c.lineTo(-s*.5,s*.5);
+    c.quadraticCurveTo(-s*.72,s*.82,-s*.95,s*.5);c.closePath();c.fill();
+    c.fillStyle="#2c4f9e"; c.beginPath();c.arc(-s*.72,s*.28,s*.13,0,7);c.fill();
+    /* 劍 */
+    c.strokeStyle="#e8eefc"; c.beginPath();c.moveTo(s*.55,s*.45);c.lineTo(s*.95,-s*.25);c.stroke();
+    c.strokeStyle="#8a5a2b"; c.beginPath();c.moveTo(s*.42,s*.58);c.lineTo(s*.6,s*.38);c.stroke();
+  }else if(type==="archer"){
+    c.fillStyle=dark; c.beginPath(); c.arc(0,-s*.3,s*.54,Math.PI*.95,Math.PI*2.05); c.fill();
+    c.beginPath(); c.moveTo(-s*.54,-s*.3); c.lineTo(0,-s*1.0); c.lineTo(s*.54,-s*.3); c.closePath(); c.fill();
+    c.fillStyle="#ffd9b8"; c.beginPath(); c.arc(0,-s*.26,s*.4,0,7); c.fill();
+    c.fillStyle="#22263a"; c.beginPath();c.arc(-s*.14,-s*.24,s*.05,0,7);c.arc(s*.14,-s*.24,s*.05,0,7);c.fill();
+    /* 弓 */
+    c.strokeStyle="#8a5a2b"; c.lineWidth=Math.max(2.4,s*.1);
+    c.beginPath(); c.arc(s*.62,s*.2,s*.55,-1.15,1.15); c.stroke();
+    c.strokeStyle="#eef2ff"; c.lineWidth=1.4;
+    var bx=s*.62+Math.cos(1.15)*s*.55, by=s*.2+Math.sin(1.15)*s*.55;
+    c.beginPath();c.moveTo(bx,s*.2-Math.sin(1.15)*s*.55);c.lineTo(bx,by);c.stroke();
+  }else if(type==="mage"){
+    c.fillStyle=dark; c.beginPath();
+    c.moveTo(-s*.58,-s*.5); c.lineTo(s*.12,-s*1.35); c.lineTo(s*.5,-s*.5); c.closePath(); c.fill();
+    c.fillRect(-s*.66,-s*.56,s*1.32,s*.14);
+    c.fillStyle="#ffe08a"; star5(c,-s*.05,-s*.85,s*.15);
+    /* 法杖 */
+    c.strokeStyle="#8a5a2b"; c.beginPath();c.moveTo(s*.62,s*.85);c.lineTo(s*.8,-s*.55);c.stroke();
+    c.fillStyle="#c79bff"; c.beginPath();c.arc(s*.82,-s*.68,s*.2,0,7);c.fill();
+    c.fillStyle="rgba(199,155,255,.35)"; c.beginPath();c.arc(s*.82,-s*.68,s*.34,0,7);c.fill();
+  }else if(type==="assassin"){
+    c.fillStyle="#2a2f45"; c.beginPath(); c.arc(0,-s*.28,s*.52,Math.PI*.9,Math.PI*2.1); c.fill();
+    c.fillRect(-s*.52,-s*.3,s*1.04,s*.3);
+    c.fillStyle="#ffd9b8"; c.beginPath(); c.arc(0,-s*.2,s*.38,Math.PI,0); c.fill();
+    c.fillStyle="#e23b4e"; c.beginPath();c.arc(-s*.14,-s*.2,s*.055,0,7);c.arc(s*.14,-s*.2,s*.055,0,7);c.fill();
+    /* 匕首 x2 */
+    c.strokeStyle="#e8eefc";
+    c.beginPath();c.moveTo(-s*.55,s*.5);c.lineTo(-s*.9,s*.05);c.stroke();
+    c.beginPath();c.moveTo(s*.55,s*.5);c.lineTo(s*.9,s*.05);c.stroke();
+  }else if(type==="priest"){
+    c.fillStyle="#ffffff"; c.beginPath(); c.arc(0,-s*.34,s*.5,Math.PI,0); c.fill();
+    c.fillRect(-s*.5,-s*.36,s*1.0,s*.16);
+    c.fillStyle="#f5c451"; c.fillRect(-s*.07,-s*1.02,s*.14,s*.34); c.fillRect(-s*.17,-s*.92,s*.34,s*.13);
+    /* 權杖 */
+    c.strokeStyle="#b8912c"; c.beginPath();c.moveTo(s*.66,s*.85);c.lineTo(s*.66,-s*.4);c.stroke();
+    c.fillStyle="#ffe08a"; c.beginPath();c.arc(s*.66,-s*.55,s*.17,0,7);c.fill();
+  }else if(type==="golem"){
+    c.fillStyle=dark; rr(c,-s*.5,-s*.78,s*1.0,s*.62,s*.16); c.fill();
+    c.fillStyle=body; rr(c,-s*.42,-s*.7,s*.84,s*.46,s*.12); c.fill();
+    c.fillStyle="#57c7ff"; c.beginPath();c.arc(-s*.16,-s*.46,s*.07,0,7);c.arc(s*.16,-s*.46,s*.07,0,7);c.fill();
+    c.strokeStyle=dark; c.lineWidth=Math.max(2,s*.07);
+    c.beginPath();c.moveTo(-s*.2,-s*.28);c.lineTo(s*.2,-s*.28);c.stroke();
+    /* 肩甲 + 核心 */
+    c.fillStyle=dark;
+    c.beginPath();c.arc(-s*.62,s*.12,s*.3,0,7);c.arc(s*.62,s*.12,s*.3,0,7);c.fill();
+    c.fillStyle="#57c7ff"; c.beginPath();c.arc(0,s*.42,s*.16,0,7);c.fill();
+    c.fillStyle="rgba(87,199,255,.3)"; c.beginPath();c.arc(0,s*.42,s*.28,0,7);c.fill();
+  }
+  /* 星級 */
+  for(var i=0;i<star;i++){ c.fillStyle="#ffd76e"; star5(c,(i-(star-1)/2)*s*.34,s*1.14,s*.15); }
+  c.restore();
+}
+function star5(c,x,y,r){
+  c.beginPath();
+  for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5, rad=i%2?r*.45:r;
+    var px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad;
+    i?c.lineTo(px,py):c.moveTo(px,py); }
+  c.closePath(); c.fill();
+}
+
+/* ============ 特效 ============ */
+var particles=[], floats=[], projectiles=[];
+function spawnBurst(p,color,n){
+  for(var i=0;i<n;i++){ var a=Math.random()*7, v=40+Math.random()*130;
+    particles.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.7,color:color,r:2+Math.random()*3}); }
+}
+function addFloat(x,y,text,color){ floats.push({x:x,y:y,text:text,color:color,life:1}); }
+
+/* ============ 戰鬥 ============ */
+var battle=null;
+function makeFighter(type,star,side,pos,scale,bonds){
+  var T=TYPES[type], m=STAR_MUL[star]*(scale||1);
+  var hp=T.hp*m, atk=T.atk*m, as=T.as;
+  if(side==="player"&&bonds){
+    if(bonds.golem) hp*=1.2;
+    if(bonds.mage) atk*=1.2;
+    if(bonds.archer) as*=1.25;
+  }
+  return {type:type,star:star,side:side,x:pos.x,y:pos.y,hp:hp,maxHp:hp,atk:atk,as:as,
+    range:T.range*92,cd:Math.random()*.4,shield:(side==="player"&&bonds&&bonds.knight)?130:0,
+    flash:0,dead:false,healAmt:(T.heal||0)*m*((side==="player"&&bonds&&bonds.priest)?1.6:1),
+    crit:(side==="player"&&bonds&&bonds.assassin)?.25:(type==="assassin"?.15:0), lunge:0};
+}
+function startBattle(){
+  if(S.phase!=="prep"||boardUnits().length===0) return;
+  audio(); sfx.place();
+  S.phase="battle"; S.selected=null;
+  var bonds=activeBonds().on, comp=ENEMIES[S.round-1], fighters=[];
+  boardUnits().forEach(function(u){ fighters.push(makeFighter(u.type,u.star,"player",cellCenter(u),1,bonds)); });
+  comp.units.forEach(function(e){ fighters.push(makeFighter(e[0],e[1],"enemy",enemyCenter(e[2],e[3]),comp.scale,null)); });
+  battle={fighters:fighters,time:0,ended:false};
+  /* 刺客開場跳後排 */
+  fighters.forEach(function(f){
+    if(f.type!=="assassin") return;
+    var foes=fighters.filter(function(o){return o.side!==f.side;});
+    foes.sort(function(a,b){return (f.side==="player"?a.y-b.y:b.y-a.y);});
+    var t=foes[0]; if(t){ spawnBurst({x:f.x,y:f.y},"#ff9db0",14);
+      f.x=t.x+(Math.random()*36-18); f.y=t.y+(f.side==="player"?46:-46); }
+  });
+  setMsg(comp.boss?"👹 Boss 隊出現！全力以赴！":"⚔️ 戰鬥開始！");
+  syncUI();
+}
+function damage(target,amount,src){
+  if(target.dead) return;
+  var crit=src&&Math.random()<src.crit;
+  if(crit) amount*=1.8;
+  if(target.shield>0){ var absorbed=Math.min(target.shield,amount); target.shield-=absorbed; amount-=absorbed; }
+  target.hp-=amount; target.flash=.12;
+  addFloat(target.x,target.y-52,(crit?"暴擊 ":"")+Math.round(amount),crit?"#ffd76e":"#ffffff");
+  if(target.hp<=0){ target.dead=true; spawnBurst(target,TYPES[target.type].color,20); sfx.boom(); }
+}
+function stepBattle(dt){
+  if(!battle||battle.ended) return;
+  battle.time+=dt;
+  var fs=battle.fighters;
+  fs.forEach(function(f){
+    if(f.dead) return;
+    f.flash=Math.max(0,f.flash-dt); f.cd-=dt; f.lunge=Math.max(0,f.lunge-dt*4);
+    var foes=fs.filter(function(o){return o.side!==f.side&&!o.dead;});
+    if(!foes.length) return;
+    /* 牧師優先治療 */
+    if(f.type==="priest"&&f.cd<=0){
+      var hurt=fs.filter(function(o){return o.side===f.side&&!o.dead&&o.hp<o.maxHp*.92;})
+                 .sort(function(a,b){return a.hp/a.maxHp-b.hp/b.maxHp;})[0];
+      if(hurt&&hurt!==f){
+        var d0=Math.hypot(hurt.x-f.x,hurt.y-f.y);
+        if(d0<=f.range+30){
+          hurt.hp=Math.min(hurt.maxHp,hurt.hp+f.healAmt);
+          addFloat(hurt.x,hurt.y-52,"+"+Math.round(f.healAmt),"#5fe3a1");
+          spawnBurst({x:hurt.x,y:hurt.y-20},"#5fe3a1",8); sfx.heal();
+          f.cd=1/f.as; return;
+        }
+      }
+    }
+    foes.sort(function(a,b){return Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y);});
+    var t=foes[0], d=Math.hypot(t.x-f.x,t.y-f.y);
+    if(d>f.range){
+      var sp=(f.type==="assassin"?215:128)*dt;
+      f.x+=(t.x-f.x)/d*sp; f.y+=(t.y-f.y)/d*sp;
+    }else if(f.cd<=0){
+      f.cd=1/f.as; f.lunge=1;
+      if(f.range>150){ /* 遠程投射物 */
+        projectiles.push({x:f.x,y:f.y-24,target:t,speed:460,dmg:f.atk,src:f,
+          color:f.type==="mage"?"#c79bff":(f.type==="priest"?"#ffe08a":"#b8f0a8"),aoe:f.type==="mage"?74:0});
+        sfx.shoot();
+      }else{ damage(t,f.atk,f); sfx.hit(); }
+    }
+    /* 輕微分離避免重疊 */
+    fs.forEach(function(o){ if(o!==f&&!o.dead){ var dd=Math.hypot(o.x-f.x,o.y-f.y);
+      if(dd>0&&dd<44){ f.x+=(f.x-o.x)/dd*22*dt; f.y+=(f.y-o.y)/dd*22*dt; } } });
+    f.x=Math.max(40,Math.min(600,f.x)); f.y=Math.max(46,Math.min(578,f.y));
+  });
+  /* 投射物 */
+  projectiles=projectiles.filter(function(p){
+    if(p.target.dead) return false;
+    var dx=p.target.x-p.x, dy=(p.target.y-24)-p.y, d=Math.hypot(dx,dy);
+    if(d<16){
+      if(p.aoe){ battle.fighters.forEach(function(o){
+          if(o.side!==p.src.side&&!o.dead&&Math.hypot(o.x-p.target.x,o.y-p.target.y)<=p.aoe)
+            damage(o,o===p.target?p.dmg:p.dmg*.55,p.src); });
+        spawnBurst({x:p.target.x,y:p.target.y-20},"#c79bff",18); sfx.boom();
+      }else damage(p.target,p.dmg,p.src);
+      return false;
+    }
+    p.x+=dx/d*p.speed*dt; p.y+=dy/d*p.speed*dt; return true;
+  });
+  var pAlive=fs.some(function(f){return f.side==="player"&&!f.dead;});
+  var eAlive=fs.some(function(f){return f.side==="enemy"&&!f.dead;});
+  if(!pAlive||!eAlive||battle.time>75) endBattle(eAlive===false&&pAlive);
+}
+function endBattle(won){
+  if(battle.ended) return; battle.ended=true;
+  var survivors=battle.fighters.filter(function(f){return f.side==="enemy"&&!f.dead;});
+  setTimeout(function(){
+    battle=null; projectiles=[];
+    if(won){
+      S.wins++; S.gold+=8; sfx.win();
+      setMsg("🏆 第 "+S.round+" 回合獲勝！收入 6 金 + 獎金 2 金");
+      spawnBurst({x:320,y:300},"#ffd76e",40);
+    }else{
+      var dmg=survivors.reduce(function(s,f){return s+1+f.star;},0)||2;
+      S.life-=dmg; S.gold+=6; sfx.lose();
+      setMsg("💥 第 "+S.round+" 回合落敗，生命 -"+dmg+"（收入 6 金）");
+    }
+    if(S.life<=0){ S.life=0; S.phase="over"; syncUI();
+      showOverlay("💀 挑戰失敗","生命耗盡，停在第 "+S.round+" 回合。<br>調整站位、湊羈絆、合成升星再試一次！"); return; }
+    if(S.round>=8){ S.phase="over"; syncUI();
+      showOverlay(won?"👑 完全制霸！":"🏁 挑戰結束",
+        won?("擊敗 Boss 隊，8 回合全數通關！<br>剩餘生命 "+S.life+"，勝場 "+S.wins+"。")
+           :("撐完了 8 回合，勝場 "+S.wins+"。<br>離擊敗 Boss 只差一點，再來一局！")); return; }
+    S.round++; S.phase="prep"; rollShop(true); syncUI();
+  },1100);
+}
+function showOverlay(title,html){
+  document.getElementById("ovTitle").textContent=title;
+  document.getElementById("ovText").innerHTML=html;
+  document.getElementById("overlay").classList.add("show");
+}
+
+/* ============ 主畫面繪製 ============ */
+function drawBoard(t){
+  ctx.clearRect(0,0,640,696);
+  var g=ctx.createLinearGradient(0,0,0,696);
+  g.addColorStop(0,"#1a1430"); g.addColorStop(.5,"#141c38"); g.addColorStop(1,"#101a30");
+  ctx.fillStyle=g; ctx.fillRect(0,0,640,696);
+  /* 星塵 */
+  ctx.fillStyle="rgba(255,224,138,.5)";
+  for(var i=0;i<40;i++){ var sx=(i*167)%640, sy=(i*97)%696;
+    ctx.globalAlpha=.25+.35*Math.abs(Math.sin(t*1.5+i)); ctx.fillRect(sx,sy,2,2); }
+  ctx.globalAlpha=1;
+  /* 標籤 */
+  ctx.font="800 15px 'PingFang TC','Microsoft JhengHei',sans-serif"; ctx.textAlign="left";
+  ctx.fillStyle="#ff9db0";
+  ctx.fillText("敵方陣容"+(ENEMIES[S.round-1].boss?"（Boss 隊）":"")+" · 第 "+S.round+" 回合",OX,22);
+  ctx.fillStyle="#8fd0ff"; ctx.fillText("我方陣型（前排在上）",OX,PLAYER_Y-10);
+  ctx.fillStyle="#9aa7cc"; ctx.textAlign="right"; ctx.fillText("備戰區",568,BENCH_Y-8); ctx.textAlign="left";
+  /* 格子 */
+  for(var side=0;side<2;side++) for(var r=0;r<3;r++) for(var c=0;c<4;c++){
+    var rect=cellRect(side?"player":"enemy",c,r);
+    ctx.fillStyle=(r+c)%2? (side?"rgba(64,110,190,.20)":"rgba(190,64,90,.18)")
+                          : (side?"rgba(64,110,190,.12)":"rgba(190,64,90,.10)");
+    rr(ctx,rect.x,rect.y,rect.w,rect.h,12); ctx.fill();
+    ctx.strokeStyle=side?"rgba(120,180,255,.35)":"rgba(255,140,160,.3)"; ctx.lineWidth=1.5; ctx.stroke();
+  }
+  for(var b=0;b<6;b++){ var br=benchRect(b);
+    ctx.fillStyle="rgba(245,196,81,.07)"; rr(ctx,br.x,br.y,br.w,br.h,12); ctx.fill();
+    ctx.strokeStyle="rgba(245,196,81,.3)"; ctx.setLineDash([5,5]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 中央 VS 線 */
+  ctx.strokeStyle="rgba(245,196,81,.45)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(30,306); ctx.lineTo(610,306); ctx.stroke();
+  ctx.fillStyle="#f5c451"; ctx.font="900 15px sans-serif"; ctx.textAlign="center";
+  ctx.fillText("VS",320,311);
+
+  if(battle){
+    battle.fighters.filter(function(f){return !f.dead;})
+      .sort(function(a,b){return a.y-b.y;})
+      .forEach(function(f){
+        var s=30*Math.pow(1.22,f.star-1);
+        drawUnit(ctx,f.x,f.y,s,f.type,f.star,f.side==="enemy",t,f.flash);
+        /* 血條 */
+        var w=64,hpP=Math.max(0,f.hp/f.maxHp);
+        ctx.fillStyle="rgba(0,0,0,.55)"; rr(ctx,f.x-w/2,f.y-s-30,w,8,4); ctx.fill();
+        ctx.fillStyle=f.side==="player"?"#5fe3a1":"#ff6b7a";
+        if(hpP>0){ rr(ctx,f.x-w/2,f.y-s-30,w*hpP,8,4); ctx.fill(); }
+        if(f.shield>0){ ctx.fillStyle="#9fd8ff";
+          rr(ctx,f.x-w/2,f.y-s-39,w*Math.min(1,f.shield/130),5,3); ctx.fill(); }
+      });
+    projectiles.forEach(function(p){
+      ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.aoe?8:5,0,7); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.8)"; ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,7); ctx.fill();
+    });
+  }else{
+    /* 敵方預覽 */
+    ENEMIES[S.round-1].units.forEach(function(e){
+      var p=enemyCenter(e[2],e[3]);
+      drawUnit(ctx,p.x,p.y,30*Math.pow(1.22,e[1]-1),e[0],e[1],true,t,0);
+      ctx.fillStyle="rgba(255,210,218,.9)"; ctx.font="700 12px 'PingFang TC',sans-serif"; ctx.textAlign="center";
+      ctx.fillText(TYPES[e[0]].name,p.x,p.y+52);
+    });
+    /* 我方 */
+    S.units.slice().sort(function(a,b){return cellCenter(a).y-cellCenter(b).y;}).forEach(function(u){
+      var p=cellCenter(u), s=(u.loc==="bench"?24:30)*Math.pow(1.22,u.star-1);
+      if(u.id===S.selected){
+        ctx.strokeStyle="#ffd76e"; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.ellipse(p.x,p.y+s*.95,s*.85,s*.3,0,0,7); ctx.stroke();
+      }
+      drawUnit(ctx,p.x,p.y,s,u.type,u.star,false,t,0);
+      if(u.loc==="board"){
+        ctx.fillStyle="rgba(220,235,255,.92)"; ctx.font="700 12px 'PingFang TC',sans-serif"; ctx.textAlign="center";
+        ctx.fillText(TYPES[u.type].name,p.x,p.y+52);
+      }
+    });
+  }
+  /* 粒子與飄字 */
+  particles.forEach(function(p){ ctx.globalAlpha=Math.max(0,p.life);
+    ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); });
+  ctx.globalAlpha=1;
+  ctx.font="900 16px 'PingFang TC',sans-serif"; ctx.textAlign="center";
+  floats.forEach(function(f){ ctx.globalAlpha=Math.min(1,f.life);
+    ctx.lineWidth=3; ctx.strokeStyle="rgba(0,0,0,.6)"; ctx.strokeText(f.text,f.x,f.y);
+    ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y); });
+  ctx.globalAlpha=1;
+}
+
+/* ============ 互動 ============ */
+cv.addEventListener("pointerdown",function(ev){
+  audio();
+  if(S.phase!=="prep") return;
+  var rect=cv.getBoundingClientRect();
+  var x=(ev.clientX-rect.left)*640/rect.width, y=(ev.clientY-rect.top)*696/rect.height;
+  var hit=null;
+  for(var r=0;r<3&&!hit;r++) for(var c=0;c<4;c++){ var cr=cellRect("player",c,r);
+    if(x>=cr.x&&x<=cr.x+cr.w&&y>=cr.y&&y<=cr.y+cr.h) hit={loc:"board",col:c,row:r}; }
+  for(var b=0;b<6&&!hit;b++){ var br=benchRect(b);
+    if(x>=br.x&&x<=br.x+br.w&&y>=br.y&&y<=br.y+br.h) hit={loc:"bench",col:b,row:0}; }
+  if(!hit){ S.selected=null; syncUI(); return; }
+  var target=unitAt(hit.loc,hit.col,hit.row);
+  var sel=S.units.find(function(u){return u.id===S.selected;});
+  if(sel && !(target&&target.id===sel.id)){
+    if(hit.loc==="board"&&sel.loc==="bench"&&!target&&boardUnits().length>=S.popCap){
+      setMsg("上陣人數已滿（"+S.popCap+"），先升級人口或把棋子換下。"); return;
+    }
+    var from={loc:sel.loc,col:sel.col,row:sel.row};
+    sel.loc=hit.loc; sel.col=hit.col; sel.row=hit.row;
+    if(target){ target.loc=from.loc; target.col=from.col; target.row=from.row; }
+    S.selected=null; sfx.place(); checkMerge(); syncUI(); return;
+  }
+  S.selected=target?(target.id===S.selected?null:target.id):null;
+  if(target) sfx.click();
+  syncUI();
+});
+document.getElementById("btnBattle").onclick=startBattle;
+document.getElementById("btnRefresh").onclick=function(){
+  if(S.phase!=="prep"||S.gold<1) return; S.gold--; rollShop(); sfx.click(); syncUI(); };
+document.getElementById("btnUpgrade").onclick=function(){
+  if(S.phase!=="prep"||S.popCap>=6||S.gold<upgradeCost()) return;
+  S.gold-=upgradeCost(); S.popCap++; sfx.merge();
+  setMsg("👥 人口上限提升到 "+S.popCap+"！"); syncUI(); };
+document.getElementById("btnSell").onclick=function(){
+  var sel=S.units.find(function(u){return u.id===S.selected;});
+  if(!sel||S.phase!=="prep") return;
+  S.gold+=sellValue(sel); S.units=S.units.filter(function(u){return u!==sel;});
+  S.selected=null; sfx.coin(); syncUI(); };
+document.getElementById("btnSpeed").onclick=function(){
+  S.speed=S.speed>=3?1:S.speed+1; this.textContent="▶ "+S.speed+"x"; sfx.click(); };
+document.getElementById("btnSound").onclick=function(){
+  soundOn=!soundOn; this.textContent=soundOn?"🔊":"🔇";
+  if(soundOn){ audio(); startMusic(); } };
+document.getElementById("btnRestart").onclick=function(){ battle=null; projectiles=[]; newGame(); };
+document.getElementById("btnAgain").onclick=function(){ battle=null; projectiles=[]; newGame(); };
+
+/* ============ 主迴圈 ============ */
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(.05,(now-last)/1000); last=now;
+  if(battle) for(var i=0;i<S.speed;i++) stepBattle(dt);
+  particles=particles.filter(function(p){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=260*dt; return p.life>0; });
+  floats=floats.filter(function(f){ f.life-=dt*.9; f.y-=42*dt; return f.life>0; });
+  drawBoard(now/1000);
+  requestAnimationFrame(loop);
+}
+newGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

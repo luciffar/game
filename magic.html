@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>星盤魔法商店</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#070b1d;--panel:#111936;--panel2:#18224a;--line:#33407a;
+    --gold:#f5c451;--gold2:#ffe29a;--ink:#f4f1e6;--muted:#aab4dd;
+    --purple:#9b6bff;--pink:#ff7ac8;--teal:#4fe3c1;--bad:#ff8a8a;
+  }
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(900px 500px at 85% -10%,#2a2a6e 0,transparent 60%),
+      radial-gradient(700px 500px at -10% 30%,#123a4d 0,transparent 55%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 14px 28px}
+
+  /* ---------- stats bar ---------- */
+  .stats{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .goldbox{flex:1 1 220px;background:linear-gradient(160deg,#1c2650,#101736);
+    border:1px solid var(--line);border-radius:16px;padding:10px 16px}
+  .goldbox .label{font-size:13px;color:var(--muted);letter-spacing:.12em}
+  .gold{font-size:clamp(30px,6vw,44px);font-weight:800;color:var(--gold2);
+    line-height:1.15;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(245,196,81,.35)}
+  .gold small{font-size:16px;color:var(--gold)}
+  .rates{display:flex;gap:10px;flex:1 1 240px}
+  .rate{flex:1;background:rgba(17,25,54,.85);border:1px solid var(--line);
+    border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center}
+  .rate .k{font-size:12px;color:var(--muted)}
+  .rate .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tools{display:flex;gap:8px;align-items:center}
+  .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(17,25,54,.85);font-size:19px;line-height:1}
+  .iconbtn[aria-pressed="true"]{background:#2a3570;border-color:var(--gold);color:var(--gold2)}
+
+  /* ---------- rank progress ---------- */
+  .rank{margin-top:10px;background:rgba(17,25,54,.85);border:1px solid var(--line);
+    border-radius:16px;padding:10px 16px 12px}
+  .rank .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+  .rank .name{font-weight:800;color:var(--gold2)}
+  .rank .next{color:var(--muted)}
+  .bar{height:10px;border-radius:99px;background:#0a1030;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--purple),var(--pink),var(--gold));
+    transition:width .35s ease}
+
+  /* ---------- main layout ---------- */
+  .main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+    gap:14px;margin-top:14px;align-items:start}
+  @media (max-width:760px){.main{grid-template-columns:1fr}}
+
+  .stage{position:relative;border:1px solid var(--line);border-radius:20px;
+    overflow:hidden;background:#0b1230}
+  canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+  .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;
+    font-size:14px;color:#dfe6ff;text-shadow:0 1px 6px #000;pointer-events:none}
+  .hint b{color:var(--gold2)}
+  .floater{position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+    font-weight:800;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.7);
+    animation:floatUp 1s ease-out forwards;white-space:nowrap;z-index:3}
+  .floater.crit{color:var(--pink);font-size:26px}
+  .floater.bonus{color:var(--teal);font-size:24px}
+  @keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.floater{animation-duration:.01s}.bar i{transition:none}}
+
+  /* ---------- shop ---------- */
+  .shophead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+  .shophead h2{margin:0;font-size:19px}
+  .qty{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .qty button{min-width:52px;border:0;background:rgba(17,25,54,.9);color:var(--muted);font-weight:700}
+  .qty button[aria-pressed="true"]{background:var(--gold);color:#3a2a00}
+  .card{display:flex;gap:12px;width:100%;text-align:left;align-items:center;
+    background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;
+    transition:border-color .15s,transform .08s}
+  .card:not(:disabled):hover{border-color:var(--gold)}
+  .card:not(:disabled):active{transform:scale(.985)}
+  .card:disabled{opacity:.55;cursor:not-allowed}
+  .card .ico{font-size:34px;width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 35%,#2c3a7d,#141d45);border-radius:16px;
+    border:1px solid var(--line)}
+  .card .body{flex:1;min-width:0}
+  .card .t{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .card .lv{font-size:12px;color:#0b1230;background:var(--teal);border-radius:99px;padding:1px 8px;font-weight:800}
+  .card .d{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .card .cost{text-align:right;flex:0 0 auto}
+  .card .cost .c{font-weight:800;color:var(--gold2);font-size:17px;font-variant-numeric:tabular-nums}
+  .card .cost .s{font-size:12px;color:var(--muted)}
+  .card.afford .cost .c{color:var(--gold)}
+  .card:not(.afford) .cost .c{color:var(--bad)}
+
+  .foot{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .ghost{border:1px solid var(--line);background:rgba(17,25,54,.85);border-radius:12px;
+    padding:0 16px;font-size:14px}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 2px 0}
+  .totals{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:12px 2px 0}
+  .totals b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(3,5,18,.72);display:none;
+    place-items:center;padding:18px;z-index:20}
+  .overlay.open{display:grid}
+  .modal{width:min(440px,100%);background:linear-gradient(165deg,#1d2856,#101736);
+    border:1px solid var(--gold);border-radius:20px;padding:22px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .modal .big{font-size:44px;line-height:1}
+  .modal h3{margin:10px 0 6px;font-size:21px}
+  .modal p{margin:0 0 14px;color:var(--muted);line-height:1.65;font-size:15px}
+  .modal p b{color:var(--gold2)}
+  .modal textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);
+    background:#0a1030;color:var(--ink);padding:10px;font-size:13px;resize:vertical;margin-bottom:12px}
+  .modal .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .primary{border:0;border-radius:12px;padding:0 24px;font-weight:800;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a00}
+  .danger{border:1px solid #7a3348;background:#2a1220;color:#ffb3c2;border-radius:12px;padding:0 20px}
+  .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#1d2856;border:1px solid var(--gold);
+    color:var(--ink);border-radius:99px;padding:10px 20px;font-size:14px;opacity:0;
+    pointer-events:none;transition:.25s;z-index:30;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stats">
+    <div class="goldbox">
+      <div class="label">金幣</div>
+      <div class="gold"><span id="gold">0</span> <small>枚</small></div>
+    </div>
+    <div class="rates">
+      <div class="rate"><span class="k">每次煉藥</span><span class="v" id="perClick">+1</span></div>
+      <div class="rate"><span class="k">自動收入</span><span class="v" id="perSec">0 /秒</span></div>
+    </div>
+    <div class="tools">
+      <button class="iconbtn" id="musicBtn" aria-pressed="false" title="背景音樂" aria-label="背景音樂開關">♪</button>
+      <button class="iconbtn" id="soundBtn" aria-pressed="true" title="音效" aria-label="音效開關">🔊</button>
+    </div>
+  </div>
+
+  <div class="rank">
+    <div class="row">
+      <span>店鋪等級：<span class="name" id="rankName">路邊小攤</span></span>
+      <span class="next" id="rankNext"></span>
+    </div>
+    <div class="bar"><i id="rankBar"></i></div>
+  </div>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="640" height="560" role="button" tabindex="0"
+        aria-label="魔法藥鍋，點按煉製藥水賣金幣"></canvas>
+      <div class="hint">點按藥鍋煉藥水賣錢 · 偶爾有<b>黃金星</b>出現，點到有大獎</div>
+    </div>
+
+    <div>
+      <div class="shophead">
+        <h2>升級商店</h2>
+        <div class="qty" role="group" aria-label="購買數量">
+          <button id="qty1" aria-pressed="true">×1</button>
+          <button id="qty10" aria-pressed="false">×10</button>
+        </div>
+      </div>
+      <div id="cards"></div>
+
+      <div class="totals">
+        <span>累計收入 <b id="totalEarned">0</b></span>
+        <span>煉藥次數 <b id="totalClicks">0</b></span>
+        <span>黃金星 <b id="totalStars">0</b></span>
+      </div>
+
+      <div class="foot">
+        <button class="ghost" id="saveBtn">複製存檔碼</button>
+        <button class="ghost" id="loadBtn">載入存檔碼</button>
+        <button class="ghost" id="resetBtn">重新開店</button>
+      </div>
+      <p class="note">進度保留在目前分頁；切換到其他分頁再回來，小精靈會結算離店期間一半的自動收入。想長期保留進度，請複製存檔碼保存，下次貼上載入。</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="big" id="modalIcon">✨</div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <textarea id="modalArea" hidden aria-label="存檔碼"></textarea>
+    <div class="actions" id="modalActions"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= state ================= */
+var S = { gold:0, total:0, clicks:0, stars:0, lv:[0,0,0] };
+var qty = 1;
+
+var UPGRADES = [
+  { ico:"🪄", name:"星塵攪拌棒", base:15,  growth:1.55,
+    desc:function(){ return "每次煉藥 +1 金幣（目前基礎 "+(1+S.lv[0])+"）"; } },
+  { ico:"🧚", name:"小精靈助手", base:50,  growth:1.60,
+    desc:function(){ return "自動煉藥 +1 金幣/秒（目前基礎 "+S.lv[1]+" /秒）"; } },
+  { ico:"⚗️", name:"黃金藥水配方", base:200, growth:2.20,
+    desc:function(){ return "所有收入 ×1.25（目前 ×"+fmtMult(mult())+"）"; } }
+];
+var RANKS = [
+  [0,"路邊小攤"],[100,"星塵小店"],[500,"魔法雜貨鋪"],[2000,"星盤魔法商店"],
+  [10000,"煉金名店"],[50000,"皇家藥水供應商"],[250000,"傳奇煉金工坊"],[1000000,"星盤魔法帝國"]
+];
+
+function mult(){ return Math.pow(1.25, S.lv[2]); }
+function perClick(){ return (1 + S.lv[0]) * mult(); }
+function perSec(){ return S.lv[1] * mult(); }
+function bulkCost(i, n){
+  var u = UPGRADES[i], c = 0;
+  for (var k=0;k<n;k++) c += u.base * Math.pow(u.growth, S.lv[i]+k);
+  return Math.ceil(c);
+}
+function fmt(n){
+  n = Math.floor(n);
+  if (n < 10000) return n.toLocaleString("en-US");
+  var units = [[1e12,"兆"],[1e8,"億"],[1e4,"萬"]];
+  for (var i=0;i<units.length;i++){
+    if (n >= units[i][0]){
+      var v = n/units[i][0];
+      return (v>=100? v.toFixed(0) : v>=10? v.toFixed(1) : v.toFixed(2)) + units[i][1];
+    }
+  }
+  return String(n);
+}
+function fmtMult(m){ return m>=100? m.toFixed(0) : m.toFixed(2).replace(/0+$/,"").replace(/\.$/,""); }
+function fmtRate(n){ return n<100? (Math.round(n*10)/10).toString() : fmt(n); }
+
+/* ================= DOM ================= */
+var $ = function(id){ return document.getElementById(id); };
+var goldEl=$("gold"), perClickEl=$("perClick"), perSecEl=$("perSec");
+var cardsEl=$("cards"), cardBtns=[];
+
+UPGRADES.forEach(function(u,i){
+  var b=document.createElement("button");
+  b.className="card"; b.type="button";
+  b.innerHTML =
+    '<span class="ico" aria-hidden="true">'+u.ico+'</span>'+
+    '<span class="body"><span class="t">'+u.name+' <span class="lv">Lv.0</span></span>'+
+    '<span class="d"></span></span>'+
+    '<span class="cost"><span class="c"></span><br><span class="s">金幣</span></span>';
+  b.addEventListener("click",function(){ buy(i); });
+  cardsEl.appendChild(b);
+  cardBtns.push(b);
+});
+
+function refresh(){
+  goldEl.textContent = fmt(S.gold);
+  perClickEl.textContent = "+" + fmtRate(perClick());
+  perSecEl.textContent = fmtRate(perSec()) + " /秒";
+  $("totalEarned").textContent = fmt(S.total);
+  $("totalClicks").textContent = fmt(S.clicks);
+  $("totalStars").textContent = fmt(S.stars);
+
+  var ri=0;
+  for (var i=0;i<RANKS.length;i++) if (S.total>=RANKS[i][0]) ri=i;
+  $("rankName").textContent = RANKS[ri][1];
+  if (ri < RANKS.length-1){
+    var cur=RANKS[ri][0], nxt=RANKS[ri+1][0];
+    $("rankNext").textContent = "再賺 "+fmt(nxt-S.total)+" 升級為「"+RANKS[ri+1][1]+"」";
+    $("rankBar").style.width = Math.min(100,(S.total-cur)/(nxt-cur)*100)+"%";
+  } else {
+    $("rankNext").textContent = "已達最高等級！";
+    $("rankBar").style.width = "100%";
+  }
+
+  UPGRADES.forEach(function(u,i){
+    var b=cardBtns[i], cost=bulkCost(i,qty), afford=S.gold>=cost;
+    b.querySelector(".lv").textContent = "Lv."+S.lv[i];
+    b.querySelector(".d").textContent = u.desc() + (qty>1 ? "（一次買 "+qty+" 級）" : "");
+    b.querySelector(".c").textContent = fmt(cost);
+    b.disabled = !afford;
+    b.classList.toggle("afford", afford);
+    b.setAttribute("aria-label", u.name+"，目前 "+S.lv[i]+" 級，花費 "+fmt(cost)+" 金幣買 "+qty+" 級");
+  });
+}
+
+function earn(n){ S.gold+=n; S.total+=n; }
+
+function buy(i){
+  var cost=bulkCost(i,qty);
+  if (S.gold<cost) return;
+  S.gold-=cost; S.lv[i]+=qty;
+  sfxBuy(); burst(320,300,14,"#f5c451");
+  toast(UPGRADES[i].name+" 升到 Lv."+S.lv[i]+"！");
+  refresh();
+}
+
+/* ================= audio (synthesized) ================= */
+var AC=null, soundOn=true, musicOn=false, musicTimer=null, noteIdx=0;
+function audio(){
+  if (!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if (AC && AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,delay){
+  if (!soundOn && !musicOn) return;
+  var ac=audio(); if(!ac) return;
+  var t=ac.currentTime+(delay||0);
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+var lastCoin=0;
+function sfxCoin(crit){
+  var now=performance.now();
+  if (now-lastCoin<60) return; lastCoin=now;
+  if (crit){ [880,1174,1568,2093].forEach(function(f,i){tone(f,.22,"triangle",.14,i*.06);}); }
+  else { tone(1318,.12,"triangle",.10); tone(1760,.18,"triangle",.09,.05); }
+}
+function sfxBuy(){ [659,880,1318].forEach(function(f,i){tone(f,.25,"triangle",.13,i*.07);}); }
+function sfxStar(){ [1046,1318,1568,2093,2637].forEach(function(f,i){tone(f,.35,"sine",.14,i*.08);}); }
+
+var MELODY=[523,587,659,784,880,784,659,587,523,587,659,587,440,523,587,523];
+function musicStep(){
+  if (!musicOn) return;
+  var f=MELODY[noteIdx%MELODY.length]; noteIdx++;
+  var keep=soundOn; soundOn=true;
+  tone(f,.55,"sine",.055); tone(f/2,.9,"triangle",.035);
+  soundOn=keep;
+}
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.textContent=soundOn?"🔊":"🔇";
+  this.setAttribute("aria-pressed",String(soundOn));
+  if (soundOn) sfxCoin(false);
+});
+$("musicBtn").addEventListener("click",function(){
+  musicOn=!musicOn;
+  this.setAttribute("aria-pressed",String(musicOn));
+  if (musicOn){ audio(); musicStep(); musicTimer=setInterval(musicStep,520); }
+  else if (musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+});
+
+/* ================= canvas scene ================= */
+var cv=$("cv"), ctx=cv.getContext("2d"), W=640, H=560;
+var particles=[], bubbles=[], squash=0, star=null, nextStarAt=performance.now()+35000;
+var bgStars=[];
+for (var i=0;i<90;i++) bgStars.push({x:Math.random()*W,y:Math.random()*H*0.75,r:Math.random()*1.8+0.4,p:Math.random()*6.28});
+for (var j=0;j<26;j++) bubbles.push({x:0,y:0,r:Math.random()*7+3,s:Math.random()*0.7+0.35,o:Math.random()});
+
+function burst(x,y,n,color){
+  for (var i=0;i<n;i++){
+    var a=Math.random()*6.28, v=Math.random()*3.2+1;
+    particles.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.6,life:1,
+      r:Math.random()*4+2,color:color||"#ffe29a"});
+  }
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawBottle(x,y,s,color){
+  ctx.fillStyle=color;
+  roundRect(x-11*s,y-30*s,22*s,34*s,8*s); ctx.fill();
+  ctx.fillRect(x-4*s,y-40*s,8*s,12*s);
+  ctx.fillStyle="#c89b5a"; ctx.fillRect(x-5*s,y-45*s,10*s,7*s);
+  ctx.fillStyle="rgba(255,255,255,.45)";
+  roundRect(x-7*s,y-26*s,5*s,22*s,3*s); ctx.fill();
+}
+function drawStarShape(x,y,r,rot){
+  ctx.beginPath();
+  for (var i=0;i<10;i++){
+    var rad=i%2? r*0.45:r, a=rot+i*Math.PI/5-Math.PI/2;
+    var px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad;
+    i? ctx.lineTo(px,py):ctx.moveTo(px,py);
+  }
+  ctx.closePath();
+}
+
+function draw(now){
+  var t=now/1000;
+  /* sky */
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#141d4d"); g.addColorStop(.65,"#0d1436"); g.addColorStop(1,"#080d26");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  bgStars.forEach(function(s){
+    ctx.globalAlpha=.35+.55*Math.abs(Math.sin(t*1.4+s.p));
+    ctx.fillStyle="#ffeec2"; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.29); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  /* moon */
+  ctx.fillStyle="#f7e7b4"; ctx.beginPath(); ctx.arc(556,74,30,0,6.29); ctx.fill();
+  ctx.fillStyle="#141d4d"; ctx.beginPath(); ctx.arc(572,64,26,0,6.29); ctx.fill();
+
+  /* shelves with potion bottles (more appear as you upgrade) */
+  var bottleColors=["#ff7ac8","#4fe3c1","#9b6bff","#f5c451","#5aa9ff","#ff9a5a"];
+  [118,196].forEach(function(sy,row){
+    ctx.fillStyle="#3a2a18"; roundRect(36,sy+6,196,10,4); ctx.fill();
+    ctx.fillStyle="#543d20"; roundRect(408,sy+6,196,10,4); ctx.fill();
+    for (var k=0;k<4;k++){
+      if (row*4+k < 2+S.lv[0]+S.lv[2]) drawBottle(66+k*48,sy,0.9,bottleColors[(row*4+k)%6]);
+      if (row*4+k < 2+S.lv[1])        drawBottle(438+k*48,sy,0.9,bottleColors[(row*4+k+3)%6]);
+    }
+  });
+
+  /* floor + rug */
+  ctx.fillStyle="#1a1440"; ctx.fillRect(0,472,W,H-472);
+  ctx.strokeStyle="rgba(245,196,81,.5)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(320,508,215,34,0,0,6.29); ctx.stroke();
+  ctx.strokeStyle="rgba(155,107,255,.55)";
+  ctx.beginPath(); ctx.ellipse(320,508,160,24,0,0,6.29); ctx.stroke();
+  /* compass star on rug */
+  ctx.save(); ctx.translate(320,508); ctx.scale(1,.16); ctx.rotate(t*.15);
+  ctx.fillStyle="rgba(245,196,81,.35)"; drawStarShape(0,0,120,0); ctx.fill(); ctx.restore();
+
+  /* fire under cauldron */
+  var cx=320, cy=392;
+  for (var f=0;f<7;f++){
+    var fx=cx-66+f*22, fh=26+Math.sin(t*9+f*1.7)*9+Math.random()*5;
+    var fg=ctx.createLinearGradient(0,478,0,478-fh-16);
+    fg.addColorStop(0,"rgba(255,120,40,.95)"); fg.addColorStop(1,"rgba(255,210,80,0)");
+    ctx.fillStyle=fg;
+    ctx.beginPath(); ctx.moveTo(fx-11,480);
+    ctx.quadraticCurveTo(fx,478-fh-22,fx+11,480); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle="#4a3018";
+  roundRect(cx-86,472,172,13,6); ctx.fill();
+
+  /* cauldron */
+  squash*=0.86;
+  var sq=1+squash*0.06, sqy=1-squash*0.05;
+  ctx.save(); ctx.translate(cx,cy+86); ctx.scale(sq,sqy); ctx.translate(-cx,-(cy+86));
+  var cg=ctx.createLinearGradient(cx-130,0,cx+130,0);
+  cg.addColorStop(0,"#232a4d"); cg.addColorStop(.45,"#46538f"); cg.addColorStop(1,"#1a2145");
+  ctx.fillStyle=cg;
+  ctx.beginPath();
+  ctx.moveTo(cx-128,cy-58);
+  ctx.bezierCurveTo(cx-140,cy+52,cx-78,cy+92,cx,cy+92);
+  ctx.bezierCurveTo(cx+78,cy+92,cx+140,cy+52,cx+128,cy-58);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(245,196,81,.65)"; ctx.lineWidth=3; ctx.stroke();
+  /* gold band + rivets */
+  ctx.strokeStyle="rgba(245,196,81,.8)"; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(cx-124,cy+18);
+  ctx.quadraticCurveTo(cx,cy+58,cx+124,cy+18); ctx.stroke();
+  ctx.fillStyle="#f5c451";
+  [-84,-42,0,42,84].forEach(function(dx){
+    ctx.beginPath(); ctx.arc(cx+dx,cy+30-Math.abs(dx)*0.14,4.5,0,6.29); ctx.fill();
+  });
+  /* potion surface */
+  var pg=ctx.createRadialGradient(cx,cy-58,10,cx,cy-58,130);
+  pg.addColorStop(0,"#e3b3ff"); pg.addColorStop(.55,"#9b6bff"); pg.addColorStop(1,"#5b34b8");
+  ctx.fillStyle=pg;
+  ctx.beginPath(); ctx.ellipse(cx,cy-58,128,30,0,0,6.29); ctx.fill();
+  ctx.strokeStyle="#2a3160"; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.ellipse(cx,cy-58,132,32,0,0,6.29); ctx.stroke();
+  /* bubbles */
+  bubbles.forEach(function(b){
+    b.o+=0.006*b.s; if (b.o>1){ b.o=0; b.x=(Math.random()*2-1)*105; }
+    var bx=cx+b.x, by=cy-58+Math.sin(b.x)*4-b.o*34;
+    ctx.globalAlpha=(1-b.o)*.85;
+    ctx.fillStyle="#f3e2ff";
+    ctx.beginPath(); ctx.arc(bx,by,b.r*(0.5+b.o*0.8),0,6.29); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  /* stirring wand */
+  var wa=Math.sin(t*1.8)*0.35;
+  ctx.save(); ctx.translate(cx+Math.cos(t*1.8)*34,cy-66); ctx.rotate(0.7+wa);
+  ctx.strokeStyle="#8a5a2b"; ctx.lineWidth=9; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(0,26); ctx.lineTo(0,-104); ctx.stroke();
+  ctx.fillStyle="#ffe29a"; drawStarShape(0,-118,17,t*2); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  /* fairies orbiting (one per assistant level, max 5 shown) */
+  var fairies=Math.min(5,S.lv[1]);
+  for (var fi=0;fi<fairies;fi++){
+    var fa=t*0.9+fi*(6.28/Math.max(1,fairies));
+    var fx2=cx+Math.cos(fa)*185, fy2=cy-96+Math.sin(fa*1.7)*44;
+    var flap=Math.sin(t*22+fi)*0.7;
+    ctx.fillStyle="rgba(160,230,255,.75)";
+    ctx.save(); ctx.translate(fx2,fy2);
+    ctx.rotate(-0.6-flap*0.4); ctx.beginPath(); ctx.ellipse(-11,-6,13,6,-0.6,0,6.29); ctx.fill();
+    ctx.rotate(1.2+flap*0.8); ctx.beginPath(); ctx.ellipse(11,-6,13,6,0.6,0,6.29); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle="#ffd9ec"; ctx.beginPath(); ctx.arc(fx2,fy2,9,0,6.29); ctx.fill();
+    ctx.fillStyle="#ff7ac8";
+    ctx.beginPath(); ctx.moveTo(fx2-8,fy2+6); ctx.lineTo(fx2+8,fy2+6); ctx.lineTo(fx2,fy2+24); ctx.closePath(); ctx.fill();
+    if (Math.random()<0.25)
+      particles.push({x:fx2,y:fy2+14,vx:(Math.random()-.5)*.6,vy:.7,life:.8,r:2.4,color:"#aee9ff"});
+  }
+
+  /* golden star event */
+  if (!star && now>=nextStarAt){
+    star={x:80+Math.random()*(W-160),y:90+Math.random()*190,until:now+9000};
+  }
+  if (star){
+    if (now>star.until){ star=null; nextStarAt=now+40000+Math.random()*35000; }
+    else{
+      var pulse=1+Math.sin(t*6)*0.14;
+      var sg=ctx.createRadialGradient(star.x,star.y,2,star.x,star.y,58);
+      sg.addColorStop(0,"rgba(255,226,154,.85)"); sg.addColorStop(1,"rgba(255,226,154,0)");
+      ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(star.x,star.y,58,0,6.29); ctx.fill();
+      ctx.fillStyle="#ffd94d"; drawStarShape(star.x,star.y,30*pulse,t*1.6); ctx.fill();
+      ctx.strokeStyle="#fff3c4"; ctx.lineWidth=2.5; ctx.stroke();
+    }
+  }
+
+  /* particles */
+  particles=particles.filter(function(p){ return p.life>0; });
+  particles.forEach(function(p){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.045; p.life-=0.022;
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+}
+
+/* ================= interaction ================= */
+var stage=$("stage");
+function floater(clientX,clientY,text,cls){
+  var r=stage.getBoundingClientRect();
+  var el=document.createElement("div");
+  el.className="floater"+(cls?" "+cls:"");
+  el.textContent=text;
+  el.style.left=(clientX-r.left)+"px";
+  el.style.top=(clientY-r.top)+"px";
+  el.style.fontSize=cls? "" : (17+Math.random()*7)+"px";
+  stage.appendChild(el);
+  setTimeout(function(){ el.remove(); },1050);
+}
+function brew(clientX,clientY){
+  audio();
+  var crit=Math.random()<0.05;
+  var gain=perClick()*(crit?5:1);
+  earn(gain); S.clicks++;
+  squash=1;
+  var r=cv.getBoundingClientRect();
+  burst((clientX-r.left)/r.width*W,(clientY-r.top)/r.height*H,crit?22:9,crit?"#ff7ac8":"#c9a6ff");
+  floater(clientX,clientY,(crit?"暴擊 ":"")+"+"+fmt(gain),crit?"crit":"");
+  sfxCoin(crit);
+  refresh();
+}
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  if (star && Math.hypot(x-star.x,y-star.y)<52){
+    var bonus=Math.max(25, perSec()*30 + perClick()*12);
+    earn(bonus); S.stars++;
+    burst(star.x,star.y,34,"#ffd94d");
+    floater(e.clientX,e.clientY,"黃金星 +"+fmt(bonus),"bonus");
+    sfxStar();
+    star=null; nextStarAt=performance.now()+40000+Math.random()*35000;
+    refresh();
+    return;
+  }
+  brew(e.clientX,e.clientY);
+});
+cv.addEventListener("keydown",function(e){
+  if (e.code==="Space"||e.code==="Enter"){
+    e.preventDefault();
+    var r=cv.getBoundingClientRect();
+    brew(r.left+r.width/2+(Math.random()*80-40), r.top+r.height*0.55);
+  }
+});
+
+/* quantity toggle */
+function setQty(n){
+  qty=n;
+  $("qty1").setAttribute("aria-pressed",String(n===1));
+  $("qty10").setAttribute("aria-pressed",String(n===10));
+  refresh();
+}
+$("qty1").addEventListener("click",function(){ setQty(1); });
+$("qty10").addEventListener("click",function(){ setQty(10); });
+
+/* ================= idle income + away earnings ================= */
+var lastTick=performance.now();
+setInterval(function(){
+  var now=performance.now(), dt=(now-lastTick)/1000;
+  lastTick=now;
+  if (dt<=0) return;
+  if (dt>8 && perSec()>0){
+    /* tab was hidden / device slept: settle at half rate */
+    var gain=perSec()*dt*0.5;
+    earn(gain); refresh();
+    showModal("🧚","離店收益結算",
+      "你離開了約 <b>"+fmtTime(dt)+"</b>，小精靈們幫你賺了 <b>"+fmt(gain)+" 金幣</b>（離店期間以一半速度生產）。",
+      [{label:"收下金幣",cls:"primary"}]);
+  } else if (perSec()>0){
+    earn(perSec()*Math.min(dt,2));
+    refresh();
+  }
+},200);
+function fmtTime(sec){
+  if (sec<90) return Math.round(sec)+" 秒";
+  if (sec<5400) return Math.round(sec/60)+" 分鐘";
+  return (sec/3600).toFixed(1)+" 小時";
+}
+
+/* ================= modal / toast ================= */
+var overlay=$("overlay");
+function showModal(icon,title,html,actions,areaValue){
+  $("modalIcon").textContent=icon;
+  $("modalTitle").textContent=title;
+  $("modalText").innerHTML=html;
+  var area=$("modalArea");
+  if (areaValue!==undefined){ area.hidden=false; area.value=areaValue; }
+  else { area.hidden=true; area.value=""; }
+  var box=$("modalActions"); box.innerHTML="";
+  actions.forEach(function(a){
+    var b=document.createElement("button");
+    b.textContent=a.label; b.className=a.cls||"ghost";
+    b.addEventListener("click",function(){
+      if (a.onClick) a.onClick(area.value);
+      if (!a.keepOpen) overlay.classList.remove("open");
+    });
+    box.appendChild(b);
+  });
+  overlay.classList.add("open");
+  var first=box.querySelector("button"); if (first) first.focus();
+}
+overlay.addEventListener("pointerdown",function(e){
+  if (e.target===overlay) overlay.classList.remove("open");
+});
+var toastTimer=null;
+function toast(msg){
+  var el=$("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove("show"); },2200);
+}
+
+/* ================= save code / reset ================= */
+function saveCode(){
+  var data={g:Math.floor(S.gold),t:Math.floor(S.total),c:S.clicks,s:S.stars,lv:S.lv};
+  return "LUCYSHOP1."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+$("saveBtn").addEventListener("click",function(){
+  var code=saveCode();
+  showModal("📜","存檔碼","複製這串存檔碼保存好，下次用「載入存檔碼」貼上就能接續經營。",
+    [{label:"複製存檔碼",cls:"primary",onClick:function(){
+        var area=$("modalArea"); area.select();
+        var done=function(){ toast("存檔碼已複製"); };
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(code).then(done,function(){ document.execCommand("copy"); done(); });
+        else { document.execCommand("copy"); done(); }
+      }},
+     {label:"關閉"}], code);
+});
+$("loadBtn").addEventListener("click",function(){
+  showModal("📜","載入存檔碼","把之前保存的存檔碼貼在下面，載入後會取代目前進度。",
+    [{label:"載入",cls:"primary",keepOpen:true,onClick:function(v){
+        try{
+          var raw=v.trim().replace(/^LUCYSHOP1\./,"");
+          var d=JSON.parse(decodeURIComponent(escape(atob(raw))));
+          if (!d || !Array.isArray(d.lv) || d.lv.length!==3) throw 0;
+          S={gold:+d.g||0,total:+d.t||0,clicks:+d.c||0,stars:+d.s||0,
+             lv:d.lv.map(function(n){return Math.max(0,Math.floor(+n||0));})};
+          overlay.classList.remove("open");
+          refresh(); toast("存檔載入成功，歡迎回來！");
+        }catch(e){ toast("存檔碼看不懂，請確認有完整貼上"); }
+      }},
+     {label:"取消"}], "");
+});
+$("resetBtn").addEventListener("click",function(){
+  showModal("🏚️","重新開店？","目前的金幣、等級與升級都會清空，從路邊小攤重新開始。",
+    [{label:"確定重新開始",cls:"danger",onClick:function(){
+        S={gold:0,total:0,clicks:0,stars:0,lv:[0,0,0]};
+        refresh(); toast("新店開張！點藥鍋開始煉藥吧");
+      }},
+     {label:"取消"}]);
+});
+
+/* ================= main loop ================= */
+function frame(now){ draw(now); requestAnimationFrame(frame); }
+refresh();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>花園守衛戰</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#dcebc8; --panel:#fff8e6; --panel2:#f3e5bd; --ink:#33401f;
+    --accent:#5da23a; --accent2:#3e7d27; --sun:#f6b81e; --line:#cbbd8f;
+    --btn:#fffdf4; --shadow:rgba(60,80,30,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1c2a18; --panel:#2c3d24; --panel2:#24331d; --ink:#eef3dd;
+      --accent:#7cc24f; --accent2:#a5d97e; --line:#4a5f3a; --btn:#33482a; --shadow:rgba(0,0,0,.45); }
+  }
+  body{ margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    padding:10px 10px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)); }
+  .wrap{ max-width:980px; margin:0 auto; }
+  /* ---------- top bar ---------- */
+  .bar{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:8px; }
+  .sunbox{ display:flex; align-items:center; gap:7px; background:var(--panel);
+    border:2px solid var(--line); border-radius:14px; padding:4px 14px 4px 8px;
+    font-size:22px; font-weight:800; min-height:56px; box-shadow:0 3px 0 var(--shadow); }
+  .sunbox .ico{ width:38px; height:38px; flex:none; }
+  .sunbox small{ display:block; font-size:11px; font-weight:600; opacity:.65; line-height:1; }
+  .cards{ display:flex; gap:8px; flex:1; min-width:0; }
+  .card{ position:relative; flex:1; max-width:150px; min-height:56px; cursor:pointer;
+    background:var(--panel); border:2px solid var(--line); border-radius:14px;
+    padding:4px 6px; display:flex; align-items:center; gap:6px; color:var(--ink);
+    font:inherit; box-shadow:0 3px 0 var(--shadow); overflow:hidden; text-align:left; }
+  .card canvas{ width:46px; height:46px; flex:none; }
+  .card .nm{ font-weight:800; font-size:15px; line-height:1.15; }
+  .card .cost{ font-size:13px; font-weight:700; color:#b97e06; }
+  @media (prefers-color-scheme: dark){ .card .cost{ color:var(--sun); } }
+  .card.sel{ border-color:var(--accent); background:var(--panel2);
+    box-shadow:0 0 0 2px var(--accent), 0 3px 0 var(--shadow); transform:translateY(-2px); }
+  .card.cant{ filter:grayscale(.75); opacity:.55; }
+  .card .cd{ position:absolute; left:0; right:0; bottom:0; background:rgba(40,50,30,.45);
+    height:0%; pointer-events:none; }
+  .ctrls{ display:flex; gap:6px; }
+  .cbtn{ min-width:48px; min-height:56px; padding:4px 10px; cursor:pointer; font:inherit;
+    font-weight:800; font-size:14px; color:var(--ink); background:var(--btn);
+    border:2px solid var(--line); border-radius:14px; box-shadow:0 3px 0 var(--shadow); }
+  .cbtn:active{ transform:translateY(2px); box-shadow:none; }
+  .cbtn.on{ border-color:var(--accent); color:var(--accent2); }
+  /* ---------- progress ---------- */
+  .prog{ display:flex; align-items:center; gap:10px; margin:2px 2px 8px; font-size:13px; font-weight:700; }
+  .track{ flex:1; height:12px; border-radius:99px; background:var(--panel2);
+    border:2px solid var(--line); overflow:hidden; position:relative; }
+  .fill{ height:100%; width:0%; background:linear-gradient(90deg,#8fce5a,#5da23a); border-radius:99px;
+    transition:width .4s; }
+  .flag{ position:absolute; top:-3px; width:3px; height:16px; background:#c0392b; }
+  /* ---------- stage ---------- */
+  .stage{ position:relative; border-radius:16px; overflow:hidden;
+    box-shadow:0 8px 24px var(--shadow); border:2px solid var(--line); background:#79b84a; }
+  canvas#game{ display:block; width:100%; height:auto; touch-action:manipulation; cursor:pointer; }
+  .overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:12px; text-align:center; padding:20px;
+    background:rgba(24,38,16,.55); color:#fff; }
+  .overlay h1{ margin:0; font-size:clamp(30px,6vw,52px); letter-spacing:2px;
+    text-shadow:0 3px 0 rgba(0,0,0,.35); }
+  .overlay p{ margin:0; font-size:clamp(14px,2.6vw,17px); line-height:1.7; max-width:520px;
+    text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .big{ min-height:54px; padding:10px 38px; font:inherit; font-size:20px; font-weight:900;
+    color:#fff; background:linear-gradient(180deg,#7cc24f,#4c8f2e); border:3px solid #35631e;
+    border-radius:99px; cursor:pointer; box-shadow:0 5px 0 #2c5218; }
+  .big:active{ transform:translateY(3px); box-shadow:0 2px 0 #2c5218; }
+  .hidden{ display:none !important; }
+  .toast{ position:absolute; left:50%; top:14px; transform:translateX(-50%);
+    background:rgba(30,45,18,.88); color:#ffe9a8; font-weight:800; font-size:clamp(15px,3vw,20px);
+    padding:8px 20px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .25s;
+    white-space:nowrap; }
+  .toast.show{ opacity:1; }
+  .hint{ margin:8px 2px 0; font-size:13px; opacity:.75; line-height:1.6; }
+  @media (max-width:640px){
+    .cards{ order:3; flex:1 1 100%; }
+    .card{ max-width:none; }
+    .ctrls{ margin-left:auto; }
+    .card .nm{ font-size:13px; } .card canvas{ width:38px; height:38px; }
+    .sunbox{ font-size:18px; padding-right:10px; } .sunbox .ico{ width:30px; height:30px; }
+    .cbtn{ min-width:42px; padding:4px 6px; font-size:13px; }
+    .card,.sunbox,.cbtn{ min-height:52px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="sunbox">
+      <canvas class="ico" id="sunIco" width="76" height="76"></canvas>
+      <div><small>陽光</small><span id="sunNum">150</span></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="ctrls">
+      <button class="cbtn" id="btnPause" title="暫停">⏸</button>
+      <button class="cbtn" id="btnSpeed" title="加速">×1</button>
+      <button class="cbtn" id="btnMute" title="靜音">🔊</button>
+      <button class="cbtn" id="btnRestart" title="重新開始">↻</button>
+    </div>
+  </div>
+
+  <div class="prog">
+    <span id="waveTxt">殭屍即將來襲…</span>
+    <div class="track"><div class="fill" id="fill"></div><div class="flag" style="left:88%"></div></div>
+    <span id="killTxt">擊退 0</span>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div class="toast" id="toast"></div>
+    <div class="overlay" id="ovStart">
+      <h1>🌻 花園守衛戰</h1>
+      <p>殭屍正朝你的房子走來！收集陽光、種下植物，守住 5 條草地路線。<br>
+      向日葵生產陽光，豌豆射手攻擊殭屍，堅果牆擋住牠們前進。</p>
+      <button class="big" id="btnStart">開始守衛</button>
+    </div>
+    <div class="overlay hidden" id="ovEnd">
+      <h1 id="endTitle">勝利！</h1>
+      <p id="endTxt"></p>
+      <button class="big" id="btnAgain">再玩一次</button>
+    </div>
+  </div>
+
+  <p class="hint">玩法：點選上方植物卡片，再點草地格子種植；點擊掉落的陽光收集。撐過最後一波大舉進攻就獲勝，殭屍走進房子就失敗。</p>
+</div>
+
+<script>
+"use strict";
+/* ================= 基本設定 ================= */
+var W=960,H=540,ROWS=5,COLS=8;
+var GX=118,GY=58,CW=93,CH=90;               // 草地格子起點與大小
+var cv=document.getElementById('game'),ctx=cv.getContext('2d');
+
+var PLANTS={
+  sunflower:{name:'向日葵',cost:50, cd:5, hp:140,desc:'生產陽光'},
+  peashooter:{name:'豌豆射手',cost:100,cd:5, hp:140,desc:'射擊殭屍'},
+  wallnut:  {name:'堅果牆',cost:50, cd:12,hp:900,desc:'擋住殭屍'}
+};
+var ORDER=['sunflower','peashooter','wallnut'];
+
+var state,plants,zombies,peas,suns,parts,floats,schedule,spawnIdx;
+var sun,selected,cooldowns,kills,gameTime,skyTimer,paused,speed,hover,shakeT;
+
+function buildSchedule(){
+  // 殭屍出場表：[時間, 類型]，約 3 分半一局，最後一波大舉進攻
+  var s=[],t=14;
+  s.push([t,'normal']);
+  t=34; s.push([t,'normal']);
+  t=52; s.push([t,'normal']);
+  // 中段：間隔逐漸縮短，路障殭屍加入
+  var gap=15;
+  while(t<150){
+    t+=gap; gap=Math.max(7,gap-0.8);
+    s.push([t, Math.random()<0.28?'cone':'normal']);
+    if(t>105 && Math.random()<0.45) s.push([t+2.5, Math.random()<0.3?'cone':'normal']);
+  }
+  // 最後一波
+  var ft=168;
+  for(var i=0;i<14;i++) s.push([ft+i*2.2, Math.random()<0.45?'cone':'normal']);
+  s.sort(function(a,b){return a[0]-b[0];});
+  return s;
+}
+
+function reset(){
+  state='ready'; plants={}; zombies=[]; peas=[]; suns=[]; parts=[]; floats=[];
+  schedule=buildSchedule(); spawnIdx=0;
+  sun=150; selected=null; cooldowns={sunflower:0,peashooter:0,wallnut:0};
+  kills=0; gameTime=0; skyTimer=6; paused=false; speed=1; hover=null; shakeT=0;
+  document.getElementById('btnPause').textContent='⏸';
+  document.getElementById('btnSpeed').textContent='×1';
+  document.getElementById('btnSpeed').classList.remove('on');
+  updateUI();
+}
+
+/* ================= 音效（程式合成） ================= */
+var AC=null,muted=false,musicTimer=null,noteIdx=0;
+function audio(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(AC && AC.state==='suspended') AC.resume();
+  return AC;
+}
+function tone(f,dur,type,vol,slide,delay){
+  if(muted||!audio())return;
+  var t=AC.currentTime+(delay||0);
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+dur);
+  g.gain.setValueAtTime(vol||0.12,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noise(dur,vol,freq){
+  if(muted||!audio())return;
+  var t=AC.currentTime,len=Math.floor(AC.sampleRate*dur);
+  var buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=AC.createBufferSource(); src.buffer=buf;
+  var f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=freq||800;
+  var g=AC.createGain(); g.gain.value=vol||0.1;
+  src.connect(f); f.connect(g); g.connect(AC.destination); src.start(t);
+}
+var lastShootSfx=0;
+var sfx={
+  plant:function(){ tone(180,0.16,'sine',0.18,70); noise(0.1,0.06,500); },
+  shoot:function(){ var n=performance.now(); if(n-lastShootSfx<140)return; lastShootSfx=n;
+    tone(620,0.09,'sine',0.05,240); },
+  splat:function(){ noise(0.07,0.05,1400); },
+  sun:function(){ tone(880,0.12,'sine',0.1); tone(1318,0.18,'sine',0.1,null,0.07); },
+  chomp:function(){ noise(0.09,0.07,600); tone(110,0.08,'square',0.03,70); },
+  groan:function(){ tone(95+Math.random()*30,0.7,'sawtooth',0.035,60); },
+  die:function(){ tone(220,0.35,'triangle',0.09,55); },
+  bad:function(){ tone(200,0.15,'square',0.06,150); },
+  win:function(){ [523,659,784,1046].forEach(function(f,i){tone(f,0.32,'triangle',0.13,null,i*0.16);}); },
+  lose:function(){ [392,330,262,196].forEach(function(f,i){tone(f,0.4,'triangle',0.13,null,i*0.22);}); }
+};
+/* 背景音樂：輕快五聲音階循環 */
+var MELODY=[523,587,659,784,659,587,523,587, 440,523,587,659,587,523,440,0,
+            523,587,659,784,880,784,659,587, 659,587,523,587,523,0,0,0];
+var BASS=[131,0,196,0,147,0,196,0,110,0,165,0,131,0,196,0,
+          131,0,196,0,147,0,196,0,165,0,147,0,131,0,0,0];
+function startMusic(){
+  stopMusic();
+  musicTimer=setInterval(function(){
+    if(muted||paused||state!=='playing')return;
+    var m=MELODY[noteIdx%MELODY.length], b=BASS[noteIdx%BASS.length];
+    if(m) tone(m,0.34,'triangle',0.055);
+    if(b) tone(b,0.4,'sine',0.07);
+    if(noteIdx%2===0) noise(0.03,0.012,6000);
+    noteIdx++;
+  },265);
+}
+function stopMusic(){ if(musicTimer){clearInterval(musicTimer);musicTimer=null;} }
+
+/* ================= 卡片 UI ================= */
+var cardEls={};
+function buildCards(){
+  var box=document.getElementById('cards');
+  ORDER.forEach(function(key){
+    var p=PLANTS[key];
+    var b=document.createElement('button');
+    b.className='card'; b.type='button';
+    b.innerHTML='<canvas width="92" height="92"></canvas><span><span class="nm">'+p.name+
+      '</span><br><span class="cost">☀ '+p.cost+'</span></span><span class="cd"></span>';
+    b.title=p.desc;
+    b.addEventListener('click',function(){
+      audio();
+      if(state!=='playing')return;
+      if(selected===key){ selected=null; }
+      else if(sun<p.cost){ toast('陽光不足！'); sfx.bad(); return; }
+      else if(cooldowns[key]>0){ toast('還在冷卻中…'); sfx.bad(); return; }
+      else selected=key;
+      updateUI();
+    });
+    box.appendChild(b);
+    cardEls[key]={btn:b,cd:b.querySelector('.cd')};
+    drawPlantIcon(b.querySelector('canvas').getContext('2d'),key,46,50,1.05);
+  });
+  drawSunIcon(document.getElementById('sunIco').getContext('2d'),38,38,24);
+}
+function updateUI(){
+  document.getElementById('sunNum').textContent=sun;
+  ORDER.forEach(function(key){
+    var p=PLANTS[key],el=cardEls[key]; if(!el)return;
+    el.btn.classList.toggle('sel',selected===key);
+    el.btn.classList.toggle('cant',sun<p.cost||cooldowns[key]>0);
+    el.cd.style.height=(cooldowns[key]>0?Math.min(100,cooldowns[key]/p.cd*100):0)+'%';
+  });
+  var total=schedule.length;
+  var done=Math.min(total,kills);
+  document.getElementById('fill').style.width=(total?done/total*100:0)+'%';
+  document.getElementById('killTxt').textContent='擊退 '+kills+' / '+total;
+  var wt=document.getElementById('waveTxt');
+  if(state==='ready') wt.textContent='殭屍即將來襲…';
+  else if(spawnIdx>=total) wt.textContent='最後一波！守住！';
+  else if(gameTime>150) wt.textContent='一大波殭屍接近中！';
+  else wt.textContent='守衛花園中…';
+}
+var toastTimer=null;
+function toast(msg,ms){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show');},ms||1600);
+}
+
+/* ================= 繪圖工具 ================= */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);}
+function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);}
+
+function drawSunIcon(c,x,y,r,rot){
+  c.save();c.translate(x,y);c.rotate(rot||0);
+  c.fillStyle='rgba(255,200,40,.35)';circ(c,0,0,r*1.45);c.fill();
+  c.fillStyle='#ffb703';
+  for(var i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);
+    c.beginPath();c.moveTo(-r*0.28,-r*0.75);c.lineTo(r*0.28,-r*0.75);c.lineTo(0,-r*1.35);
+    c.closePath();c.fill();c.restore();}
+  var g=c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r);
+  g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#ffb703');
+  c.fillStyle=g;circ(c,0,0,r*0.85);c.fill();
+  c.fillStyle='#e08e00';circ(c,-r*0.28,-r*0.08,r*0.09);c.fill();
+  circ(c,r*0.28,-r*0.08,r*0.09);c.fill();
+  c.strokeStyle='#e08e00';c.lineWidth=Math.max(2,r*0.09);c.lineCap='round';
+  c.beginPath();c.arc(0,r*0.08,r*0.36,0.25,Math.PI-0.25);c.stroke();
+  c.restore();
+}
+
+function drawPlantIcon(c,type,x,y,s){ drawPlant(c,{type:type,hp:1,maxHp:1,sway:0,hurt:0},x,y,s); }
+
+function drawPlant(c,p,x,y,s){
+  var sway=Math.sin(p.sway)*3;
+  c.save();c.translate(x,y);c.scale(s,s);
+  // 影子
+  c.fillStyle='rgba(0,0,0,.18)';ell(c,0,34,24,7);c.fill();
+  if(p.type==='wallnut'){
+    var g=c.createLinearGradient(-24,0,24,0);
+    g.addColorStop(0,'#c98d4e');g.addColorStop(.5,'#e2ac6b');g.addColorStop(1,'#b57a3c');
+    c.fillStyle=g;ell(c,0,2,25,33);c.fill();
+    c.strokeStyle='rgba(120,75,30,.5)';c.lineWidth=2;ell(c,0,2,25,33);c.stroke();
+    // 眼睛（緊張）
+    c.fillStyle='#fff';circ(c,-9,-10,6.5);c.fill();circ(c,9,-10,6.5);c.fill();
+    c.fillStyle='#33241a';circ(c,-7,-10,3);c.fill();circ(c,11,-10,3);c.fill();
+    c.strokeStyle='#7a5226';c.lineWidth=2.4;c.lineCap='round';
+    c.beginPath();c.moveTo(-14,-20);c.lineTo(-4,-16);c.moveTo(14,-20);c.lineTo(4,-16);c.stroke();
+    c.beginPath();c.arc(0,12,6,Math.PI+0.4,-0.4);c.stroke(); // 小嘴
+    var frac=p.hp/p.maxHp;
+    if(frac<0.66){c.strokeStyle='rgba(90,55,20,.75)';c.lineWidth=2;
+      c.beginPath();c.moveTo(-16,-26);c.lineTo(-9,-14);c.lineTo(-15,-4);c.stroke();}
+    if(frac<0.33){c.beginPath();c.moveTo(15,-22);c.lineTo(8,-8);c.lineTo(16,4);
+      c.moveTo(-4,20);c.lineTo(3,28);c.stroke();}
+  }else{
+    // 莖與葉
+    c.strokeStyle='#3e8e2f';c.lineWidth=7;c.lineCap='round';
+    c.beginPath();c.moveTo(0,34);c.quadraticCurveTo(sway*0.4,12,sway,-8);c.stroke();
+    c.fillStyle='#4ca63a';
+    c.save();c.translate(-4,30);c.rotate(-0.5+Math.sin(p.sway)*0.06);
+    ell(c,-13,0,16,7);c.fill();c.restore();
+    c.save();c.translate(4,30);c.rotate(0.5-Math.sin(p.sway)*0.06);
+    ell(c,13,0,16,7);c.fill();c.restore();
+    c.translate(sway,-14);
+    if(p.type==='sunflower'){
+      c.fillStyle='#ffb703';
+      for(var i=0;i<12;i++){c.save();c.rotate(i*Math.PI/6+Math.sin(p.sway)*0.05);
+        ell(c,0,-21,7.5,13);c.fill();c.restore();}
+      var g2=c.createRadialGradient(-6,-6,4,0,0,20);
+      g2.addColorStop(0,'#a9743a');g2.addColorStop(1,'#7d5226');
+      c.fillStyle=g2;circ(c,0,0,19);c.fill();
+      c.fillStyle='#3a2812';circ(c,-6,-3,2.6);c.fill();circ(c,6,-3,2.6);c.fill();
+      c.fillStyle='rgba(255,130,130,.55)';circ(c,-11,4,4);c.fill();circ(c,11,4,4);c.fill();
+      c.strokeStyle='#3a2812';c.lineWidth=2.4;c.lineCap='round';
+      c.beginPath();c.arc(0,2,7,0.3,Math.PI-0.3);c.stroke();
+    }else{ // peashooter
+      var rec=p.recoil||0;
+      c.fillStyle='#57b83e';circ(c,-rec*0.4,0,19);c.fill();
+      c.fillStyle='#6fce52';circ(c,-6,-7,10);c.fill();
+      // 炮管
+      c.fillStyle='#4ca63a';rr(c,6-rec,-8,24,15,7);c.fill();
+      c.fillStyle='#357a26';ell(c,29-rec,-0.5,4.5,7);c.fill();
+      c.fillStyle='#2c5218';ell(c,29.5-rec,-0.5,2.6,4.6);c.fill();
+      // 葉子頭飾
+      c.fillStyle='#3e8e2f';
+      c.save();c.translate(-4,-16);c.rotate(-0.6);ell(c,-8,0,11,5);c.fill();c.restore();
+      c.save();c.translate(2,-17);c.rotate(0.4);ell(c,8,0,11,5);c.fill();c.restore();
+      c.fillStyle='#1e3312';circ(c,-4,-5,3);c.fill();
+      c.fillStyle='#fff';circ(c,-5,-6,1.2);c.fill();
+      c.fillStyle='rgba(255,150,150,.5)';circ(c,-11,4,4.5);c.fill();
+    }
+  }
+  if(p.hurt>0){c.globalAlpha=Math.min(0.55,p.hurt*3);c.fillStyle='#fff';
+    circ(c,0,0,34);c.fill();c.globalAlpha=1;}
+  c.restore();
+}
+
+function drawZombie(c,z){
+  var walk=z.eating?0:z.anim;
+  var bob=z.eating?Math.sin(z.anim*2.2)*2.5:Math.abs(Math.sin(walk))*3;
+  var lean=z.eating?Math.sin(z.anim*2.2)*0.09:0.05;
+  c.save();c.translate(z.x,z.y-bob);
+  if(z.dying){ c.globalAlpha=Math.max(0,1-z.dying/0.7);
+    c.rotate(-z.dying*1.5); c.translate(0,z.dying*26); }
+  c.fillStyle='rgba(0,0,0,.2)';ell(c,2,40+bob,24,7);c.fill();
+  c.rotate(lean);
+  // 腿
+  c.strokeStyle='#5b4a3a';c.lineWidth=10;c.lineCap='round';
+  var l1=Math.sin(walk)*13,l2=Math.sin(walk+Math.PI)*13;
+  if(z.eating){l1=6;l2=-6;}
+  c.beginPath();c.moveTo(-2,8);c.lineTo(-4+l1,38);c.stroke();
+  c.beginPath();c.moveTo(6,8);c.lineTo(8+l2,38);c.stroke();
+  // 鞋
+  c.fillStyle='#3a2f26';
+  ell(c,-7+l1,40,9,4.5);c.fill();ell(c,5+l2,40,9,4.5);c.fill();
+  // 身體（外套）
+  var g=c.createLinearGradient(-16,0,18,0);
+  g.addColorStop(0,'#6d5b45');g.addColorStop(1,'#857052');
+  c.fillStyle=g;rr(c,-15,-30,32,42,9);c.fill();
+  c.fillStyle='#e8e0cc'; // 襯衫
+  c.beginPath();c.moveTo(-4,-30);c.lineTo(8,-30);c.lineTo(2,-6);c.closePath();c.fill();
+  c.fillStyle='#a33b3b'; // 領帶
+  c.beginPath();c.moveTo(0,-29);c.lineTo(5,-29);c.lineTo(4,-12);c.lineTo(1.5,-8);c.lineTo(0,-12);
+  c.closePath();c.fill();
+  // 手臂向前伸
+  c.strokeStyle='#8fae7d';c.lineWidth=9;
+  var ay=z.eating?Math.sin(z.anim*2.2)*4:Math.sin(walk)*3;
+  c.beginPath();c.moveTo(-8,-22);c.lineTo(-34,-14+ay);c.stroke();
+  c.beginPath();c.moveTo(4,-20);c.lineTo(-26,-6-ay);c.stroke();
+  c.fillStyle='#9dbb8a';circ(c,-36,-14+ay,6);c.fill();circ(c,-28,-6-ay,6);c.fill();
+  // 頭
+  c.fillStyle='#a8c294';circ(c,-3,-44,16);c.fill();
+  c.fillStyle='#93ae7d';ell(c,10,-40,5,7);c.fill(); // 耳朵
+  c.fillStyle='#fff';circ(c,-11,-47,5);c.fill();circ(c,1,-48,4.4);c.fill();
+  c.fillStyle='#26301f';circ(c,-12.5,-47,2.3);c.fill();circ(c,-0.5,-48,2);c.fill();
+  // 嘴
+  c.fillStyle='#5d3a2e';
+  if(z.eating){ ell(c,-14,-34,5,4+Math.abs(Math.sin(z.anim*2.2))*3);c.fill(); }
+  else { rr(c,-18,-36,10,3.4,1.7);c.fill(); }
+  c.fillStyle='#fff';rr(c,-16,-36,3,3,1);c.fill();
+  // 頭髮稀疏
+  c.strokeStyle='#4c4c42';c.lineWidth=2.4;c.lineCap='round';
+  c.beginPath();c.moveTo(-8,-58);c.quadraticCurveTo(-10,-66,-15,-67);
+  c.moveTo(2,-59);c.quadraticCurveTo(3,-67,7,-69);c.stroke();
+  // 路障
+  if(z.type==='cone'&&z.coneHp>0){
+    var cg=c.createLinearGradient(-16,0,14,0);
+    cg.addColorStop(0,'#e86f1e');cg.addColorStop(.5,'#ff8c33');cg.addColorStop(1,'#d95f10');
+    c.fillStyle=cg;
+    c.beginPath();c.moveTo(-17,-54);c.lineTo(-3,-92);c.lineTo(11,-54);c.closePath();c.fill();
+    c.fillStyle='#fff';
+    c.beginPath();c.moveTo(-12.5,-66);c.lineTo(6.5,-66);c.lineTo(4,-74);c.lineTo(-10,-74);
+    c.closePath();c.fill();
+    c.fillStyle='#c9550d';rr(c,-20,-56,34,6,3);c.fill();
+  }
+  if(z.flash>0){c.globalAlpha=Math.min(0.6,z.flash*4);c.fillStyle='#fff';
+    rr(c,-38,-70,58,112,16);c.fill();c.globalAlpha=1;}
+  c.restore();
+  // 血條
+  if(!z.dying&&z.hp<z.maxHp){
+    var w=46,x=z.x-w/2,y=z.y-108;
+    c.fillStyle='rgba(0,0,0,.35)';rr(c,x-1,y-1,w+2,7,3);c.fill();
+    c.fillStyle=z.hp/z.maxHp>0.35?'#7cc24f':'#e05252';
+    rr(c,x,y,w*Math.max(0,z.hp/z.maxHp),5,2.5);c.fill();
+  }
+}
+
+function drawScene(){
+  // 天空/遠景
+  var sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#aee3f5');sky.addColorStop(0.16,'#cdeec0');sky.addColorStop(1,'#79b84a');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // 遠處樹叢
+  ctx.fillStyle='#5da24a';
+  for(var i=0;i<9;i++){circ(ctx,60+i*112,34+((i*37)%14),34);ctx.fill();}
+  ctx.fillStyle='#4c8f3c';
+  for(var j=0;j<9;j++){circ(ctx,110+j*112,44+((j*53)%12),26);ctx.fill();}
+  // 草地棋盤
+  for(var r=0;r<ROWS;r++)for(var col=0;col<COLS;col++){
+    ctx.fillStyle=(r+col)%2?'#83c453':'#8fce5c';
+    ctx.fillRect(GX+col*CW,GY+r*CH,CW,CH);
+  }
+  ctx.fillStyle='#79b84a';ctx.fillRect(GX,GY+ROWS*CH,W-GX,H-(GY+ROWS*CH));
+  ctx.fillStyle='#8fce5c';ctx.fillRect(0,0,GX,H);
+  // 右側泥土路（殭屍來處）
+  ctx.fillStyle='#b08d5a';ctx.fillRect(GX+COLS*CW,GY,W-(GX+COLS*CW),ROWS*CH);
+  ctx.fillStyle='rgba(120,90,50,.5)';
+  for(var k=0;k<26;k++){ell(ctx,GX+COLS*CW+12+((k*67)%80),GY+16+((k*113)%(ROWS*CH-30)),7,3.5);ctx.fill();}
+  // 小花點綴
+  for(var f=0;f<22;f++){
+    var fx=GX+18+((f*173)%(COLS*CW-36)),fy=GY+14+((f*211)%(ROWS*CH-28));
+    ctx.fillStyle=['#fff','#ffd6e8','#fff3a6'][f%3];
+    for(var pt=0;pt<5;pt++){circ(ctx,fx+Math.cos(pt*1.256)*3.4,fy+Math.sin(pt*1.256)*3.4,2.6);ctx.fill();}
+    ctx.fillStyle='#ffb703';circ(ctx,fx,fy,2.2);ctx.fill();
+  }
+  drawHouse();
+  // 選中植物的格子預覽
+  if(selected&&hover&&state==='playing'){
+    var key=hover.r+','+hover.c;
+    ctx.fillStyle=plants[key]?'rgba(224,82,82,.4)':'rgba(255,255,255,.4)';
+    ctx.fillRect(GX+hover.c*CW,GY+hover.r*CH,CW,CH);
+    if(!plants[key]){ctx.globalAlpha=0.65;
+      drawPlantIcon(ctx,selected,GX+hover.c*CW+CW/2,GY+hover.r*CH+CH/2+8,1);
+      ctx.globalAlpha=1;}
+  }
+  // 依列繪製（植物、豌豆、殭屍）確保遮擋自然
+  for(var row=0;row<ROWS;row++){
+    for(var cc=0;cc<COLS;cc++){
+      var p=plants[row+','+cc];
+      if(p) drawPlant(ctx,p,p.x,p.y,1);
+    }
+    peas.forEach(function(pea){ if(pea.row===row){
+      ctx.fillStyle='#57b83e';circ(ctx,pea.x,pea.y,8);ctx.fill();
+      ctx.fillStyle='#8fe06e';circ(ctx,pea.x-2.5,pea.y-2.5,3.4);ctx.fill();
+    }});
+    zombies.filter(function(z){return z.row===row;})
+      .sort(function(a,b){return b.x-a.x;})
+      .forEach(function(z){drawZombie(ctx,z);});
+  }
+  // 粒子
+  parts.forEach(function(pt){
+    ctx.globalAlpha=Math.max(0,1-pt.t/pt.life);
+    ctx.fillStyle=pt.color;circ(ctx,pt.x,pt.y,pt.r);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  // 陽光
+  suns.forEach(function(s){
+    var pulse=1+Math.sin(s.t*5)*0.08;
+    var fade=s.life<2?(Math.sin(s.t*14)>0?1:0.35):1;
+    ctx.globalAlpha=fade;
+    drawSunIcon(ctx,s.x,s.y,21*pulse,s.t*0.7);
+    ctx.globalAlpha=1;
+  });
+  // 浮動文字
+  floats.forEach(function(fl){
+    ctx.globalAlpha=Math.max(0,1-fl.t/1.1);
+    ctx.font='900 20px "PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign='center';
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(90,60,0,.8)';
+    ctx.strokeText(fl.txt,fl.x,fl.y-fl.t*38);
+    ctx.fillStyle='#ffe27a';ctx.fillText(fl.txt,fl.x,fl.y-fl.t*38);
+  });
+  ctx.globalAlpha=1;
+  if(paused&&state==='playing'){
+    ctx.fillStyle='rgba(20,35,14,.45)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff';ctx.font='900 44px "PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign='center';ctx.fillText('暫停中',W/2,H/2);
+  }
+}
+
+function drawHouse(){
+  // 房子左側
+  ctx.fillStyle='#f2dfc0';ctx.fillRect(0,120,104,H-120);
+  ctx.fillStyle='#e5cda3';ctx.fillRect(0,120,104,10);
+  ctx.fillStyle='#b5533c';
+  ctx.beginPath();ctx.moveTo(-8,128);ctx.lineTo(52,58);ctx.lineTo(112,128);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#9c4430';
+  for(var i=0;i<4;i++)ctx.fillRect(6+i*4,116-i*15,92-i*8,5);
+  // 窗戶
+  ctx.fillStyle='#bfe6f7';rr(ctx,18,160,40,44,6);ctx.fill();
+  ctx.strokeStyle='#8a6b42';ctx.lineWidth=4;rr(ctx,18,160,40,44,6);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(38,160);ctx.lineTo(38,204);ctx.moveTo(18,182);ctx.lineTo(58,182);ctx.stroke();
+  ctx.fillStyle='#ff8fab'; // 窗台花
+  circ(ctx,24,212,5);ctx.fill();circ(ctx,38,215,5);ctx.fill();circ(ctx,52,212,5);ctx.fill();
+  // 門
+  ctx.fillStyle='#8a5a33';rr(ctx,26,300,52,120,8);ctx.fill();
+  ctx.fillStyle='#754a28';rr(ctx,34,312,36,44,6);ctx.fill();rr(ctx,34,366,36,44,6);ctx.fill();
+  ctx.fillStyle='#f6b81e';circ(ctx,68,364,4.5);ctx.fill();
+  // 門前小徑與草叢
+  ctx.fillStyle='#d9c49a';ctx.fillRect(78,300,40,240);
+  ctx.fillStyle='#4c8f3c';
+  circ(ctx,96,150,20);ctx.fill();circ(ctx,100,470,24);ctx.fill();circ(ctx,92,505,18);ctx.fill();
+  ctx.fillStyle='#5da24a';circ(ctx,88,138,14);ctx.fill();circ(ctx,90,458,16);ctx.fill();
+}
+
+/* ================= 遊戲邏輯 ================= */
+function cellCenter(r,c){return{x:GX+c*CW+CW/2,y:GY+r*CH+CH/2+10};}
+function spawnZombie(type){
+  var row=Math.floor(Math.random()*ROWS);
+  var cone=type==='cone';
+  zombies.push({
+    type:type,row:row,x:W+30+Math.random()*40,y:GY+row*CH+CH/2+16,
+    hp:cone?560:200,maxHp:cone?560:200,coneHp:cone?360:0,
+    speed:13+Math.random()*3.5,anim:Math.random()*6,eating:false,
+    biteT:0,flash:0,dying:0,groanT:2+Math.random()*8
+  });
+  if(Math.random()<0.5)sfx.groan();
+}
+function burst(x,y,color,n,spd){
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,v=(spd||90)*(0.4+Math.random()*0.8);
+    parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,r:2.5+Math.random()*3.5,
+      color:color,t:0,life:0.45+Math.random()*0.35});
+  }
+}
+function dropSun(x,y,fromSky){
+  suns.push({x:x,y:y,targetY:fromSky?GY+50+Math.random()*(ROWS*CH-100):y,
+    vy:fromSky?42:0,t:0,life:11,fromSky:!!fromSky,
+    vx:fromSky?0:(Math.random()*70-10),arc:fromSky?0:1});
+}
+
+function update(dt){
+  gameTime+=dt;
+  // 出怪
+  while(spawnIdx<schedule.length&&gameTime>=schedule[spawnIdx][0]){
+    if(spawnIdx===0)toast('殭屍來了！種下植物抵擋牠！',2200);
+    if(Math.abs(schedule[spawnIdx][0]-168)<0.01&&spawnIdx>0&&schedule[spawnIdx-1][0]<168)
+      toast('⚠ 最後一波大舉進攻！',2600);
+    spawnZombie(schedule[spawnIdx][1]);spawnIdx++;
+  }
+  // 天上掉陽光
+  skyTimer-=dt;
+  if(skyTimer<=0){skyTimer=8+Math.random()*3;
+    dropSun(GX+50+Math.random()*(COLS*CW-90),-30,true);}
+  // 冷卻
+  ORDER.forEach(function(k){if(cooldowns[k]>0)cooldowns[k]=Math.max(0,cooldowns[k]-dt);});
+  // 植物
+  Object.keys(plants).forEach(function(key){
+    var p=plants[key];
+    p.sway+=dt*2.2; if(p.hurt>0)p.hurt-=dt;
+    if(p.recoil>0)p.recoil=Math.max(0,p.recoil-dt*26);
+    if(p.type==='sunflower'){
+      p.timer-=dt;
+      if(p.timer<=0){p.timer=12;dropSun(p.x,p.y-26,false);}
+    }else if(p.type==='peashooter'){
+      p.timer-=dt;
+      var target=zombies.some(function(z){
+        return z.row===p.row&&!z.dying&&z.x>p.x&&z.x<W+10;});
+      if(target&&p.timer<=0){
+        p.timer=1.4;p.recoil=7;
+        peas.push({row:p.row,x:p.x+34,y:p.y-16});
+        sfx.shoot();
+      }
+    }
+  });
+  // 豌豆
+  peas=peas.filter(function(pea){
+    pea.x+=330*dt;
+    if(pea.x>W+16)return false;
+    for(var i=0;i<zombies.length;i++){
+      var z=zombies[i];
+      if(z.row===pea.row&&!z.dying&&pea.x>z.x-24&&pea.x<z.x+16){
+        z.hp-=20;z.flash=0.12;
+        if(z.type==='cone')z.coneHp=Math.max(0,z.coneHp-20);
+        burst(pea.x,pea.y,'#7cc24f',5,70);
+        sfx.splat();
+        if(z.hp<=0&&!z.dying){z.dying=0.0001;kills++;sfx.die();
+          burst(z.x-6,z.y-30,'#a8c294',12,110);updateUI();}
+        return false;
+      }
+    }
+    return true;
+  });
+  // 殭屍
+  var lost=false;
+  zombies=zombies.filter(function(z){
+    if(z.flash>0)z.flash-=dt;
+    if(z.dying){z.dying+=dt;return z.dying<0.7;}
+    z.anim+=dt*(z.eating?3.2:2.6);
+    z.groanT-=dt;
+    if(z.groanT<=0){z.groanT=6+Math.random()*10;if(Math.random()<0.4)sfx.groan();}
+    // 找前方植物
+    var col=Math.floor((z.x-26-GX)/CW);
+    var p=(col>=0&&col<COLS)?plants[z.row+','+col]:null;
+    if(p&&z.x-26<p.x+26){
+      z.eating=true;
+      z.biteT-=dt;
+      if(z.biteT<=0){
+        z.biteT=0.5;p.hp-=16;p.hurt=0.18;sfx.chomp();
+        burst(p.x+14,p.y-8,'#4ca63a',3,55);
+        if(p.hp<=0){delete plants[z.row+','+col];
+          burst(p.x,p.y,'#57b83e',14,100);z.eating=false;}
+      }
+    }else{
+      z.eating=false;
+      z.x-=z.speed*dt;
+    }
+    if(z.x<GX-34)lost=true;
+    return true;
+  });
+  // 陽光
+  suns=suns.filter(function(s){
+    s.t+=dt;s.life-=dt;
+    if(s.fromSky){ if(s.y<s.targetY)s.y+=s.vy*dt; }
+    else if(s.arc>0){ s.arc-=dt*1.6;s.x+=s.vx*dt;s.y+=Math.sin(s.arc*Math.PI)*36*dt-14*dt; }
+    return s.life>0;
+  });
+  // 粒子與浮字
+  parts=parts.filter(function(pt){pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=260*dt;
+    return pt.t<pt.life;});
+  floats=floats.filter(function(fl){fl.t+=dt;return fl.t<1.1;});
+  if(shakeT>0)shakeT-=dt;
+
+  if(lost){endGame(false);return;}
+  if(spawnIdx>=schedule.length&&zombies.length===0)endGame(true);
+  updateUI();
+}
+
+function endGame(win){
+  state=win?'won':'lost';
+  selected=null;
+  var ov=document.getElementById('ovEnd');
+  document.getElementById('endTitle').textContent=win?'🎉 花園守住了！':'🧠 殭屍吃掉了你的腦子！';
+  var mins=Math.floor(gameTime/60),secs=Math.floor(gameTime%60);
+  document.getElementById('endTxt').textContent=win
+    ?'你擊退了全部 '+kills+' 隻殭屍，用時 '+mins+' 分 '+secs+' 秒。花園恢復了平靜！'
+    :'你擊退了 '+kills+' 隻殭屍，撐了 '+mins+' 分 '+secs+' 秒。再種多一點向日葵累積陽光試試！';
+  ov.classList.remove('hidden');
+  if(win)sfx.win();else sfx.lose();
+  updateUI();
+}
+
+/* ================= 輸入 ================= */
+function toGame(e){
+  var rect=cv.getBoundingClientRect();
+  return{x:(e.clientX-rect.left)/rect.width*W,y:(e.clientY-rect.top)/rect.height*H};
+}
+cv.addEventListener('pointermove',function(e){
+  var p=toGame(e);
+  var c=Math.floor((p.x-GX)/CW),r=Math.floor((p.y-GY)/CH);
+  hover=(r>=0&&r<ROWS&&c>=0&&c<COLS)?{r:r,c:c}:null;
+});
+cv.addEventListener('pointerleave',function(){hover=null;});
+cv.addEventListener('contextmenu',function(e){e.preventDefault();selected=null;updateUI();});
+cv.addEventListener('pointerdown',function(e){
+  audio();
+  if(state!=='playing'||paused)return;
+  var p=toGame(e);
+  // 先點陽光
+  for(var i=suns.length-1;i>=0;i--){
+    var s=suns[i],dx=p.x-s.x,dy=p.y-s.y;
+    if(dx*dx+dy*dy<42*42){
+      suns.splice(i,1);sun+=25;sfx.sun();
+      floats.push({x:s.x,y:s.y-24,txt:'+25',t:0});
+      burst(s.x,s.y,'#ffd94d',8,80);
+      updateUI();return;
+    }
+  }
+  if(!selected)return;
+  var c=Math.floor((p.x-GX)/CW),r=Math.floor((p.y-GY)/CH);
+  if(r<0||r>=ROWS||c<0||c>=COLS)return;
+  var key=r+','+c,def=PLANTS[selected];
+  if(plants[key]){toast('這格已經有植物了');sfx.bad();return;}
+  if(sun<def.cost){toast('陽光不足！');sfx.bad();selected=null;updateUI();return;}
+  if(cooldowns[selected]>0){toast('還在冷卻中…');sfx.bad();return;}
+  sun-=def.cost;cooldowns[selected]=def.cd;
+  var ctr=cellCenter(r,c);
+  plants[key]={type:selected,row:r,col:c,x:ctr.x,y:ctr.y,
+    hp:def.hp,maxHp:def.hp,sway:Math.random()*6,hurt:0,recoil:0,
+    timer:selected==='sunflower'?5:0.4};
+  burst(ctr.x,ctr.y+26,'#8a6b42',10,75);
+  sfx.plant();
+  if(sun<def.cost)selected=null;
+  updateUI();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){selected=null;updateUI();}
+  if(e.key===' '&&state==='playing'){e.preventDefault();togglePause();}
+  var idx=['1','2','3'].indexOf(e.key);
+  if(idx>=0&&state==='playing'){
+    var k=ORDER[idx];
+    if(sun>=PLANTS[k].cost&&cooldowns[k]<=0)selected=(selected===k?null:k);
+    updateUI();
+  }
+});
+
+/* ================= 控制按鈕 ================= */
+function startGame(){
+  audio();reset();state='playing';
+  document.getElementById('ovStart').classList.add('hidden');
+  document.getElementById('ovEnd').classList.add('hidden');
+  toast('先種向日葵累積陽光！',2400);
+  startMusic();updateUI();
+}
+function togglePause(){
+  if(state!=='playing')return;
+  paused=!paused;
+  document.getElementById('btnPause').textContent=paused?'▶':'⏸';
+}
+document.getElementById('btnStart').addEventListener('click',startGame);
+document.getElementById('btnAgain').addEventListener('click',startGame);
+document.getElementById('btnPause').addEventListener('click',function(){audio();togglePause();});
+document.getElementById('btnSpeed').addEventListener('click',function(){
+  speed=speed===1?2:1;
+  this.textContent='×'+speed;
+  this.classList.toggle('on',speed===2);
+});
+document.getElementById('btnMute').addEventListener('click',function(){
+  muted=!muted;this.textContent=muted?'🔇':'🔊';
+  this.classList.toggle('on',muted);
+});
+document.getElementById('btnRestart').addEventListener('click',function(){
+  if(state==='ready')return;
+  startGame();
+});
+
+/* ================= 主迴圈 ================= */
+var lastTs=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05,(ts-lastTs)/1000||0.016);
+  lastTs=ts;
+  if(state==='playing'&&!paused){
+    var steps=speed,sub=dt/steps;
+    for(var i=0;i<steps&&state==='playing';i++)update(sub);
+  }else{
+    // 待機畫面也讓植物輕輕搖曳
+    Object.keys(plants).forEach(function(k){plants[k].sway+=dt*2.2;});
+    parts=parts.filter(function(pt){pt.t+=dt;return pt.t<pt.life;});
+  }
+  ctx.save();
+  if(shakeT>0)ctx.translate((Math.random()-0.5)*6,(Math.random()-0.5)*6);
+  drawScene();
+  ctx.restore();
+}
+
+/* 初始展示：預先種幾株植物讓待機畫面好看 */
+buildCards();
+reset();
+(function demo(){
+  var demoPlants=[['sunflower',0,0],['sunflower',2,0],['sunflower',4,0],
+    ['peashooter',1,1],['peashooter',3,1],['wallnut',2,4]];
+  demoPlants.forEach(function(d){
+    var ctr=cellCenter(d[1],d[2]),def=PLANTS[d[0]];
+    plants[d[1]+','+d[2]]={type:d[0],row:d[1],col:d[2],x:ctr.x,y:ctr.y,
+      hp:def.hp,maxHp:def.hp,sway:Math.random()*6,hurt:0,recoil:0,timer:5};
+  });
+})();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
