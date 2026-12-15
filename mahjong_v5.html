@@ -1,20 +1,4 @@
 <!doctype html>
-<!-- V2 變更：聽牌之後兩倍速打牌 -->
-<!-- V3 變更：九索右上方的索子做成黃色 -->
-<!-- V4 變更：八索左下方的索子做成紫色 -->
-<!-- V5 變更：聽牌改成三倍速 -->
-<!-- 為什麼這樣改：V2 的兩倍速還是不夠快，立直後節奏要再快 -->
-<!-- 改成什麼：speedMs() 由除以 2 改成除以 3，任一方已宣告立直時，later() 等待時間全部除以 3 -->
-<!-- 怎麼測才算通過：任一方立直後，對手出牌、立直自動切牌、和了結算都比 V2 更快；未立直時速度不變；F12 無紅字 -->
-<!-- 為什麼這樣改：讓八索左下角那根索子一眼可辨 -->
-<!-- 改成什麼：索子繪製時，八索第 6 顆（SOU_POS[8] 索引 5，座標左下）強制用紫色 #7c3aed -->
-<!-- 怎麼測才算通過：開局看手牌 / 牌河 / 對手副露裡的八索，左下角那根是紫色，其他索子顏色不變，九索右上仍是黃色 -->
-<!-- 為什麼這樣改：讓九索右上角那根索子一眼可辨 -->
-<!-- 改成什麼：索子繪製時，九索第 3 顆（SOU_POS[9] 索引 2，座標右上）強制用黃色 #eab308 -->
-<!-- 怎麼測才算通過：開局看手牌 / 牌河 / 對手副露裡的九索，右上角那根是黃色，其他索子顏色不變 -->
-<!-- 為什麼這樣改：立直後等待對手 / 自動切牌太慢，節奏拖沓 -->
-<!-- 改成什麼：新增 speedMs()，任一方已立直時，later() 的等待時間全部除以 2 -->
-<!-- 怎麼測才算通過：任一方立直後，對手出牌、立直自動切牌、和了結算都明顯變快；未立直時速度不變；F12 無紅字 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8" />
@@ -249,6 +233,30 @@
   .bigbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #92600a; }
   .rules-text { text-align: left; font-size: 14px; line-height: 1.85; color: #dbe8ff; }
   .rules-text b { color: #ffd970; }
+  .iconbtn.yaku-btn {
+    background: linear-gradient(180deg, #7c2d12, #9a3412); border-color: rgba(255,217,112,.8);
+    color: #ffe9ad;
+  }
+  .panel.yaku-panel { width: min(680px, 100%); text-align: left; }
+  .panel.yaku-panel h2 { text-align: center; }
+  .yaku-group-title {
+    font-family: "Noto Serif TC", serif; font-size: 18px; font-weight: 900; letter-spacing: 3px;
+    color: #ffd970; margin: 18px 0 8px; padding-bottom: 5px;
+    border-bottom: 2px solid rgba(255,217,112,.45);
+  }
+  .yaku-item {
+    background: rgba(10,22,58,.65); border: 1px solid rgba(120,180,255,.28);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .yaku-item .y-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .yaku-item .y-name { font-size: 16px; font-weight: 900; color: #fff3c4; letter-spacing: 1px; }
+  .yaku-item .y-han {
+    flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #3a2400;
+    background: linear-gradient(180deg, #ffe08a, #f5b301); border-radius: 999px; padding: 2px 10px;
+  }
+  .yaku-item .y-desc { font-size: 13.5px; line-height: 1.65; color: #c9dcff; margin-top: 3px; }
+  .yaku-item .y-ex { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 7px; }
+  .yaku-item .y-ex .tile { --tw: clamp(19px, 4.6vw, 26px); }
   .win-hand { display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; margin: 10px 0 4px; }
   .win-hand .tile { --tw: clamp(26px, 5.6vw, 40px); }
   .win-hand .tile.win-tile { outline: 3px solid #f43f5e; outline-offset: 1px; margin-left: 8px; }
@@ -291,6 +299,7 @@
     <div class="brand">✦ 星盤立直麻將</div>
     <span class="chip" id="roundChip">東1局</span>
     <span class="chip blue" id="wallChip">餘牌 36</span>
+    <button class="iconbtn yaku-btn" id="yakuBtn">★ 大牌圖鑑</button>
     <button class="iconbtn" id="muteBtn" aria-label="音效開關">🔊</button>
     <button class="iconbtn" id="rulesBtn" aria-label="規則說明">？</button>
     <button class="iconbtn" id="restartBtn">重開</button>
@@ -334,7 +343,7 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。立直後會自動摸打，摸到胡牌會跳出自摸按鈕。</div>
+    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。</div>
   </section>
 </div>
 
@@ -348,10 +357,13 @@
     </div>
     <div class="sub">
       你的起手牌會配得很好、摸牌偏向你要的牌、寶牌也多，<br>
-      聽牌時還會提示打哪張。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
+      聽牌時還會提示打哪張，聽牌後三倍加速。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
+      東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
+      按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
       不過亂打還是可能被小莓榮和喔。
     </div>
     <button class="bigbtn" id="startBtn">開始對局</button>
+    <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
   </div>
 </div>
 
@@ -366,10 +378,22 @@
       <b>立直</b>：門前清聽牌時可宣言（付 1000 點），之後自動摸打；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
-      <b>役種</b>：立直、一發、門前清自摸、平和、斷么九、一盃口、二盃口、役牌、三色同順／同刻、一氣通貫、混全帶么九、純全帶么九、七對子、對對和、三暗刻、混老頭、小三元、混一色、清一色、海底／河底、嶺上開花，以及役滿（國士無雙、四暗刻、大三元、字一色、清老頭、小／大四喜、天和、地和）。<br>
-      <b>超低難度</b>：你的起手牌故意配好、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼。
+      <b>役種</b>：立直、一發、門前清自摸、平和、斷么九、一盃口、二盃口、役牌、三色同順／同刻、一氣通貫、混全帶么九、純全帶么九、七對子、對對和、三暗刻、混老頭、小三元、混一色、清一色、海底／河底、嶺上開花，以及役滿（國士無雙、四暗刻、大三元、字一色、清老頭、綠一色、九蓮寶燈、小／大四喜、四槓子、天和、地和）。<br>
+      <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
+      <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
+      按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
+      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲三倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
+  </div>
+</div>
+
+<div class="overlay" id="yakuOverlay">
+  <div class="panel yaku-panel">
+    <h2>★ 大牌圖鑑 ★</h2>
+    <div class="sub" style="text-align:center">每一種都能實際湊出來，起手配牌會輪流給這些主題。<br>看到喜歡的，就朝那個方向湊吧！風（字）牌＝東南西北，字牌＝風（字）牌＋中、發、白。</div>
+    <div id="yakuList"></div>
+    <div style="text-align:center"><button class="bigbtn" id="yakuCloseBtn">回去湊大牌</button></div>
   </div>
 </div>
 
@@ -682,6 +706,42 @@ function evaluateWin(opts){
     var dragonTrips = [31,32,33].filter(tripOf).length;
     var windTrips = [27,28,29,30].filter(tripOf).length;
 
+    /* ---- 地方役 & 自創大牌 pattern checks ---- */
+    var allCounts = countsOf(allTypes);
+    function allIn(set){ return allTypes.every(function(t){ return set.indexOf(t) >= 0; }); }
+    function hasType(t){ return allCounts[t] > 0; }
+    function hasSuit(su){ return allTypes.some(function(t){ return t < 27 && suitOf(t) === su; }); }
+    var hasWind = [27,28,29,30].some(hasType);
+    var hasDragon = [31,32,33].some(hasType);
+    var seqTypeSet = {};
+    seqs.forEach(function(s){ seqTypeSet[s.t] = (seqTypeSet[s.t] || 0) + 1; });
+    function hasSeq(t){ return !!seqTypeSet[t]; }
+    var isChiitoi = dec.special === "chiitoi";
+    /* 大車輪/大竹林/大數鄰: 2-8 chiitoi of one suit */
+    var daisharinSuit = -1;
+    if (isChiitoi){
+      for (var dsu = 0; dsu < 3; dsu++){
+        var okD = true;
+        for (var dr = 2; dr <= 8; dr++) if (allCounts[dsu*9 + dr - 1] !== 2) okD = false;
+        if (okD) daisharinSuit = dsu;
+      }
+    }
+    var isChuuren = false;
+    if (menzen && suitCount === 1 && !hasHonor){
+      var csu = +Object.keys(suitsPresent)[0];
+      isChuuren = allCounts[csu*9] >= 3 && allCounts[csu*9+8] >= 3 &&
+        [1,2,3,4,5,6,7].every(function(r){ return allCounts[csu*9+r] >= 1; });
+    }
+    var isTohoku = suitCount === 1 && hasSuit(1) && !hasHonor &&
+      hasSeq(9) && hasSeq(12) && hasSeq(15) && trips.length === 1;
+    var isSeimou = false;
+    for (var ssu = 0; ssu < 3; ssu++)
+      if (suitCount === 1 && hasSuit(ssu) && !hasHonor &&
+          hasSeq(ssu*9) && hasSeq(ssu*9+3) && hasSeq(ssu*9+6) && trips.length === 1)
+        isSeimou = true;
+    var isAkebono = [0,9,18,27,31].every(function(t){ return allCounts[t] >= 2; }) &&
+      allIn([0,9,18,27,31]);
+
     var yakumanNames = [];
     if (opts.tenhou) yakumanNames.push("天和");
     if (opts.chiihou) yakumanNames.push("地和");
@@ -693,6 +753,29 @@ function evaluateWin(opts){
     if (allHonor && dec.special !== "kokushi") yakumanNames.push("字一色");
     if (allTerminal) yakumanNames.push("清老頭");
     if (kans === 4) yakumanNames.push("四槓子");
+    if (allIn([19,20,21,23,25,32])) yakumanNames.push("綠一色");
+    if (isChuuren) yakumanNames.push("九蓮寶燈");
+    /* 地方役（役滿級） */
+    if (opts.renhou) yakumanNames.push("人和");
+    if (isTohoku) yakumanNames.push("東北新幹線");
+    if (daisharinSuit === 1) yakumanNames.push("大車輪");
+    if (daisharinSuit === 2) yakumanNames.push("大竹林");
+    if (daisharinSuit === 0) yakumanNames.push("大數鄰");
+    if (tripOf(0) && tripOf(9) && tripOf(18)) yakumanNames.push("金門橋");
+    if (hasSuit(2) && hasType(33) && allTypes.every(function(t){ return suitOf(t) === 2 || t === 33; }))
+      yakumanNames.push("紅孔雀");
+    if (hasSuit(1) && hasWind && allTypes.every(function(t){ return suitOf(t) === 1 || isWind(t); }))
+      yakumanNames.push("黑一色");
+    /* 自創大牌（役滿級） */
+    if (dragonTrips === 3) yakumanNames.push("星盤大三元");
+    if (windTrips === 4) yakumanNames.push("四季少女");
+    if (hasSuit(1) && hasHonor && allTypes.every(function(t){ return suitOf(t) === 1 || isHonor(t); }))
+      yakumanNames.push("路西法降臨");
+    if (isChiitoi && suitCount === 1 && hasSuit(1) && !hasHonor) yakumanNames.push("奶茶全糖");
+    if (hasSuit(2) && hasType(31) && allTypes.every(function(t){ return suitOf(t) === 2 || t === 31; }))
+      yakumanNames.push("月下美人");
+    if (isChiitoi && allYaochu) yakumanNames.push("少女的祈禱");
+    if (isAkebono) yakumanNames.push("破曉晨星");
     if (yakumanNames.length){
       return { yaku: yakumanNames.map(function(n){ return { name: n, han: 13 }; }),
                yakuHan: 13 * yakumanNames.length, fu: 0, yakuman: yakumanNames.length, menzen: menzen };
@@ -706,6 +789,8 @@ function evaluateWin(opts){
     if (menzen && opts.tsumo) add("門前清自摸和", 1);
     if (opts.rinshan) add("嶺上開花", 1);
     if (opts.lastTile) add(opts.tsumo ? "海底摸月" : "河底撈魚", 1);
+    if (opts.tsubame) add("燕返", 1);
+    if (opts.kanburi) add("槓振", 1);
 
     var pairYakuhai = isDragon(pair) || pair === opts.roundWind || pair === opts.seatWind;
     var isPinfu = menzen && !dec.special && seqs.length === 4 && !pairYakuhai && v.wait === "ryanmen";
@@ -714,14 +799,16 @@ function evaluateWin(opts){
 
     if (dec.special === "chiitoi") add("七對子", 2);
     if (!dec.special){
-      // iipeikou / ryanpeikou
-      if (menzen){
-        var seqCounts = {};
-        seqs.forEach(function(s){ seqCounts[s.t] = (seqCounts[s.t] || 0) + 1; });
+      // iipeikou / ryanpeikou (一色三順 replaces 一盃口)
+      var seqCounts = {};
+      seqs.forEach(function(s){ seqCounts[s.t] = (seqCounts[s.t] || 0) + 1; });
+      var tripleSeq = Object.keys(seqCounts).some(function(k){ return seqCounts[k] >= 3; });
+      if (menzen && !tripleSeq){
         var iiPairs = Object.keys(seqCounts).filter(function(k){ return seqCounts[k] >= 2; }).length;
         if (iiPairs >= 2) add("二盃口", 3);
         else if (iiPairs === 1) add("一盃口", 1);
       }
+      if (tripleSeq) add("一色三順", menzen ? 2 : 1);
       // yakuhai
       [31,32,33].forEach(function(t){ if (tripOf(t)) add("役牌・" + HONOR_NAMES[t-27], 1); });
       if (tripOf(opts.roundWind)) add("役牌・場風", 1);
@@ -759,6 +846,22 @@ function evaluateWin(opts){
     if (allYaochu && (dec.special === "chiitoi" || trips.length === 4)) add("混老頭", 2);
     if (suitCount === 1 && hasHonor) add("混一色", menzen ? 3 : 2);
     if (suitCount === 1 && !hasHonor) add("清一色", menzen ? 6 : 5);
+    /* 地方役 */
+    if (hasSuit(0) && hasSuit(1) && hasSuit(2) && hasWind && hasDragon) add("五門齊", 2);
+    if (!dec.special){
+      var sanren = false;
+      for (var srs = 0; srs < 3 && !sanren; srs++)
+        for (var srr = 1; srr <= 7; srr++)
+          if (tripOf(srs*9+srr-1) && tripOf(srs*9+srr) && tripOf(srs*9+srr+1)) sanren = true;
+      if (sanren) add("三連刻", 2);
+      if (sets.filter(function(s){ return s.open; }).length === 4 && v.wait === "tanki")
+        add("十二落抬", 1);
+    }
+    /* 自創大牌 */
+    if (hasSuit(0) && hasType(33) && allTypes.every(function(t){ return suitOf(t) === 0 || t === 33; }))
+      add("小莓的告白", 6);
+    if (isSeimou) add("星芒連珠", 6);
+    if (hasSuit(0) && hasSuit(1) && !hasSuit(2) && !hasHonor) add("金銀滿堂", 5);
 
     if (!yaku.length) return null;
     var yakuHan = yaku.reduce(function(a, y){ return a + y.han; }, 0);
@@ -888,12 +991,14 @@ function tileFaceSVG(tile){
               '<circle cx="33" cy="24" r="2.2" fill="#111827"/>' +
               '<path d="M24 19 Q30 8 37 17 Q30 14 24 19Z" fill="#dc2626"/>';
     } else {
+      /* 二索到九索：除了綠色，每張都有一條獨特顏色的索子，八張不重複，好認牌
+         二=藍 三=紅 四=紫 五=橘 六=粉 七=青 八=黑 九=金 */
+      var SOU_ACCENT = { 2:"#2563eb", 3:"#dc2626", 4:"#9333ea", 5:"#ea580c",
+                         6:"#ec4899", 7:"#0891b2", 8:"#111827", 9:"#ca8a04" };
+      var SOU_ACCENT_IDX = { 2:0, 3:0, 4:0, 5:2, 6:0, 7:0, 8:4, 9:4 };
       inner = SOU_POS[r2].map(function(p, i){
-        var color = (r2 === 5 && i === 2) || (red && i === 2) ? "#dc2626" : (i % 4 === 3 ? "#2563eb" : "#16a34a");
-        /* 九索右上方：SOU_POS[9] 索引 2 是右上座標，強制黃色 */
-        if (r2 === 9 && i === 2) color = "#eab308";
-        /* 八索左下方：SOU_POS[8] 索引 5 是左下座標，強制紫色 */
-        if (r2 === 8 && i === 5) color = "#7c3aed";
+        var color = "#16a34a";
+        if (i === SOU_ACCENT_IDX[r2]) color = red ? "#dc2626" : SOU_ACCENT[r2];
         return bamboo(p[0], p[1], color);
       }).join("");
     }
@@ -1023,10 +1128,14 @@ function genPlayerHand(){
     parts.forEach(function(p){ out = out.concat(p); });
     return out;
   }
+  /* 每種大牌主題機率一樣，輪流出現，玩家才會想一直湊下一種 */
   var themes = [
-    ["chinitsu", 20], ["honitsu", 20], ["tanyao", 18], ["sanshoku", 8],
-    ["ittsu", 8], ["toitoi", 10], ["chiitoi", 10], ["kokushi", 6]
-  ];
+    "chinitsu", "honitsu", "tanyao", "sanshoku", "ittsu", "toitoi", "chiitoi", "kokushi",
+    "tohoku", "daisharin", "goumon", "sanrenkou", "isshokuSanshun", "kinmon",
+    "benikujaku", "kuro", "ryuuiisou", "chuuren",
+    "seibanDaisangen", "lucifer", "ichigo", "milkTea", "tsukiyo", "shiki",
+    "seimou", "kingin", "shoujo", "akebono"
+  ].map(function(name){ return [name, 10]; });
   function pickTheme(){
     var total = themes.reduce(function(a, x){ return a + x[1]; }, 0), r = rand(total);
     for (var i = 0; i < themes.length; i++){ r -= themes[i][1]; if (r < 0) return themes[i][0]; }
@@ -1087,6 +1196,89 @@ function genPlayerHand(){
     } else if (theme === "kokushi"){
       var yao = shuffle(YAOCHU.slice());
       hand = tenpai ? yao.slice(0, 12).concat([yao[0]]) : yao.slice(0, 11).concat([yao[0], yao[1]]);
+    } else if (theme === "tohoku"){
+      /* 東北新幹線: 123/456/789筒 + 筒子刻子 + 筒子單騎聽對子 */
+      var ta = 1 + rand(9), tb = 1 + rand(9);
+      if (tb === ta) tb = tb % 9 + 1;
+      hand = flatten([seq(1,0), seq(1,3), seq(1,6), trip(9+ta-1), [9+tb-1]]);
+    } else if (theme === "daisharin"){
+      /* 大車輪/大竹林/大數鄰: 2-8 七對子聽牌 */
+      var ds = rand(3), ranks = shuffle([2,3,4,5,6,7,8]);
+      hand = [];
+      for (var di = 0; di < 6; di++) hand = hand.concat(pair(ds*9 + ranks[di] - 1));
+      hand.push(ds*9 + ranks[6] - 1);
+    } else if (theme === "goumon"){
+      /* 五門齊: 萬筒索順子 + 三元刻子 + 風（字）牌單騎 */
+      hand = flatten([seq(0, rand(7)), seq(1, rand(7)), seq(2, rand(7)),
+                      trip(choice([31,32,33])), [choice([27,28,29,30])]]);
+    } else if (theme === "sanrenkou"){
+      /* 三連刻: 同花色連續三組刻子 + 對子 + 搭子 */
+      var sr = 1 + rand(5), sp = 1 + rand(9);
+      if (sp >= sr && sp <= sr + 2) sp = sp <= 5 ? sp + 4 : sp - 4;
+      hand = flatten([trip(s*9+sr-1), trip(s*9+sr), trip(s*9+sr+1),
+                      pair(s*9+sp-1), taatsu(s, 1 + rand(6))]);
+    } else if (theme === "isshokuSanshun"){
+      /* 一色三順: 同花色三組相同順子 + 對子 + 搭子 */
+      var is0 = rand(7), ip = 1 + rand(9);
+      if (ip >= is0+1 && ip <= is0+3) ip = ip <= 5 ? ip + 4 : ip - 4;
+      hand = flatten([seq(s,is0), seq(s,is0), seq(s,is0),
+                      pair(s*9+ip-1), taatsu(s, 1 + rand(6))]);
+    } else if (theme === "kinmon"){
+      /* 金門橋: 一萬一筒一索刻子 + 順子 + 單騎 */
+      hand = flatten([trip(0), trip(9), trip(18), seq(rand(3), 2 + rand(4)), [rndSimple()]]);
+    } else if (theme === "benikujaku"){
+      /* 紅孔雀: 索子 + 中 */
+      hand = flatten([seq(2,0), seq(2,3), seq(2,6), trip(33), [18 + rand(9)]]);
+    } else if (theme === "kuro"){
+      /* 黑一色: 筒子 + 風（字）牌 */
+      hand = flatten([seq(1,0), seq(1,3), seq(1,6), trip(choice([27,28,29,30])), [9 + rand(9)]]);
+    } else if (theme === "ryuuiisou"){
+      /* 綠一色: 234索x2 + 888索 + 發發 + 66索聽六索 */
+      hand = flatten([seq(2,1), seq(2,1), trip(25), pair(32), pair(23)]);
+    } else if (theme === "chuuren"){
+      /* 九蓮寶燈: 1112345678999 同花色 */
+      hand = [0,0,0,1,2,3,4,5,6,7,8,8,8].map(function(r){ return s*9 + r; });
+    } else if (theme === "seibanDaisangen"){
+      /* 星盤大三元: 中發白刻子 + 對子 + 搭子 */
+      hand = flatten([trip(33), trip(32), trip(31), pair(rndSimple()), taatsu(rand(3), 1 + rand(6))]);
+    } else if (theme === "lucifer"){
+      /* 路西法降臨: 筒子 + 字牌（三元刻子） */
+      hand = flatten([seq(1,0), seq(1,3), seq(1,6), trip(choice([31,32,33])), [9 + rand(9)]]);
+    } else if (theme === "ichigo"){
+      /* 小莓的告白: 萬子 + 中 */
+      hand = flatten([seq(0,0), seq(0,3), seq(0,6), trip(33), [rand(9)]]);
+    } else if (theme === "milkTea"){
+      /* 奶茶全糖: 筒子七對子聽牌 */
+      var pr2 = shuffle([1,2,3,4,5,6,7,8,9]);
+      hand = [];
+      for (var mi = 0; mi < 6; mi++) hand = hand.concat(pair(9 + pr2[mi] - 1));
+      hand.push(9 + pr2[6] - 1);
+    } else if (theme === "tsukiyo"){
+      /* 月下美人: 索子 + 白 */
+      hand = flatten([seq(2,0), seq(2,3), seq(2,6), trip(31), [18 + rand(9)]]);
+    } else if (theme === "shiki"){
+      /* 四季少女: 三組風（字）牌刻子 + 第四種風（字）牌對子 + 對子雙碰聽 */
+      var winds = shuffle([27,28,29,30]);
+      hand = flatten([trip(winds[0]), trip(winds[1]), trip(winds[2]),
+                      pair(winds[3]), pair(rndSimple())]);
+    } else if (theme === "seimou"){
+      /* 星芒連珠: 123/456/789 同花色 + 兩對雙碰聽刻子 */
+      var xa = 1 + rand(9), xb = 1 + rand(9);
+      if (xb === xa) xb = xb % 9 + 1;
+      hand = flatten([seq(s,0), seq(s,3), seq(s,6), pair(s*9+xa-1), pair(s*9+xb-1)]);
+    } else if (theme === "kingin"){
+      /* 金銀滿堂: 只用萬子 + 筒子 */
+      var ka = rand(2), kb = 1 - ka;
+      hand = flatten([seq(ka,0), seq(kb,3), trip(ka*9+8), pair(kb*9+4), taatsu(ka,5)]);
+    } else if (theme === "shoujo"){
+      /* 少女的祈禱: 七對子全是字牌和么九 */
+      var yp = shuffle(YAOCHU.slice());
+      hand = [];
+      for (var yi = 0; yi < 6; yi++) hand = hand.concat(pair(yp[yi]));
+      hand.push(yp[6]);
+    } else if (theme === "akebono"){
+      /* 破曉晨星: 一萬一筒一索東刻子 + 白單騎 */
+      hand = flatten([trip(0), trip(9), trip(18), trip(27), [31]]);
     }
     if (!hand || hand.length !== 13) continue;
     var counts = countsOf(hand);
@@ -1274,7 +1466,14 @@ function winEvalFor(pIdx, winType, tsumo, winTileObj){
     lastTile: G.wall.length === 0,
     rinshan: tsumo && G.rinshanDraw,
     tenhou: tsumo && isFirst && G.dealer === pIdx,
-    chiihou: tsumo && isFirst && G.dealer !== pIdx && G.players[G.dealer].pond.length === 1
+    chiihou: tsumo && isFirst && G.dealer !== pIdx && G.players[G.dealer].pond.length === 1,
+    /* 人和: 子家第一巡榮和對手第一張打牌 */
+    renhou: !tsumo && G.dealer !== pIdx && !G.anyCall &&
+            pl.pond.length === 0 && G.players[1-pIdx].pond.length === 1,
+    /* 燕返: 立直後第一巡榮和 */
+    tsubame: !tsumo && pl.riichi && pl.ippatsu,
+    /* 槓振: 自己槓完後，對手下一張打牌榮和 */
+    kanburi: !tsumo && !!pl.kanburi
   });
 }
 function playerWaits(){
@@ -1294,18 +1493,17 @@ function oppFuriten(){
   return pl.pond.some(function(d){ return waits.indexOf(d.tile.t) >= 0; });
 }
 
-/* speedMs: 計算實際等待毫秒 */
-/* 任一方已宣告立直 = 已聽牌，節奏加快為三倍速，等待時間除以 3 */
-/* 未立直時回傳原本毫秒，速度不變 */
-function speedMs(ms){
-  if (G && G.players && (G.players[0].riichi || G.players[1].riichi)) return Math.round(ms / 3);
-  return ms;
+function speedFactor(){
+  /* 聽牌或立直後三倍加速 */
+  if (!G || !G.players) return 1;
+  var pl = G.players[0];
+  if (pl.riichi) return 3;
+  if (pl.hand.length % 3 === 1 && shanten(countsOf(pl.hand), pl.melds.length) === 0) return 3;
+  return 1;
 }
 function later(fn, ms){
   var gen = G.gen;
-  /* later 統一經過 speedMs，所以立直後所有排程都自動變成三倍速，不用逐處改數字 */
-  var realMs = speedMs(ms);
-  setTimeout(function(){ if (G && G.gen === gen) fn(); }, realMs);
+  setTimeout(function(){ if (G && G.gen === gen) fn(); }, Math.round(ms / speedFactor()));
 }
 function newMatch(){
   var gen = (G && G.gen ? G.gen : 0) + 1;
@@ -1369,6 +1567,7 @@ function biasedPlayerDraw(){
 function playerDraw(rinshan){
   if (!G.wall.length){ endRyuukyoku(); return; }
   var pl = G.players[0];
+  if (!rinshan) pl.kanburi = false; /* 槓振機會只到對手下一張打牌為止 */
   G.rinshanDraw = !!rinshan;
   var tile = biasedPlayerDraw();
   pl.hand.push(tile);
@@ -1595,6 +1794,7 @@ function takeDiscardIntoMeld(kind, handTypes){
   pl.melds.push({ kind: kind, t: meldT, tiles: taken });
   opp.pond.pop();
   G.anyCall = true;
+  pl.kanburi = false;
   opp.ippatsu = false;
   pl.firstDraw = false;
   G.callOptions = null;
@@ -1624,6 +1824,7 @@ function addKanDora(){
 function doKanFromDiscard(){
   var t = G.lastDiscard.tile.t;
   takeDiscardIntoMeld("kan", [t, t, t]);
+  G.players[0].kanburi = true;
   addKanDora();
   say(choice(OPP_LINES.playerKan), "wow");
   render();
@@ -1636,6 +1837,7 @@ function doAnkan(t){
     if (pl.hand[i].t === t) taken.push(pl.hand.splice(i, 1)[0]);
   }
   pl.melds.push({ kind: "ankan", t: t, tiles: taken });
+  pl.kanburi = true;
   G.anyCall = true;
   G.players[1].ippatsu = false;
   addKanDora();
@@ -1777,6 +1979,38 @@ function canDeclareRiichi(){
 function waitsText(waits){
   return waits.map(tileName).join("・");
 }
+/* 聽牌時預告可能胡的大牌名稱，讓玩家想湊 */
+function possibleYakuText(waits, discardType){
+  var pl = G.players[0];
+  var names = [];
+  waits.forEach(function(w){
+    var handTiles = pl.hand.slice();
+    var counts;
+    if (discardType !== null && discardType !== undefined){
+      var di = handTiles.findIndex(function(x){ return x.t === discardType; });
+      if (di >= 0) handTiles.splice(di, 1);
+    }
+    counts = countsOf(handTiles);
+    counts[w]++;
+    var allTiles = handTiles.slice();
+    pl.melds.forEach(function(m){ allTiles = allTiles.concat(m.tiles); });
+    allTiles.push(mkTile(w, false));
+    var ev = evaluateWin({
+      counts: counts, melds: pl.melds, allTiles: allTiles, winTile: w, tsumo: false,
+      riichi: pl.riichi || (pl.hand.length % 3 === 2 && canDeclareRiichi()),
+      doubleRiichi: false, ippatsu: false,
+      seatWind: seatWind(0), roundWind: 27,
+      doraIndicators: G.doraInd, uraIndicators: G.uraInd,
+      lastTile: false, rinshan: false, tenhou: false, chiihou: false
+    });
+    if (ev) ev.yaku.forEach(function(y){
+      if (names.indexOf(y.name) < 0) names.push(y.name);
+    });
+  });
+  names = names.filter(function(n){ return n !== "立直" && n !== "兩立直"; });
+  if (!names.length) return "";
+  return "可能胡：<b>" + names.slice(0, 5).join("・") + "</b>！";
+}
 function hintHTML(){
   var pl = G.players[0];
   var badge = "", text = "";
@@ -1787,9 +2021,10 @@ function hintHTML(){
     text = "摸到胡牌了！按 <b>自摸</b> 結算大牌！";
   } else if (pl.riichi){
     var waits = playerWaits();
-    badge = '<span class="shanten-badge">立直・聽牌</span>';
+    badge = '<span class="shanten-badge">立直・聽牌・三倍速中</span>';
     if (playerFuriten()) badge += '<span class="shanten-badge furiten">振聽中</span>';
-    text = "等待 <b>" + waitsText(waits) + "</b>，自摸機會超高，交給星盤吧✦";
+    text = "等待 <b>" + waitsText(waits) + "</b>。" + possibleYakuText(waits, null) +
+           "自摸機會超高，交給星盤吧✦";
     if (playerFuriten()) text += "（振聽中，只能自摸）";
   } else if (G.phase === "myDiscard"){
     var list = analyzeDiscards();
@@ -1801,8 +2036,8 @@ function hintHTML(){
     var show = sel || best;
     var resultText;
     if (show.shanten === 0){
-      resultText = '打「<b>' + tileName(show.t) + '</b>」→ <span class="tenpai">聽牌</span>，等待 <b>' +
-                   waitsText(show.waits) + "</b>";
+      resultText = '打「<b>' + tileName(show.t) + '</b>」→ <span class="tenpai">聽牌（三倍加速）</span>，等待 <b>' +
+                   waitsText(show.waits) + "</b>。" + possibleYakuText(show.waits, show.t);
       if (!show.hasYakuWait) resultText += "（注意：這個聽牌沒有役，胡不了，建議換一種打法）";
       else if (canDeclareRiichi() && show.t === best.t) resultText += "，可以<b>立直</b>！";
     } else {
@@ -1830,7 +2065,9 @@ function hintHTML(){
     badge = '<span class="shanten-badge' + (curShanten > 0 ? " far" : "") + '">' + shantenName(curShanten) + "</span>";
     if (playerFuriten() && curShanten === 0) badge += '<span class="shanten-badge furiten">振聽中</span>';
     text = curShanten === 0
-      ? "你聽牌了，等待 <b>" + waitsText(playerWaits()) + "</b>" + (playerFuriten() ? "（振聽中，只能自摸）" : "，小莓打出來就能榮和！")
+      ? "你聽牌了（三倍加速中），等待 <b>" + waitsText(playerWaits()) + "</b>。" +
+        possibleYakuText(playerWaits(), null) +
+        (playerFuriten() ? "（振聽中，只能自摸）" : "小莓打出來就能榮和！")
       : "小莓思考中……你的牌" + shantenName(curShanten) + "，快了快了。";
   }
   return badge + text;
@@ -1930,7 +2167,8 @@ function render(){
     "<br>寶牌：<b>" + doraTypesNow().map(tileName).join("・") + "</b>" +
     (G.sticks ? "　立直棒 ×" + G.sticks : "") +
     (G.players[0].riichi ? "　<b>你立直中</b>" : "") +
-    (G.players[1].riichi ? "　<b>小莓立直中</b>" : "");
+    (G.players[1].riichi ? "　<b>小莓立直中</b>" : "") +
+    (speedFactor() === 3 ? "　<b>⚡三倍速中</b>" : "");
   el("hintBar").innerHTML = hintHTML();
   el("actions").innerHTML = actionsHTML();
 
@@ -2038,6 +2276,92 @@ function showRyuukyokuResult(tenpai, penalty){
 }
 
 /* ============================================================
+   大牌圖鑑: every big hand, how to build it, example tiles
+   [group, name, han label, description, example notation]
+   ============================================================ */
+var BIG_YAKU_LIST = [
+  ["地方役（名字最帥）", "東北新幹線", "役滿", "筒子 123・456・789 三組順子＋一組筒子刻子＋筒子對子，整台新幹線開過去。", "123456789p555p22p"],
+  ["地方役（名字最帥）", "大車輪", "役滿", "二筒到八筒的七對子，七個輪子一起轉。", "22334455667788p"],
+  ["地方役（名字最帥）", "大竹林", "役滿", "二索到八索的七對子，整片竹林。", "22334455667788s"],
+  ["地方役（名字最帥）", "大數鄰", "役滿", "二萬到八萬的七對子。", "22334455667788m"],
+  ["地方役（名字最帥）", "人和", "役滿", "子家第一巡，榮和對手打出的第一張牌。天時地利人和。", ""],
+  ["地方役（名字最帥）", "燕返", "1 番", "立直後第一巡就榮和對手的打牌，佐佐木小次郎的絕招（另外還有一發）。", ""],
+  ["地方役（名字最帥）", "槓振", "1 番", "自己槓完之後，榮和對手下一張打出的牌。", ""],
+  ["地方役（名字最帥）", "十二落抬", "1 番", "吃碰槓副露四組（12 張落地），最後單騎聽牌胡牌。", ""],
+  ["地方役（名字最帥）", "五門齊", "2 番", "萬子、筒子、索子、風（字）牌、三元牌（中發白）五種全部到齊。", "234m345p456s777z11z"],
+  ["地方役（名字最帥）", "三連刻", "2 番", "同花色連續三組刻子，例如二二二、三三三、四四四筒。", "222333444p234m55s"],
+  ["地方役（名字最帥）", "一色三順", "2 番", "同花色三組一模一樣的順子（副露 1 番）。門前清時同一手牌常被算成三連刻＋三暗刻，番數反而更高；吃進一組順子副露時就會以一色三順結算。", "234234234m567p55s"],
+  ["地方役（名字最帥）", "金門橋", "役滿", "一萬、一筒、一索各一組刻子，再加任意一組＋對子，三座橋墩站好站滿。", "111m111p111s345m55p"],
+  ["地方役（名字最帥）", "紅孔雀", "役滿", "只用索子＋中胡牌，綠一色的紅色變體。", "123456789s777z55s"],
+  ["地方役（名字最帥）", "黑一色", "役滿", "只用筒子＋風（字）牌（東南西北）胡牌，整手黑壓壓。", "123456789p111z55p"],
+
+  ["自創大牌（本遊戲限定）", "星盤大三元", "役滿", "中、發、白各一組刻子＋任意一組＋對子。跟大三元一起成立時雙倍役滿！", "555z666z777z234m55p"],
+  ["自創大牌（本遊戲限定）", "路西法降臨", "役滿", "只用筒子＋字牌（風（字）牌或中發白）胡牌，路西法遊戲廳的招牌大牌。", "123456789p777z55p"],
+  ["自創大牌（本遊戲限定）", "小莓的告白", "6 番", "只用萬子＋中胡牌，粉紅色的告白。", "123456789m777z55m"],
+  ["自創大牌（本遊戲限定）", "奶茶全糖", "役滿", "筒子的七對子，七顆珍珠全糖去冰。", "11223344556677p"],
+  ["自創大牌（本遊戲限定）", "月下美人", "役滿", "只用索子＋白胡牌，月光下的美人。", "123456789s555z55s"],
+  ["自創大牌（本遊戲限定）", "四季少女", "役滿", "東、南、西、北四種風（字）牌各一組刻子＋對子，春夏秋冬四位少女到齊（跟大四喜一起雙倍役滿）。", "111z222z333z444z55p"],
+  ["自創大牌（本遊戲限定）", "星芒連珠", "6 番", "同花色 123・456・789 三組順子＋同花色刻子＋對子，星星連成一串。", "123456789m555m22m"],
+  ["自創大牌（本遊戲限定）", "金銀滿堂", "5 番", "只用萬子＋筒子胡牌（兩種都要有），金銀財寶滿堂。", "123m456p789m555p22m"],
+  ["自創大牌（本遊戲限定）", "少女的祈禱", "役滿", "七對子全部是字牌和么九（一、九），少女虔誠祈禱。", "1199m1199p1199s11z"],
+  ["自創大牌（本遊戲限定）", "破曉晨星", "役滿", "一萬、一筒、一索、東、白五種牌，一種一組（四組刻子＋一對），破曉的晨星。", "111m111p111s111z55z"],
+
+  ["役滿（最高級）", "國士無雙", "役滿", "十三種么九牌（一九萬、一九筒、一九索、東南西北白發中）各一張，再加其中一張湊對。", "119m19p19s1234567z"],
+  ["役滿（最高級）", "四暗刻", "役滿", "四組暗刻（自己摸成的刻子）＋對子，通常要自摸或單騎聽牌。", "222m333p444s555z66z"],
+  ["役滿（最高級）", "大三元", "役滿", "中、發、白三種三元牌各一組刻子。", "555z666z777z234m55p"],
+  ["役滿（最高級）", "字一色", "役滿", "全部都是字牌（東南西北中發白）。", "111z222z333z555z66z"],
+  ["役滿（最高級）", "清老頭", "役滿", "全部都是一和九的刻子＋對子。", "111m999m111p999s11s"],
+  ["役滿（最高級）", "綠一色", "役滿", "只用綠色的牌：二、三、四、六、八索和發。", "234s234s666s888s66z"],
+  ["役滿（最高級）", "九蓮寶燈", "役滿", "同花色 1112345678999 再加同花色任意一張，門前清限定。", "11123456789995m"],
+  ["役滿（最高級）", "小四喜", "役滿", "三種風（字）牌刻子＋第四種風（字）牌對子。", "111z222z333z234m44z"],
+  ["役滿（最高級）", "大四喜", "役滿", "東、南、西、北四種風（字）牌各一組刻子。", "111z222z333z444z55p"],
+  ["役滿（最高級）", "四槓子", "役滿", "一局裡槓四次。", ""],
+  ["役滿（最高級）", "天和／地和", "役滿", "莊家起手就胡牌是天和；子家第一巡自摸是地和。", ""],
+
+  ["高番大牌", "清一色", "6 番", "全部同花色（門前 6 番、副露 5 番）。", "234345456m567m88m"],
+  ["高番大牌", "混一色", "3 番", "一種花色＋字牌（門前 3 番、副露 2 番）。", "234345m456m777z88m"],
+  ["高番大牌", "二盃口", "3 番", "門前清，兩組一盃口（兩對相同順子）。", "223344m556677p88s"],
+  ["高番大牌", "純全帶么九", "3 番", "每一組和對子都含一或九（門前 3 番、副露 2 番）。", "123m789m123p789s11s"],
+  ["高番大牌", "對對和", "2 番", "四組刻子＋對子，碰碰胡。門前清自摸或單騎榮和時升級成四暗刻役滿。", "222m333p444s777z66m"],
+  ["高番大牌", "三暗刻", "2 番", "三組暗刻。", "222m333p444s234m55p"],
+  ["高番大牌", "小三元", "2 番", "兩種三元牌刻子＋第三種三元牌對子。", "555z666z234m345p77z"],
+  ["高番大牌", "混老頭", "2 番", "全部都是么九牌（一、九和字牌）。門前清自摸時升級成四暗刻役滿。", "111m999p111s111z99m"],
+  ["高番大牌", "七對子", "2 番", "七個不同的對子，門前清限定。", "1122m3344p5566s77z"],
+  ["高番大牌", "三色同順", "2 番", "萬筒索各一組相同數字的順子（門前 2 番、副露 1 番）。", "234m234p234s567m88p"],
+  ["高番大牌", "一氣通貫", "2 番", "同花色 123・456・789 三組順子（門前 2 番、副露 1 番）。", "123456789s234m55p"],
+  ["高番大牌", "三色同刻", "2 番", "萬筒索各一組相同數字的刻子。", "222m222p222s234m55p"],
+  ["高番大牌", "混全帶么九", "2 番", "每一組和對子都含么九牌（門前 2 番、副露 1 番）。", "123m789p123s111z99m"],
+
+  ["基本役", "立直", "1 番", "門前清聽牌時宣言，付 1000 點，之後自動摸打，胡牌多 1 番還能翻裏寶牌。", ""],
+  ["基本役", "兩立直", "2 番", "第一巡就立直。", ""],
+  ["基本役", "一發", "1 番", "立直後一巡內胡牌。", ""],
+  ["基本役", "門前清自摸和", "1 番", "沒吃碰槓（暗槓可以），自己摸到胡牌。", ""],
+  ["基本役", "平和", "1 番", "門前清、四組順子、對子不是役牌、兩面聽牌。", "234m345p456s567p88m"],
+  ["基本役", "斷么九", "1 番", "全部都是二到八的數牌，沒有一、九和字牌。", "234m345p456s567p88m"],
+  ["基本役", "一盃口", "1 番", "門前清，同花色兩組相同順子。", "234234m345p456s88p"],
+  ["基本役", "役牌", "1 番", "中、發、白，或場風、自風的刻子，一組 1 番。", "777z234m345p456s88m"],
+  ["基本役", "海底摸月／河底撈魚", "1 番", "摸到最後一張牌胡牌／榮和最後一張打牌。", ""],
+  ["基本役", "嶺上開花", "1 番", "槓完補摸的那張牌直接胡牌。", ""],
+  ["基本役", "寶牌・裏寶牌・赤寶牌", "每張 1 番", "寶牌指示牌的下一張是寶牌；立直胡牌再翻裏寶牌；紅色的五也是寶牌。寶牌本身不是役，要先有役才能胡。", ""]
+];
+function buildYakuList(){
+  var html = "", group = "";
+  BIG_YAKU_LIST.forEach(function(e){
+    if (e[0] !== group){ group = e[0]; html += '<div class="yaku-group-title">' + group + "</div>"; }
+    html += '<div class="yaku-item"><div class="y-head"><span class="y-name">' + e[1] +
+            '</span><span class="y-han">' + e[2] + '</span></div>' +
+            '<div class="y-desc">' + e[3] + "</div>";
+    if (e[4]){
+      html += '<div class="y-ex">' + parseNotation(e[4]).map(function(t){
+        return tileHTML(mkTile(t, false));
+      }).join("") + "</div>";
+    }
+    html += "</div>";
+  });
+  el("yakuList").innerHTML = html;
+}
+
+/* ============================================================
    Events & init
    ============================================================ */
 function initUI(){
@@ -2078,6 +2402,13 @@ function initUI(){
   });
   el("rulesCloseBtn").addEventListener("click", function(){
     el("rulesOverlay").classList.remove("show");
+  });
+  buildYakuList();
+  function openYaku(){ ensureAudio(); sndClick(); el("yakuOverlay").classList.add("show"); }
+  el("yakuBtn").addEventListener("click", openYaku);
+  el("startYakuBtn").addEventListener("click", openYaku);
+  el("yakuCloseBtn").addEventListener("click", function(){
+    el("yakuOverlay").classList.remove("show");
   });
 
   el("myHand").addEventListener("click", function(e){
@@ -2133,7 +2464,8 @@ if (typeof module !== "undefined" && module.exports){
     evaluateWin: evaluateWin, scorePoints: scorePoints,
     parseNotation: parseNotation, countsOf: countsOf,
     genPlayerHand: genPlayerHand, dealHand: dealHand,
-    doraFromIndicator: doraFromIndicator, tileName: tileName
+    doraFromIndicator: doraFromIndicator, tileName: tileName,
+    BIG_YAKU_LIST: BIG_YAKU_LIST, tileFaceSVG: tileFaceSVG
   };
 }
 </script>
