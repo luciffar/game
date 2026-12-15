@@ -92,7 +92,88 @@
     content: "✦"; position: absolute; inset: 0; display: grid; place-items: center;
     font-size: 230px; color: rgba(255,217,112,.07); pointer-events: none; line-height: 1;
   }
-  .pond-label { font-size: 11px; color: rgba(188,216,255,.75); font-weight: 700; letter-spacing: 2px; margin: 2px 0 4px; }
+  /* 收集冊桌布（商店預覽共用同一組背景） */
+  .table.cl-sakura, .cloth-preview.cl-sakura {
+    background:
+      radial-gradient(560px 340px at 50% 46%, rgba(249,168,212,.5), rgba(157,23,77,.18) 70%),
+      linear-gradient(160deg, #9d2c5a, #701a3e 50%, #4a0f2a);
+    border-color: rgba(249,168,212,.65);
+  }
+  .table.cl-sakura::before { content: "❀"; color: rgba(255,209,232,.13); }
+  .cloth-preview.cl-sakura .cloth-glyph { color: rgba(255,209,232,.55); }
+  .table.cl-onsen, .cloth-preview.cl-onsen {
+    background:
+      radial-gradient(560px 340px at 50% 46%, rgba(52,211,153,.45), rgba(6,78,59,.18) 70%),
+      linear-gradient(160deg, #0f766e, #115e59 50%, #042f2e);
+    border-color: rgba(110,231,183,.6);
+  }
+  .table.cl-onsen::before { content: "♨"; color: rgba(167,243,208,.12); }
+  .cloth-preview.cl-onsen .cloth-glyph { color: rgba(167,243,208,.55); }
+  .table.cl-dragon, .cloth-preview.cl-dragon {
+    background:
+      radial-gradient(560px 340px at 50% 46%, rgba(99,102,241,.5), rgba(30,27,75,.2) 70%),
+      linear-gradient(160deg, #312e81, #1e1b4b 55%, #0f0d2e);
+    border-color: rgba(245,179,1,.7);
+  }
+  .table.cl-dragon::before { content: "龍"; color: rgba(255,217,112,.11); font-family: "Noto Serif TC", serif; font-weight: 900; }
+  .cloth-preview.cl-dragon .cloth-glyph { color: rgba(255,217,112,.55); font-family: "Noto Serif TC", serif; font-weight: 900; }
+  .table.cl-nebula, .cloth-preview.cl-nebula {
+    background:
+      radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 84% 30%, rgba(233,213,255,.9) 50%, transparent 51%),
+      radial-gradient(2px 2px at 70% 82%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(560px 340px at 50% 46%, rgba(167,139,250,.5), rgba(76,29,149,.2) 70%),
+      linear-gradient(160deg, #4c1d95, #2e1065 55%, #170a38);
+    border-color: rgba(196,181,253,.7);
+  }
+  .table.cl-nebula::before { content: "✧"; color: rgba(221,214,254,.13); }
+  .cloth-preview.cl-nebula .cloth-glyph { color: rgba(221,214,254,.55); }
+  .table.cl-gold, .cloth-preview.cl-gold {
+    background:
+      radial-gradient(560px 340px at 50% 46%, rgba(245,179,1,.38), rgba(120,72,0,.18) 70%),
+      linear-gradient(160deg, #573d08, #3a2803 55%, #1d1301);
+    border-color: #ffd970;
+  }
+  .table.cl-gold::before { content: "★"; color: rgba(255,217,112,.14); }
+  .cloth-preview.cl-gold .cloth-glyph { color: rgba(255,217,112,.6); }
+  .table.cl-lucifer, .cloth-preview.cl-lucifer {
+    background:
+      radial-gradient(560px 340px at 50% 46%, rgba(220,38,38,.42), rgba(69,10,10,.22) 70%),
+      linear-gradient(160deg, #2a0a0a, #140404 55%, #000);
+    border-color: rgba(248,113,113,.8);
+  }
+  .table.cl-lucifer::before { content: "✦"; color: rgba(255,217,112,.16); }
+  .cloth-preview.cl-lucifer .cloth-glyph { color: rgba(255,217,112,.65); }
+  .pond-label { font-size: 11px; color: rgba(188,216,255,.75); font-weight: 700; letter-spacing: 2px; margin: 2px 0 4px; position: relative; z-index: 1; }
+  /* 入門小物：櫻花小桌墊（裝備後鋪在牌桌中央） */
+  .table-mat {
+    display: none; position: absolute; left: 50%; top: 50%; z-index: 0;
+    width: min(440px, 76%); height: 168px;
+    transform: translate(-50%, -50%) rotate(-1.5deg);
+    border-radius: 20px; pointer-events: none;
+    background:
+      radial-gradient(circle at 16% 26%, rgba(255,255,255,.85) 0 7px, transparent 8px),
+      radial-gradient(circle at 84% 70%, rgba(255,255,255,.75) 0 6px, transparent 7px),
+      radial-gradient(circle at 70% 20%, rgba(255,209,232,.9) 0 5px, transparent 6px),
+      radial-gradient(circle at 28% 80%, rgba(255,209,232,.85) 0 5px, transparent 6px),
+      linear-gradient(160deg, #fbcfe8, #f9a8d4 55%, #ec4899);
+    border: 2px dashed rgba(255,255,255,.85);
+    box-shadow: inset 0 0 0 5px rgba(190,24,93,.35), 0 6px 18px rgba(0,0,0,.35);
+    place-items: center;
+  }
+  .table-mat.on { display: grid; }
+  .table-mat span { font-size: 74px; line-height: 1; color: rgba(255,255,255,.55); }
+  .mat-preview {
+    width: 118px; height: 74px; border-radius: 14px; transform: rotate(-2deg);
+    display: grid; place-items: center;
+    background:
+      radial-gradient(circle at 18% 28%, rgba(255,255,255,.85) 0 5px, transparent 6px),
+      radial-gradient(circle at 82% 72%, rgba(255,255,255,.75) 0 4px, transparent 5px),
+      linear-gradient(160deg, #fbcfe8, #f9a8d4 55%, #ec4899);
+    border: 2px dashed rgba(255,255,255,.85);
+    box-shadow: inset 0 0 0 4px rgba(190,24,93,.35), 0 6px 14px rgba(0,0,0,.35);
+  }
+  .mat-preview span { font-size: 40px; line-height: 1; color: rgba(255,255,255,.6); }
   .pond {
     display: flex; flex-wrap: wrap; gap: 3px; min-height: calc(clamp(22px, 4.4vw, 34px) * 1.38 * 2 + 6px);
     align-content: flex-start; position: relative; z-index: 1;
@@ -140,6 +221,53 @@
     border-color: #0e1f4d; box-shadow: 0 3px 0 #0a173c, 0 5px 8px rgba(0,0,0,.35);
   }
   .tile.back::after { content: "✦"; color: #ffd970; font-size: calc(var(--tw) * .5); text-shadow: 0 0 6px rgba(255,200,60,.8); }
+  /* 收集冊牌背 */
+  .tile.back.bk-sakura {
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255,255,255,.85) 0 8%, transparent 9%),
+      radial-gradient(circle at 72% 62%, rgba(255,182,213,.9) 0 10%, transparent 11%),
+      linear-gradient(160deg, #f9a8d4, #ec4899 60%, #be185d);
+    border-color: #9d174d; box-shadow: 0 3px 0 #831843, 0 5px 8px rgba(0,0,0,.35);
+  }
+  .tile.back.bk-sakura::after { content: "❀"; color: #fff1f2; text-shadow: 0 0 6px rgba(255,255,255,.8); }
+  .tile.back.bk-jade {
+    background:
+      radial-gradient(circle at 50% 40%, rgba(167,243,208,.95) 0 14%, transparent 15%),
+      linear-gradient(160deg, #10b981, #047857 60%, #064e3b);
+    border-color: #065f46; box-shadow: 0 3px 0 #022c22, 0 5px 8px rgba(0,0,0,.35);
+  }
+  .tile.back.bk-jade::after { content: "◆"; color: #ecfdf5; font-size: calc(var(--tw) * .42); }
+  .tile.back.bk-obsidian {
+    background:
+      linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 45%, transparent 60%),
+      linear-gradient(160deg, #3f3f46, #09090b 65%);
+    border-color: #000; box-shadow: 0 3px 0 #000, 0 5px 8px rgba(0,0,0,.45);
+  }
+  .tile.back.bk-obsidian::after { content: "✦"; color: #e4e4e7; text-shadow: 0 0 8px rgba(255,255,255,.75); }
+  .tile.back.bk-dragon {
+    background:
+      radial-gradient(circle at 50% 46%, rgba(245,179,1,.35) 0 26%, transparent 27%),
+      linear-gradient(160deg, #7f1d1d, #450a0a 65%);
+    border-color: #f5b301; box-shadow: 0 3px 0 #290505, 0 5px 8px rgba(0,0,0,.4);
+  }
+  .tile.back.bk-dragon::after { content: "龍"; color: #ffd970; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: calc(var(--tw) * .52); }
+  .tile.back.bk-galaxy {
+    background:
+      radial-gradient(2px 2px at 25% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 75% 22%, #e9d5ff 50%, transparent 51%),
+      radial-gradient(2px 2px at 68% 78%, #fff 50%, transparent 51%),
+      radial-gradient(circle at 50% 46%, rgba(196,181,253,.9) 0 12%, rgba(124,58,237,.55) 30%, transparent 55%),
+      linear-gradient(160deg, #4c1d95, #1e1b4b 70%);
+    border-color: #7c3aed; box-shadow: 0 3px 0 #2e1065, 0 5px 8px rgba(0,0,0,.4);
+  }
+  .tile.back.bk-galaxy::after { content: "✧"; color: #ede9fe; text-shadow: 0 0 8px rgba(196,181,253,.95); }
+  .tile.back.bk-lucifer {
+    background:
+      radial-gradient(circle at 50% 44%, rgba(239,68,68,.55) 0 20%, transparent 42%),
+      linear-gradient(160deg, #1c0a0a, #000 70%);
+    border-color: #b91c1c; box-shadow: 0 3px 0 #000, 0 5px 10px rgba(185,28,28,.45);
+  }
+  .tile.back.bk-lucifer::after { content: "✦"; color: #ffd970; font-size: calc(var(--tw) * .62); text-shadow: 0 0 10px rgba(239,68,68,.95), 0 0 4px rgba(255,217,112,.9); }
   .opp-hand .tile { --tw: clamp(15px, 4.2vw, 32px); }
 
   /* ---------- player zone ---------- */
@@ -355,6 +483,16 @@
   }
   .dangerbtn.armed { background: #b91c1c; color: #fff; }
   .save-info { color: #ffe9ad; font-size: 14px; font-weight: 700; line-height: 1.7; margin-top: 10px; }
+  /* 清除瀏覽資料警告：自動存檔不算備份，一定要手動保存存檔碼 */
+  .save-warning {
+    margin: 14px auto 4px; max-width: 520px; padding: 12px 14px; border-radius: 14px; text-align: left;
+    background: rgba(127,29,29,.55); border: 2px solid #f87171; color: #fff1f2;
+    font-size: 14px; line-height: 1.75;
+  }
+  .save-warning .sw-title { display: block; font-size: 16px; font-weight: 900; color: #fde68a; letter-spacing: 1px; margin-bottom: 2px; }
+  .save-warning b { color: #fde68a; }
+  .savecode-box .save-warning { max-width: none; margin: 10px 0 4px; }
+  .foot-note b { color: #fca5a5; }
   /* 存檔碼匯出／匯入 */
   .savecode-box {
     margin-top: 18px; padding: 14px; border-radius: 16px; text-align: left;
@@ -403,6 +541,58 @@
     0% { transform: translate(0,0) scale(.4) rotate(0deg); opacity: 1; }
     100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(160deg); opacity: 0; }
   }
+  /* ---------- 收集冊商店 ---------- */
+  .iconbtn.shop-btn {
+    background: linear-gradient(180deg, #6d28d9, #4c1d95); border-color: rgba(255,217,112,.85);
+    color: #ffe9ad;
+  }
+  .panel.shop-panel { width: min(700px, 100%); text-align: left; }
+  .panel.shop-panel h2 { text-align: center; }
+  .shop-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; }
+  .shop-tab {
+    min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 900;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(140,175,255,.45); color: #bcd8ff;
+  }
+  .shop-tab.active { background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; border-color: #fff3c4; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; margin-top: 12px; }
+  .shop-card {
+    background: rgba(10,22,58,.65); border: 1px solid rgba(120,180,255,.28);
+    border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .shop-card.owned { border-color: rgba(255,217,112,.7); }
+  .shop-card.equipped { border-color: #ffd970; background: rgba(58,42,8,.5); box-shadow: 0 0 0 1px #ffd970 inset; }
+  .shop-preview {
+    height: 108px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: radial-gradient(220px 120px at 50% 40%, rgba(46,110,140,.5), rgba(6,20,44,.9));
+    overflow: hidden; position: relative;
+  }
+  .shop-preview .tile { --tw: 46px; }
+  .shop-preview .tile.tilt { transform: rotate(-8deg) translateY(3px); }
+  .cloth-preview { position: absolute; inset: 0; display: grid; place-items: center; }
+  .cloth-preview .cloth-glyph { font-size: 64px; line-height: 1; }
+  .cloth-preview .cloth-minis { position: absolute; bottom: 8px; display: flex; gap: 3px; }
+  .cloth-preview .cloth-minis .tile { --tw: 20px; }
+  .shop-name { font-size: 15px; font-weight: 900; color: #fff3c4; display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .shop-rarity { flex: 0 0 auto; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 1px 8px; background: #334155; color: #cbd5e1; }
+  .shop-rarity.r0 { background: #831843; color: #fbcfe8; }
+  .shop-rarity.r1 { background: #14532d; color: #bbf7d0; }
+  .shop-rarity.r2 { background: #1e3a8a; color: #bfdbfe; }
+  .shop-rarity.r3 { background: #581c87; color: #e9d5ff; }
+  .shop-rarity.r4 { background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; }
+  .shop-desc { font-size: 12.5px; line-height: 1.55; color: #c9dcff; flex: 1; }
+  .shop-buy {
+    min-height: 44px; width: 100%; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; border: 2px solid #fff3c4;
+  }
+  .shop-buy.armed { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border-color: #fca5a5; }
+  .shop-buy.equip { background: rgba(16,28,68,.95); color: #ffe9ad; border-color: rgba(255,217,112,.7); }
+  .shop-buy:disabled { background: #334155; color: #94a3b8; border-color: rgba(148,163,184,.4); cursor: default; }
+  .shop-buy.using:disabled { background: rgba(20,83,45,.9); color: #bbf7d0; border-color: rgba(74,222,128,.7); }
+  .shop-status { margin-top: 10px; font-size: 14px; font-weight: 700; line-height: 1.65; color: #bcd8ff; min-height: 22px; text-align: center; }
+  .shop-status.ok { color: #86efac; }
+  .shop-status.warn { color: #fde68a; }
   @media (max-width: 560px) {
     .topbar .brand { display: none; }
     .topbar { justify-content: flex-end; }
@@ -424,6 +614,7 @@
     <span class="chip" id="roundChip">東1局</span>
     <span class="chip blue" id="wallChip">餘牌 36</span>
     <button class="iconbtn yaku-btn" id="yakuBtn">★ 大牌圖鑑</button>
+    <button class="iconbtn shop-btn" id="shopBtn">🛍 收集冊</button>
     <button class="chip coin" id="coinChip" title="星塵幣錢包（點開每日任務）">🪙 0</button>
     <button class="chip quest" id="questChip" title="每日任務">📅 任務 0/4</button>
     <button class="chip" id="achChip" title="成就收集進度">🏆 0/59</button>
@@ -445,7 +636,8 @@
     </div>
   </section>
 
-  <section class="table">
+  <section class="table" id="tableEl">
+    <div class="table-mat" id="tableMat" aria-hidden="true"><span>❀</span></div>
     <div class="pond-label">小莓的牌河</div>
     <div class="pond" id="oppPond"></div>
     <div class="center-panel">
@@ -470,7 +662,7 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙，先存起來，將來買衣服、飾品和解鎖角色——記得匯出存檔碼把錢存檔起來！</div>
+    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、牌背、桌布和衣服（天價慢慢存），飾品和解鎖角色之後開放。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
@@ -489,14 +681,21 @@
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
       不過亂打還是可能被小莓榮和喔。<br>
       <b>每日任務完成送星塵幣 🪙</b>，先慢慢存起來，<br>
-      將來可以買衣服、飾品，還能解鎖新角色！
+      去<b>收集冊商店</b>買入門小物（100 起，第一天就買得起）、<br>牌背、桌布和衣服（天價，慢慢存）！<br>
+      飾品和解鎖新角色之後也會開放。
+    </div>
+    <div class="save-warning" role="alert">
+      <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
+      自動存檔只存在<b>這台裝置的瀏覽器</b>裡。一旦清除瀏覽資料（網站資料／Cookie）、換手機，或用無痕模式，<b>成就、星塵幣、每日任務、收集冊和對局全部歸零，救不回來</b>。<br>
+      <b>一定要手動保存存檔：</b>按下方「💾 手動匯出／匯入存檔（備份）」→「產生匯出碼」→ 複製到備忘錄，或下載 .json 檔自己留著。拿到星塵幣、解鎖成就後，也要重新匯出一次，備份才是最新的。
     </div>
     <div class="save-info" id="saveInfo" style="display:none"></div>
     <button class="bigbtn" id="startBtn">開始對局</button>
     <br><button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新比賽（成就保留）</button>
     <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
     <br><button class="iconbtn" id="startQuestBtn" style="margin-top:12px">📅 每日任務（完成送星塵幣）</button>
-    <br><button class="iconbtn" id="startSaveBtn" style="margin-top:12px">💾 匯出／匯入存檔</button>
+    <br><button class="iconbtn shop-btn" id="startShopBtn" style="margin-top:12px">🛍 收集冊商店（入門小物 100 起・牌背・桌布・衣服）</button>
+    <br><button class="iconbtn" id="startSaveBtn" style="margin-top:12px">💾 手動匯出／匯入存檔（備份）</button>
   </div>
 </div>
 
@@ -517,9 +716,10 @@
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
       <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲三倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
-      <b>自動存檔</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。想全部重來，在圖鑑最下面按「清除存檔」。<br>
-      <b>存檔碼（備份／換手機）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋對局會加密成一串文字，複製存起來或下載 .json 檔到本地；換手機時貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
-      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場比賽），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣先慢慢存：將來會開放用星塵幣買衣服、飾品，還能解鎖新角色，價格會開天價，所以從今天開始存！<b>拿到錢記得匯出存檔碼把錢存檔起來</b>，換手機或清除瀏覽器資料才不會不見。
+      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／小莓的衣服（巫女、女僕、旗袍、泳裝、星芒／莓果禮服）價格天價，每日任務一天最多賺 150，傳說級要存好幾個月。買了自動裝備，也可以隨時換回買過的；收集進度看商店上方。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效、解鎖新角色之後再開放。<br>
+      <b>自動存檔（不算備份！）</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。但只要<b>清除瀏覽資料（網站資料／Cookie），存檔就會全部被洗掉</b>，成就、星塵幣、每日任務、對局全部歸零，無法復原；換手機、換瀏覽器、無痕模式也讀不到。想全部重來，在圖鑑最下面按「清除存檔」。<br>
+      <b>存檔碼（一定要手動保存）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋收集冊＋對局會加密成一串文字。<b>產生出來還不算保存完成</b>，一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔到本地自己留著。之後拿到星塵幣或解鎖新成就，記得重新匯出一次，舊存檔碼不會自己更新。換手機或清完資料後，貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
+      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場比賽），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、牌背、桌布和星盤少女／小莓的衣服，後面價格天價（傳說級要存好幾個月），慢慢存；飾品和解鎖新角色之後也會開放。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
   </div>
@@ -533,8 +733,12 @@
     <div id="yakuList"></div>
     <div style="text-align:center"><button class="bigbtn" id="yakuCloseBtn">回去湊大牌</button></div>
     <div class="savecode-box" id="saveCodeSection">
-      <div class="savecode-title">💾 存檔碼（備份／換手機用）</div>
-      <div class="sub" style="font-size:12.5px">把成就＋星塵幣＋每日任務＋對局加密成一串存檔碼：匯出後複製存起來，或下載 .json 檔到本地；換手機時貼上存檔碼（或選 .json 檔）就能還原，錢也跟著過去。手機瀏覽器也能用。</div>
+      <div class="savecode-title">💾 存檔碼（手動備份／換手機用）</div>
+      <div class="save-warning" role="alert">
+        <span class="sw-title">⚠ 清除瀏覽資料 ＝ 存檔全部洗掉</span>
+        自動存檔只在這台裝置的瀏覽器裡，清掉網站資料／Cookie 後，成就、星塵幣、每日任務、收集冊、對局全部歸零，救不回來。<b>一定要手動保存：</b>產生匯出碼後，複製到備忘錄或下載 .json 自己留著；進度有更新（拿到錢、解鎖成就）就要重新匯出一次。
+      </div>
+      <div class="sub" style="font-size:12.5px">把成就＋星塵幣＋每日任務＋收集冊＋對局加密成一串存檔碼；換手機或清完資料後，貼上存檔碼（或選 .json 檔）就能還原，錢也跟著過去。手機瀏覽器也能用。</div>
       <textarea id="saveCodeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="按「產生匯出碼」這裡會出現你的存檔碼；要匯入就把存檔碼貼到這裡，再按「匯入存檔」。"></textarea>
       <div class="savecode-btns">
         <button class="savebtn" id="exportSaveBtn">📤 產生匯出碼</button>
@@ -547,8 +751,8 @@
       <div class="savecode-status" id="saveCodeStatus" aria-live="polite"></div>
     </div>
     <div style="text-align:center">
-      <button class="dangerbtn" id="clearSaveBtn">清除存檔（成就＋星塵幣＋每日任務＋對局）</button>
-      <div class="sub" style="font-size:12px">存檔（成就、星塵幣、每日任務、對局）自動保存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料就會消失，記得先用上面的存檔碼把錢和進度備份起來。</div>
+      <button class="dangerbtn" id="clearSaveBtn">清除存檔（成就＋星塵幣＋每日任務＋收集冊＋對局）</button>
+      <div class="sub" style="font-size:12px">⚠ 就算不按上面這個按鈕，只要清除瀏覽資料，存檔一樣會被洗掉。清除前先確認已經手動匯出並保存好最新的存檔碼，否則成就、星塵幣、每日任務、收集冊、對局全部歸零，救不回來。</div>
     </div>
   </div>
 </div>
@@ -559,12 +763,28 @@
     <div class="sub" style="text-align:center" id="questDate"></div>
     <div class="wallet-box">🪙 星塵幣錢包　<span id="walletCoins">0</span></div>
     <div id="questList"></div>
-    <div class="quest-remind">⚠ <b>把錢存檔起來！</b>星塵幣存在這台裝置的瀏覽器裡，換手機或清除瀏覽器資料就會不見。完成任務拿到錢後，記得按下面按鈕<b>匯出存檔碼</b>備份，錢才存得住。</div>
-    <div class="quest-preview">👗✨ <b>敬請期待</b>：將來星塵幣可以買<b>衣服、飾品</b>，還能<b>解鎖新角色</b>！價格會開天價，要慢慢存——從今天開始存，存越多越好，先不要亂花喔。</div>
+    <div class="quest-remind">⚠ <b>把錢手動存檔起來！</b>星塵幣只存在這台裝置的瀏覽器裡，<b>清除瀏覽資料會把星塵幣連同成就、對局全部洗掉，歸零救不回來</b>。自動存檔不算備份：拿到錢後一定要按下面按鈕<b>匯出存檔碼</b>，複製到備忘錄或下載 .json 自己保存，錢才存得住。</div>
+    <div class="quest-preview">🛍 <b>收集冊商店開張了！</b>入門小物只要 <b>100–150</b>（星塵髮夾、櫻花小桌墊），今天做完任務就買得起第一件！<b>牌背、桌布、星盤少女和小莓的衣服</b>價格天價、慢慢存才買得起傳說級。<b>飾品和解鎖新角色</b>之後也會開放，先存越多越好。</div>
     <div style="text-align:center">
-      <button class="bigbtn" id="questSaveBtn">💾 匯出存檔碼把錢存起來</button>
+      <button class="bigbtn" id="questSaveBtn">💾 手動匯出存檔碼把錢存起來</button>
+      <br><button class="iconbtn shop-btn" id="questShopBtn" style="margin-top:12px">🛍 去收集冊商店逛逛</button>
       <br><button class="iconbtn" id="questCloseBtn" style="margin-top:12px">關閉</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="shopOverlay">
+  <div class="panel shop-panel">
+    <h2>🛍 收集冊商店</h2>
+    <div class="sub" style="text-align:center">用星塵幣買入門小物、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>傳說級是天價（每日任務一天最多賺 150）——慢慢存，存到就是你的！</div>
+    <div class="wallet-box">🪙 星塵幣錢包　<span id="shopCoins">0</span></div>
+    <div class="ach-progress" id="shopProgress"></div>
+    <div class="shop-tabs" id="shopTabs"></div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="shop-status" id="shopStatus" aria-live="polite"></div>
+    <div class="quest-remind">⚠ <b>買到的東西也要手動存檔！</b>收集冊和星塵幣只存在這台裝置的瀏覽器裡，<b>清除瀏覽資料會全部洗掉</b>。買完記得去「★ 大牌圖鑑」最下面<b>匯出存檔碼</b>複製保存或下載 .json，收集才存得住。</div>
+    <div class="quest-preview">👗✨ <b>之後還會開放</b>：飾品、頭像框、胡牌特效、解鎖新角色，價格一樣天價。先把牌背、桌布、衣服集滿吧！</div>
+    <div style="text-align:center"><button class="bigbtn" id="shopCloseBtn">回去打牌賺錢</button></div>
   </div>
 </div>
 
@@ -1190,18 +1410,108 @@ function tileHTML(tile, opts){
   var dot = opts.dora ? '<span class="dora-dot">★</span>' : "";
   return '<span class="'+cls+'" title="'+tileName(tile.t)+(tile.red?"（赤）":"")+'">' + dot + tileFaceSVG(tile) + '</span>';
 }
-function tileBackHTML(){ return '<span class="tile back"></span>'; }
+function tileBackHTML(){ return '<span class="tile back ' + equippedBackClass() + '"></span>'; }
 
 /* ============================================================
-   Q版女孩 (code-drawn SVG)
+   Q版女孩 (code-drawn SVG) + 收集冊衣服
    ============================================================ */
-function girlSVG(kind, mood, size){
+function bowSVG(cx, cy, color, s){
+  s = s || 1;
+  return '<path d="M' + cx + ' ' + cy + ' L' + (cx - 11*s) + ' ' + (cy - 6*s) +
+         ' Q' + (cx - 14*s) + ' ' + cy + ' ' + (cx - 11*s) + ' ' + (cy + 6*s) + 'Z" fill="' + color + '"/>' +
+         '<path d="M' + cx + ' ' + cy + ' L' + (cx + 11*s) + ' ' + (cy - 6*s) +
+         ' Q' + (cx + 14*s) + ' ' + cy + ' ' + (cx + 11*s) + ' ' + (cy + 6*s) + 'Z" fill="' + color + '"/>' +
+         '<circle cx="' + cx + '" cy="' + cy + '" r="' + (3.4*s) + '" fill="' + color + '" stroke="rgba(0,0,0,.18)"/>';
+}
+/* 衣服：回傳 { body: 身體 SVG, head: 頭飾 SVG（畫在瀏海之上） } */
+function outfitSVG(kind, outfitId, dress, dressDark){
+  var pink = kind === "pink";
+  var accent = pink ? "#e11d48" : "#2563eb";
+  var accentDark = pink ? "#9f1239" : "#1e40af";
+  var skin = "#ffe4d6";
+  var torso = "M38 118 Q42 92 60 90 Q78 92 82 118Z";
+  var shade = "M38 118 Q42 92 60 90 Q78 92 82 118 L74 118 Q72 100 60 98 Q48 100 46 118Z";
+  var key = outfitId ? String(outfitId).split("-")[1] : "";
+  if (key === "miko"){
+    return {
+      body: '<path d="' + torso + '" fill="#fff7ed"/>' +
+        '<path d="M48 90 L60 103 L72 90 L66 87 L60 96 L54 87Z" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>' +
+        '<path d="M40 118 Q44 105 60 104 Q76 105 80 118Z" fill="#dc2626"/>' +
+        '<path d="M50 106 L49 118 M60 105 L60 118 M70 106 L71 118" stroke="#991b1b" stroke-width="1.8"/>' +
+        bowSVG(60, 101, accent, 1.05),
+      head: bowSVG(pink ? 30 : 90, 28, accent, 0.8)
+    };
+  }
+  if (key === "maid"){
+    return {
+      body: '<path d="' + torso + '" fill="#1f2937"/>' +
+        '<path d="' + shade + '" fill="#030712" opacity=".5"/>' +
+        '<path d="M48 118 Q50 101 60 100 Q70 101 72 118Z" fill="#ffffff"/>' +
+        '<circle cx="52" cy="108" r="1.8" fill="#fda4af"/><circle cx="68" cy="108" r="1.8" fill="#fda4af"/>' +
+        '<circle cx="60" cy="113" r="1.8" fill="#fda4af"/>' +
+        '<path d="M48 91 L60 101 L72 91 L66 88 L60 94 L54 88Z" fill="#ffffff"/>' +
+        bowSVG(60, 96, accent, 0.8),
+      head: '<path d="M36 40 Q60 14 84 40 Q60 27 36 40Z" fill="#ffffff"/>' +
+        '<circle cx="44" cy="31" r="4" fill="#ffffff"/><circle cx="60" cy="25" r="4.4" fill="#ffffff"/>' +
+        '<circle cx="76" cy="31" r="4" fill="#ffffff"/>'
+    };
+  }
+  if (key === "qipao"){
+    return {
+      body: '<path d="' + torso + '" fill="' + accent + '"/>' +
+        '<path d="' + shade + '" fill="' + accentDark + '" opacity=".5"/>' +
+        '<path d="M49 86 L71 86 L71 93 Q60 99 49 93Z" fill="' + accentDark + '" stroke="#f5b301" stroke-width="1.6"/>' +
+        '<path d="M66 95 Q56 102 47 110" stroke="#ffd970" stroke-width="2" fill="none"/>' +
+        '<circle cx="62" cy="98" r="2.2" fill="#ffd970"/><circle cx="55" cy="103" r="2.2" fill="#ffd970"/>' +
+        '<circle cx="48" cy="114" r="2.4" fill="#ffd970" opacity=".85"/>' +
+        '<circle cx="72" cy="112" r="2.4" fill="#ffd970" opacity=".85"/>' +
+        '<circle cx="63" cy="116" r="2" fill="#ffd970" opacity=".7"/>',
+      head: '<text x="' + (pink ? 24 : 84) + '" y="34" font-size="16" fill="#ffd970" stroke="#b45309" stroke-width=".5">❀</text>'
+    };
+  }
+  if (key === "swim"){
+    return {
+      body: '<path d="' + torso + '" fill="' + skin + '"/>' +
+        '<path d="M47 91 L51 101 M73 91 L69 101" stroke="' + accent + '" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<path d="M42 118 Q44 100 60 99 Q76 100 78 118Z" fill="' + accent + '"/>' +
+        '<path d="M44 108 Q60 104 76 108 L76 112 Q60 108 44 112Z" fill="#ffffff" opacity=".92"/>' +
+        bowSVG(60, 102, "#ffffff", 0.65) +
+        '<ellipse cx="60" cy="114" rx="27" ry="8" fill="#ffffff" stroke="' + accent + '" stroke-width="5" stroke-dasharray="11 9"/>',
+      head: bowSVG(pink ? 30 : 90, 28, accent, 0.85)
+    };
+  }
+  if (key === "gown"){
+    return {
+      body: '<path d="' + torso + '" fill="' + accentDark + '"/>' +
+        '<path d="' + shade + '" fill="' + accent + '" opacity=".55"/>' +
+        '<path d="M40 97 Q50 88 60 95 Q70 88 80 97 Q70 101 60 99 Q50 101 40 97Z" fill="#ffffff" opacity=".88"/>' +
+        '<path d="M50 89 Q60 98 70 89" stroke="#f5b301" stroke-width="2" fill="none"/>' +
+        '<text x="55" y="106" font-size="11" fill="#ffd970">✦</text>' +
+        '<text x="43" y="112" font-size="9" fill="#ffe9ad">✦</text>' +
+        '<text x="70" y="110" font-size="9" fill="#ffe9ad">✦</text>' +
+        '<text x="57" y="118" font-size="8" fill="#ffe9ad">✦</text>',
+      head: '<path d="M45 27 L51 15 L60 23 L69 15 L75 27 Q60 20 45 27Z" fill="#f5b301" stroke="#b45309" stroke-width="1"/>' +
+        '<circle cx="60" cy="21" r="2.6" fill="' + accent + '"/>'
+    };
+  }
+  /* 初始洋裝 */
+  return {
+    body: '<path d="' + torso + '" fill="' + dress + '"/>' +
+      '<path d="' + shade + '" fill="' + dressDark + '" opacity=".45"/>' +
+      '<path d="M48 91 L60 101 L72 91 L66 88 L60 94 L54 88Z" fill="#fff7e6"/>' +
+      '<path d="M60 99 L50 93 Q46 101 52 105Z M60 99 L70 93 Q74 101 68 105Z" fill="#ffd970"/>' +
+      '<circle cx="60" cy="99" r="3.4" fill="#f5b301"/>',
+    head: ""
+  };
+}
+function girlSVG(kind, mood, size, outfitId, forceHairpin){
   size = size || 96;
   var pink = kind === "pink";
   var hair = pink ? "#f9a8d4" : "#93c5fd";
   var hairDark = pink ? "#ec4899" : "#3b82f6";
   var dress = pink ? "#e11d48" : "#1d4ed8";
   var dressDark = pink ? "#9f1239" : "#1e3a8a";
+  var outfit = outfitSVG(kind, outfitId || equippedItemId(pink ? "opp" : "my"), dress, dressDark);
   var skin = "#ffe4d6";
   var eyes, mouth, brows = "";
   if (mood === "happy"){
@@ -1235,12 +1545,7 @@ function girlSVG(kind, mood, size){
       '<path d="M96 30 Q106 78 98 112 L80 112 Q88 70 86 40Z" fill="'+hair+'"/>';
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" class="'+(pink?"opp-svg":"")+'" aria-hidden="true">' +
     hairBack +
-    /* body / dress */
-    '<path d="M38 118 Q42 92 60 90 Q78 92 82 118Z" fill="'+dress+'"/>' +
-    '<path d="M38 118 Q42 92 60 90 Q78 92 82 118 L74 118 Q72 100 60 98 Q48 100 46 118Z" fill="'+dressDark+'" opacity=".45"/>' +
-    '<path d="M48 91 L60 101 L72 91 L66 88 L60 94 L54 88Z" fill="#fff7e6"/>' +
-    '<path d="M60 99 L50 93 Q46 101 52 105Z M60 99 L70 93 Q74 101 68 105Z" fill="#ffd970"/>' +
-    '<circle cx="60" cy="99" r="3.4" fill="#f5b301"/>' +
+    outfit.body +
     /* face */
     '<ellipse cx="60" cy="56" rx="31" ry="30" fill="'+skin+'"/>' +
     '<ellipse cx="34" cy="68" rx="6.4" ry="3.8" fill="#fda4af" opacity=".75"/>' +
@@ -1249,8 +1554,16 @@ function girlSVG(kind, mood, size){
     /* bangs */
     '<path d="M28 54 Q26 22 60 20 Q94 22 92 54 Q84 38 74 46 Q68 34 60 44 Q52 34 46 46 Q36 38 28 54Z" fill="'+hair+'"/>' +
     '<path d="M28 54 Q26 22 60 20 Q94 22 92 54 Q88 42 80 40 Q90 30 78 24 Q60 16 42 24 Q30 30 40 40 Q32 42 28 54Z" fill="'+hairDark+'" opacity=".35"/>' +
-    /* star hairpin */
-    '<text x="'+(pink?84:26)+'" y="36" font-size="17" fill="#ffd970" stroke="#b45309" stroke-width=".6">★</text>' +
+    /* star hairpin（裝備入門小物「星塵髮夾」後變大顆＋粉色寶石星芒） */
+    (!pink && (forceHairpin ||
+        (typeof SAVE !== "undefined" && SAVE && isItemEquipped("item-hairpin")))
+      ? '<circle cx="33" cy="30" r="13" fill="#ffd970" opacity=".35"/>' +
+        '<text x="19" y="42" font-size="29" fill="#ffd970" stroke="#b45309" stroke-width="1">★</text>' +
+        '<circle cx="33" cy="31" r="3.4" fill="#ec4899" stroke="#fff" stroke-width="1"/>' +
+        '<text x="40" y="24" font-size="13" fill="#f9a8d4">✦</text>' +
+        '<text x="12" y="22" font-size="10" fill="#fff3c4">✧</text>'
+      : '<text x="'+(pink?84:26)+'" y="36" font-size="17" fill="#ffd970" stroke="#b45309" stroke-width=".6">★</text>') +
+    outfit.head +
     '</svg>';
 }
 
@@ -2408,7 +2721,9 @@ function scoreLineHTML(){
          fmtScore(G.scores[1]) + "</b> 點" +
          (G.wins ? "<br>你已胡牌 " + G.wins + " 次" : "") +
          "<br>🏆 成就收集 " + achievementProgress().got + "/" + achievementProgress().total +
-         "<br>🪙 星塵幣 " + fmtScore(walletCoins()) + "　・　📅 今日任務 " +
+         "<br>🪙 星塵幣 " + fmtScore(walletCoins()) + "　・　🛍 收集冊 " +
+         shopProgress().got + "/" + shopProgress().total +
+         "<br>📅 今日任務 " +
          dailyProgressSummary().done + "/" + dailyProgressSummary().total +
          (G.scores[1] < 0 ? "<br><b>小莓被飛了，你大獲全勝！</b>" : "") +
          (G.scores[0] < 0 ? "<br><b>你被飛了……重新開始吧！</b>" : "") + "</div>";
@@ -2419,8 +2734,8 @@ function questRewardsHTML(){
   return '<div class="quest-reward-box">🪙 每日任務完成：' +
     LAST_QUEST_REWARDS.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
     "<br>星塵幣 +" + total + " 入帳，錢包餘額 🪙 " + fmtScore(walletCoins()) +
-    "<br>⚠ 記得匯出存檔碼把錢存檔起來，換手機或清資料才不會不見！" +
-    "<br>將來可買衣服、飾品、解鎖角色，先慢慢存！</div>";
+    "<br>⚠ 清除瀏覽資料會把存檔全部洗掉！一定要手動匯出存檔碼保存，錢才不會歸零！" +
+    "<br>存起來去「🛍 收集冊」買牌背、桌布和衣服！</div>";
 }
 function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   var title = winner === 0 ? (tsumo ? "自摸！" : "榮和！")
@@ -2484,10 +2799,284 @@ function showRyuukyokuResult(tenpai, penalty){
 
 
 /* ============================================================
+   收集冊商店：牌背 + 桌布 + 衣服（星塵幣購買，天價慢慢存）
+   - 每日任務一天最多 150，傳說級要存好幾個月
+   - 買了自動裝備；已買與裝備都進自動存檔與存檔碼
+   - 之後再加：飾品、頭像框、胡牌特效、角色解鎖
+   ============================================================ */
+var SHOP_CATS = [
+  { id: "item",  label: "✨ 入門小物" },
+  { id: "back",  label: "🀄 牌背" },
+  { id: "cloth", label: "🧵 桌布" },
+  { id: "my",    label: "💙 星盤少女衣服" },
+  { id: "opp",   label: "💗 小莓衣服" }
+];
+var SHOP_ITEMS = [
+  { id: "item-hairpin", cat: "item", price: 100, name: "星塵髮夾",
+    desc: "入門小物：大顆金色星星＋粉色寶石的髮夾，戴在星盤少女頭上。第一天做完任務就買得起！" },
+  { id: "item-mat", cat: "item", price: 150, name: "櫻花小桌墊",
+    desc: "入門小物：粉嫩櫻花小桌墊，鋪在牌桌中央。存一天的任務錢就能帶回家！" },
+  { id: "back-star", cat: "back", cls: "bk-star", price: 0, name: "星盤牌背",
+    desc: "深藍斜紋＋金色星芒，星盤立直麻將的招牌牌背。" },
+  { id: "back-sakura", cat: "back", cls: "bk-sakura", price: 600, name: "櫻花牌背",
+    desc: "粉嫩櫻花瓣飄滿牌背，打牌都變浪漫了。" },
+  { id: "back-jade", cat: "back", cls: "bk-jade", price: 1200, name: "翡翠牌背",
+    desc: "翠綠翡翠光澤，摸到就覺得會胡大牌。" },
+  { id: "back-obsidian", cat: "back", cls: "bk-obsidian", price: 2500, name: "黑曜石牌背",
+    desc: "漆黑鏡面＋銀色星芒，低調又帥氣。" },
+  { id: "back-dragon", cat: "back", cls: "bk-dragon", price: 6000, name: "金龍牌背",
+    desc: "暗紅底金龍字，氣勢直接拉滿。" },
+  { id: "back-galaxy", cat: "back", cls: "bk-galaxy", price: 12000, name: "銀河牌背",
+    desc: "整片銀河星雲封在牌背裡，閃閃發亮。" },
+  { id: "back-lucifer", cat: "back", cls: "bk-lucifer", price: 30000, name: "路西法牌背",
+    desc: "黑與緋紅之中，金色晨星燃燒——路西法遊戲廳的象徵。" },
+  { id: "cloth-star", cat: "cloth", cls: "cl-star", glyph: "✦", price: 0, name: "星盤桌布",
+    desc: "深藍星盤桌布，招牌款。" },
+  { id: "cloth-sakura", cat: "cloth", cls: "cl-sakura", glyph: "❀", price: 800, name: "櫻花神社桌布",
+    desc: "粉紅櫻花神社風，牌河都變成花見會場。" },
+  { id: "cloth-onsen", cat: "cloth", cls: "cl-onsen", glyph: "♨", price: 1500, name: "翡翠溫泉桌布",
+    desc: "翡翠綠溫泉水色，泡著溫泉打麻將。" },
+  { id: "cloth-dragon", cat: "cloth", cls: "cl-dragon", glyph: "龍", price: 3000, name: "深海龍宮桌布",
+    desc: "深海龍宮的靛藍與金龍紋，氣勢磅礡。" },
+  { id: "cloth-nebula", cat: "cloth", cls: "cl-nebula", glyph: "✧", price: 7000, name: "紫晶星雲桌布",
+    desc: "紫色星雲鋪滿整張桌子，像在宇宙打牌。" },
+  { id: "cloth-gold", cat: "cloth", cls: "cl-gold", glyph: "★", price: 15000, name: "黃金賭場桌布",
+    desc: "黑金配色的高級賭場風，胡牌像中頭獎。" },
+  { id: "cloth-lucifer", cat: "cloth", cls: "cl-lucifer", glyph: "✦", price: 40000, name: "路西法王座桌布",
+    desc: "黑與緋紅的王座之桌，晨星在正中央燃燒。" },
+  { id: "my-star", cat: "my", price: 0, name: "星盤洋裝",
+    desc: "星盤少女的招牌藍色洋裝＋金色蝴蝶結。" },
+  { id: "my-miko", cat: "my", price: 2000, name: "巫女裝",
+    desc: "白衣緋袴的巫女裝，藍色大蝴蝶結點綴。" },
+  { id: "my-maid", cat: "my", price: 3500, name: "女僕裝",
+    desc: "黑白女僕裝＋蕾絲頭飾，「主人，胡牌了！」" },
+  { id: "my-qipao", cat: "my", price: 6000, name: "青花旗袍",
+    desc: "青花瓷藍旗袍＋金色盤扣，優雅又俐落。" },
+  { id: "my-swim", cat: "my", price: 10000, name: "星芒泳裝",
+    desc: "藍白泳裝＋星星泳圈，夏天就是要打麻將。" },
+  { id: "my-gown", cat: "my", price: 20000, name: "星芒禮服",
+    desc: "深藍星芒禮服＋金色皇冠，星盤公主降臨。" },
+  { id: "opp-berry", cat: "opp", price: 0, name: "莓果洋裝",
+    desc: "小莓的招牌粉紅洋裝＋金色蝴蝶結。" },
+  { id: "opp-miko", cat: "opp", price: 2000, name: "巫女裝",
+    desc: "白衣緋袴＋紅色大蝴蝶結，小莓的神社打工裝。" },
+  { id: "opp-maid", cat: "opp", price: 3500, name: "女僕裝",
+    desc: "黑白女僕裝＋蕾絲頭飾，小莓女僕咖啡廳開張。" },
+  { id: "opp-qipao", cat: "opp", price: 6000, name: "緋紅旗袍",
+    desc: "緋紅旗袍＋金色盤扣，小莓的華麗中華風。" },
+  { id: "opp-swim", cat: "opp", price: 10000, name: "莓果泳裝",
+    desc: "粉紅泳裝＋莓果泳圈，海邊也要胡大牌。" },
+  { id: "opp-gown", cat: "opp", price: 20000, name: "莓果禮服",
+    desc: "緋紅禮服＋金色皇冠，小莓公主殿下。" }
+];
+function shopItem(id){
+  for (var i = 0; i < SHOP_ITEMS.length; i++)
+    if (SHOP_ITEMS[i].id === id) return SHOP_ITEMS[i];
+  return null;
+}
+function shopDefaultId(cat){
+  for (var i = 0; i < SHOP_ITEMS.length; i++)
+    if (SHOP_ITEMS[i].cat === cat && SHOP_ITEMS[i].price === 0) return SHOP_ITEMS[i].id;
+  return null;
+}
+function freshShop(){
+  return { owned: {}, equip: {
+    back: shopDefaultId("back"), cloth: shopDefaultId("cloth"),
+    my: shopDefaultId("my"), opp: shopDefaultId("opp"),
+    item: {} /* 入門小物可同時裝備多件，equip.item 是 {品項id: true} */
+  } };
+}
+/* 存檔／存檔碼裡的收集冊逐項檢查：未知品項丟掉，裝備沒買過就退回初始款 */
+function sanitizeShop(raw){
+  var out = freshShop();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  if (raw.owned && typeof raw.owned === "object" && !Array.isArray(raw.owned)){
+    Object.keys(raw.owned).forEach(function(id){
+      var it = shopItem(id);
+      if (it && it.price > 0 && raw.owned[id]) out.owned[id] = true;
+    });
+  }
+  if (raw.equip && typeof raw.equip === "object" && !Array.isArray(raw.equip)){
+    SHOP_CATS.forEach(function(c){
+      if (c.id === "item"){
+        var set = raw.equip.item;
+        if (set && typeof set === "object" && !Array.isArray(set)){
+          Object.keys(set).forEach(function(id){
+            var it = shopItem(id);
+            if (it && it.cat === "item" && out.owned[id] && set[id])
+              out.equip.item[id] = true;
+          });
+        }
+        return;
+      }
+      var id = raw.equip[c.id];
+      var it = typeof id === "string" ? shopItem(id) : null;
+      if (it && it.cat === c.id && (it.price === 0 || out.owned[id])) out.equip[c.id] = id;
+    });
+  }
+  return out;
+}
+function ensureShop(){
+  if (!SAVE.shop || typeof SAVE.shop !== "object") SAVE.shop = freshShop();
+  if (!SAVE.shop.owned) SAVE.shop.owned = {};
+  if (!SAVE.shop.equip) SAVE.shop.equip = freshShop().equip;
+  if (!SAVE.shop.equip.item || typeof SAVE.shop.equip.item !== "object")
+    SAVE.shop.equip.item = {};
+  return SAVE.shop;
+}
+function isItemEquipped(id){
+  var it = shopItem(id);
+  return !!it && it.cat === "item" && isOwned(id) && !!ensureShop().equip.item[id];
+}
+function isOwned(id){
+  var it = shopItem(id);
+  return !!it && (it.price === 0 || !!ensureShop().owned[id]);
+}
+function equippedItemId(cat){
+  var id = ensureShop().equip[cat];
+  var it = typeof id === "string" ? shopItem(id) : null;
+  return it && it.cat === cat && isOwned(id) ? id : shopDefaultId(cat);
+}
+function equippedBackClass(){
+  var it = shopItem(equippedItemId("back"));
+  return it && it.cls ? it.cls : "bk-star";
+}
+function shopProgress(){
+  var got = SHOP_ITEMS.filter(function(it){ return isOwned(it.id); }).length;
+  return { got: got, total: SHOP_ITEMS.length, complete: got === SHOP_ITEMS.length };
+}
+function shopRarity(price){
+  if (price === 0) return { label: "初始", cls: "" };
+  if (price <= 200) return { label: "入門", cls: "r0" };
+  if (price <= 1500) return { label: "人氣", cls: "r1" };
+  if (price <= 7000) return { label: "稀有", cls: "r2" };
+  if (price <= 15000) return { label: "史詩", cls: "r3" };
+  return { label: "傳說", cls: "r4" };
+}
+/* 購買：扣星塵幣、加入收集、自動裝備，立刻存檔 */
+function buyShopItem(id){
+  var it = shopItem(id);
+  if (!it) return { ok: false, reason: "unknown", item: null };
+  if (isOwned(id)) return { ok: false, reason: "owned", item: it };
+  if (walletCoins() < it.price)
+    return { ok: false, reason: "poor", item: it, lack: it.price - walletCoins() };
+  SAVE.coins = sanitizeCoins(SAVE.coins) - it.price;
+  ensureShop().owned[id] = true;
+  if (it.cat === "item") ensureShop().equip.item[id] = true;
+  else ensureShop().equip[it.cat] = id;
+  persistSave();
+  updateCoinChip();
+  return { ok: true, item: it };
+}
+function equipShopItem(id){
+  var it = shopItem(id);
+  if (!it || !isOwned(id)) return { ok: false, item: it };
+  if (it.cat === "item"){
+    /* 入門小物按一下裝備、再按一下卸下，可同時戴髮夾＋鋪桌墊 */
+    var now = !ensureShop().equip.item[id];
+    if (now) ensureShop().equip.item[id] = true;
+    else delete ensureShop().equip.item[id];
+    persistSave();
+    return { ok: true, item: it, equipped: now };
+  }
+  ensureShop().equip[it.cat] = id;
+  persistSave();
+  return { ok: true, item: it, equipped: true };
+}
+/* 把已裝備的桌布／衣服／牌背套到畫面上 */
+function applyShopVisuals(){
+  if (typeof document === "undefined") return;
+  var cloth = shopItem(equippedItemId("cloth"));
+  var table = el("tableEl");
+  if (table) table.className = "table " + (cloth && cloth.cls ? cloth.cls : "cl-star");
+  var mat = el("tableMat");
+  if (mat) mat.classList.toggle("on", isItemEquipped("item-mat"));
+  el("startMyGirl").innerHTML = girlSVG("blue", "happy", 104);
+  el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
+  if (typeof G !== "undefined" && G && G.players) render();
+  else {
+    el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
+    el("oppAvatar").innerHTML = girlSVG("pink", "normal", 96);
+  }
+}
+var shopTab = "item"; /* 先開入門小物，新玩家第一天就買得起 */
+var shopArmedId = null, shopArmedTimer = null;
+function shopPreviewHTML(it){
+  if (it.id === "item-hairpin")
+    return girlSVG("blue", "happy", 100, null, true);
+  if (it.id === "item-mat")
+    return '<div class="mat-preview"><span>❀</span></div>';
+  if (it.cat === "back")
+    return '<span class="tile back ' + it.cls + ' tilt"></span>' +
+           '<span class="tile back ' + it.cls + '"></span>';
+  if (it.cat === "cloth"){
+    var bk = equippedBackClass();
+    return '<div class="cloth-preview ' + it.cls + '"><span class="cloth-glyph">' + it.glyph + "</span>" +
+      '<span class="cloth-minis"><span class="tile back ' + bk + '"></span>' +
+      '<span class="tile back ' + bk + '"></span>' +
+      '<span class="tile back ' + bk + '"></span></span></div>';
+  }
+  return girlSVG(it.cat === "opp" ? "pink" : "blue", "happy", 100, it.id);
+}
+function buildShopList(){
+  if (typeof document === "undefined") return;
+  ensureShop();
+  el("shopCoins").textContent = fmtScore(walletCoins());
+  var p = shopProgress();
+  var pct = p.total ? Math.round(p.got / p.total * 100) : 0;
+  el("shopProgress").innerHTML =
+    '<div class="ach-count">🛍 收集進度 ' + p.got + " / " + p.total + "（" + pct + "%）</div>" +
+    '<div class="ach-bar"><div style="width:' + pct + '%"></div></div>' +
+    (p.complete
+      ? '<div class="ach-complete">🎉 全部集滿！入門小物、牌背、桌布、衣服全收集，你是星盤收藏家！</div>'
+      : "");
+  el("shopTabs").innerHTML = SHOP_CATS.map(function(c){
+    var items = SHOP_ITEMS.filter(function(it){ return it.cat === c.id; });
+    var got = items.filter(function(it){ return isOwned(it.id); }).length;
+    return '<button class="shop-tab' + (shopTab === c.id ? " active" : "") +
+      '" data-shop-tab="' + c.id + '">' + c.label + " " + got + "/" + items.length + "</button>";
+  }).join("");
+  var coins = walletCoins();
+  el("shopGrid").innerHTML = SHOP_ITEMS.filter(function(it){ return it.cat === shopTab; }).map(function(it){
+    var owned = isOwned(it.id);
+    var equipped = it.cat === "item" ? isItemEquipped(it.id)
+                                     : equippedItemId(it.cat) === it.id;
+    var r = shopRarity(it.price), btn;
+    if (equipped && it.cat === "item")
+      btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">✓ 使用中（按一下卸下）</button>';
+    else if (equipped)
+      btn = '<button class="shop-buy using" disabled>✓ 使用中</button>';
+    else if (owned)
+      btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">裝備</button>';
+    else if (coins >= it.price)
+      btn = '<button class="shop-buy' + (shopArmedId === it.id ? " armed" : "") +
+        '" data-shop-buy="' + it.id + '">' +
+        (shopArmedId === it.id
+          ? "確定花 🪙 " + fmtScore(it.price) + "？再按一次"
+          : "🪙 " + fmtScore(it.price) + " 購買") + "</button>";
+    else
+      btn = '<button class="shop-buy" disabled>🪙 ' + fmtScore(it.price) +
+        "（還差 " + fmtScore(it.price - coins) + "）</button>";
+    return '<div class="shop-card' + (equipped ? " equipped" : owned ? " owned" : "") + '">' +
+      '<div class="shop-preview">' + shopPreviewHTML(it) + "</div>" +
+      '<div class="shop-name"><span>' + it.name + '</span><span class="shop-rarity ' + r.cls + '">' +
+      r.label + "</span></div>" +
+      '<div class="shop-desc">' + it.desc + "</div>" + btn + "</div>";
+  }).join("");
+}
+function setShopStatus(msg, kind){
+  if (typeof document === "undefined") return;
+  var st = el("shopStatus");
+  if (!st) return;
+  st.textContent = msg;
+  st.className = "shop-status" + (kind ? " " + kind : "");
+}
+
+/* ============================================================
    成就系統 & 存檔系統 (localStorage) & 每日任務／星塵幣
    - 成就：圖鑑裡每一種牌型胡過就點亮，記錄次數與首次時間
    - 每日任務：每天 4 個任務，完成送星塵幣入錢包，0 點重置；
-     星塵幣將來買衣服、飾品、解鎖角色（天價，慢慢存）
+     星塵幣在收集冊商店買牌背、桌布、衣服（天價，慢慢存）
    - 存檔：成就 + 星塵幣 + 每日任務進度 + 整局對局自動保存，
      下次打開接著玩（匯出成單一 HTML 放 GitHub Pages 也能用，
      存檔綁該網域；換手機用存檔碼把錢一起帶過去）
@@ -2529,7 +3118,8 @@ function sanitizeDaily(raw){
   return out;
 }
 function emptySave(){
-  return { v: 1, ach: {}, match: null, muted: false, coins: 0, daily: freshDaily() };
+  return { v: 1, ach: {}, match: null, muted: false, coins: 0, daily: freshDaily(),
+           shop: freshShop() };
 }
 function loadSave(){
   try {
@@ -2544,6 +3134,7 @@ function loadSave(){
     out.muted = !!data.muted;
     out.coins = sanitizeCoins(data.coins);
     out.daily = sanitizeDaily(data.daily) || freshDaily();
+    out.shop = sanitizeShop(data.shop);
     return out;
   } catch (e) { return emptySave(); }
 }
@@ -2658,7 +3249,7 @@ function showQuestToast(rewards){
   toast.textContent = "🪙 每日任務完成：" +
     rewards.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
     "，星塵幣 +" + total + " 入帳！錢包 🪙 " + fmtScore(walletCoins()) +
-    "。記得匯出存檔碼把錢存檔起來！（點我看任務）";
+    "。⚠ 清除瀏覽資料會洗掉存檔，一定要手動匯出存檔碼保存！（點我看任務）";
   toast.classList.add("show");
   clearTimeout(questToastTimer);
   questToastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 4500);
@@ -2795,12 +3386,10 @@ function refreshStartOverlay(){
   var sum = dailyProgressSummary();
   var info = el("saveInfo");
   var walletLine = "🪙 星塵幣 " + fmtScore(walletCoins()) +
-    "（先存起來，將來買衣服、飾品、解鎖角色）" +
+    "（去收集冊買牌背、桌布、衣服）" +
+    "<br>🛍 收集冊 " + shopProgress().got + "/" + shopProgress().total +
     "<br>📅 今日任務 " + sum.done + "/" + sum.total +
-    (sum.allDone ? "　🎉 今日全完成，明天再來！" : "（完成送星塵幣）") +
-    (walletCoins() > 0
-      ? "<br>⚠ 記得匯出存檔碼把錢存檔起來，換手機或清資料才不會不見！"
-      : "");
+    (sum.allDone ? "　🎉 今日全完成，明天再來！" : "（完成送星塵幣）");
   info.style.display = "";
   if (hasSavedMatch()){
     var m = SAVE.match;
@@ -2829,9 +3418,12 @@ function clearSave(){
   updateCoinChip();
   buildQuestList();
   buildYakuList();
+  buildShopList();
+  applyShopVisuals();
   refreshStartOverlay();
   el("resultOverlay").classList.remove("show");
   el("yakuOverlay").classList.remove("show");
+  el("shopOverlay").classList.remove("show");
   el("startOverlay").classList.add("show");
 }
 
@@ -2891,7 +3483,8 @@ function encodeSaveCode(save, exportedAt){
       match: (save && save.match) || null,
       muted: !!(save && save.muted),
       coins: sanitizeCoins(save && save.coins),
-      daily: sanitizeDaily(save && save.daily)
+      daily: sanitizeDaily(save && save.daily),
+      shop: sanitizeShop(save && save.shop)
     }
   };
   var plain = utf8ToBytes(JSON.stringify(payload));
@@ -3017,7 +3610,8 @@ function normalizeImportedSave(raw){
   }
   return { v: 1, ach: ach, match: match, muted: !!raw.muted,
            coins: sanitizeCoins(raw.coins),
-           daily: sanitizeDaily(raw.daily) || freshDaily() };
+           daily: sanitizeDaily(raw.daily) || freshDaily(),
+           shop: sanitizeShop(raw.shop) };
 }
 function decodeSaveCode(text){
   if (typeof text !== "string" || !text.replace(/\s+/g, ""))
@@ -3056,7 +3650,12 @@ function decodeSaveCode(text){
 function saveSummaryText(save, exportedAt){
   var got = Object.keys(save.ach || {}).length;
   var total = catalogNames().length;
-  var s = "成就 " + got + "/" + total + "・🪙 星塵幣 " + fmtScore(sanitizeCoins(save.coins));
+  var sp = sanitizeShop(save.shop);
+  var shopGot = SHOP_ITEMS.filter(function(it){
+    return it.price === 0 || sp.owned[it.id];
+  }).length;
+  var s = "成就 " + got + "/" + total + "・🪙 星塵幣 " + fmtScore(sanitizeCoins(save.coins)) +
+          "・🛍 收集冊 " + shopGot + "/" + SHOP_ITEMS.length;
   var daily = sanitizeDaily(save.daily);
   if (daily && daily.date === todayKey()){
     var qdone = DAILY_QUESTS.filter(function(q){ return daily.claimed[q.id]; }).length;
@@ -3087,6 +3686,8 @@ function applyImportedSave(save){
   updateCoinChip();
   buildQuestList();
   buildYakuList();
+  buildShopList();
+  applyShopVisuals();
   refreshStartOverlay();
   el("resultOverlay").classList.remove("show");
   el("startOverlay").classList.add("show");
@@ -3206,6 +3807,8 @@ function initUI(){
   el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
   el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
   el("oppAvatar").innerHTML = girlSVG("pink", "normal", 96);
+  applyShopVisuals(); /* 套用已裝備的桌布與衣服 */
+  buildShopList();
 
   el("startBtn").addEventListener("click", function(){
     ensureAudio(); sndCall();
@@ -3265,14 +3868,14 @@ function initUI(){
       el("clearSaveBtn").classList.add("armed");
       clearTimer = setTimeout(function(){
         clearArmed = false;
-        el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋對局）";
+        el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋收集冊＋對局）";
         el("clearSaveBtn").classList.remove("armed");
       }, 3500);
       return;
     }
     clearTimeout(clearTimer);
     clearArmed = false;
-    el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋對局）";
+    el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋收集冊＋對局）";
     el("clearSaveBtn").classList.remove("armed");
     sndClick();
     clearSave();
@@ -3303,6 +3906,88 @@ function initUI(){
     setTimeout(function(){
       el("saveCodeSection").scrollIntoView({ block: "start" });
     }, 60);
+  });
+
+  /* ---- 收集冊商店 ---- */
+  function openShop(){
+    ensureAudio(); sndClick();
+    shopArmedId = null;
+    buildShopList();
+    setShopStatus("", "");
+    el("shopOverlay").classList.add("show");
+  }
+  el("shopBtn").addEventListener("click", openShop);
+  el("startShopBtn").addEventListener("click", openShop);
+  el("questShopBtn").addEventListener("click", function(){
+    el("questOverlay").classList.remove("show");
+    openShop();
+  });
+  el("shopCloseBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    shopArmedId = null;
+    el("shopOverlay").classList.remove("show");
+    refreshStartOverlay();
+  });
+  el("shopTabs").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-shop-tab]");
+    if (!btn) return;
+    ensureAudio(); sndClick();
+    shopTab = btn.getAttribute("data-shop-tab");
+    shopArmedId = null;
+    buildShopList();
+  });
+  el("shopGrid").addEventListener("click", function(e){
+    ensureAudio();
+    var equipBtn = e.target.closest("button[data-shop-equip]");
+    if (equipBtn){
+      var er = equipShopItem(equipBtn.getAttribute("data-shop-equip"));
+      if (er.ok){
+        sndCall();
+        shopArmedId = null;
+        applyShopVisuals();
+        buildShopList();
+        setShopStatus(er.equipped === false
+          ? "已卸下「" + er.item.name + "」，想戴再按裝備就好。"
+          : "✓ 已裝備「" + er.item.name + "」，馬上生效！記得之後手動匯出存檔碼保存。", "ok");
+      }
+      return;
+    }
+    var buyBtn = e.target.closest("button[data-shop-buy]");
+    if (!buyBtn) return;
+    var id = buyBtn.getAttribute("data-shop-buy");
+    var it = shopItem(id);
+    if (!it) return;
+    if (shopArmedId !== id){
+      /* 天價商品先確認一次，避免誤按花掉存很久的錢 */
+      shopArmedId = id;
+      sndClick();
+      buildShopList();
+      setShopStatus("「" + it.name + "」要花 🪙 " + fmtScore(it.price) +
+        "（錢包 🪙 " + fmtScore(walletCoins()) + "）。再按一次購買按鈕確定，買了自動裝備。", "warn");
+      clearTimeout(shopArmedTimer);
+      shopArmedTimer = setTimeout(function(){
+        shopArmedId = null;
+        buildShopList();
+      }, 6000);
+      return;
+    }
+    clearTimeout(shopArmedTimer);
+    shopArmedId = null;
+    var r = buyShopItem(id);
+    if (r.ok){
+      sndWin();
+      applyShopVisuals();
+      buildShopList();
+      refreshStartOverlay();
+      setShopStatus("🎉 買到了「" + r.item.name + "」並自動裝備！錢包剩 🪙 " +
+        fmtScore(walletCoins()) +
+        "。⚠ 清除瀏覽資料會把收集冊洗掉，記得去圖鑑最下面手動匯出存檔碼保存！", "ok");
+    } else {
+      buildShopList();
+      setShopStatus(r.reason === "poor"
+        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，慢慢存！"
+        : "這個已經買過了。", "warn");
+    }
   });
 
   /* ---- 存檔碼匯出／匯入 ---- */
@@ -3341,19 +4026,19 @@ function initUI(){
     disarmImport();
     var ex = fillExportCode();
     setSaveCodeStatus("✅ 已產生存檔碼（" + saveSummaryText(SAVE, ex.exportedAt) +
-      "）。按「複製存檔碼」存起來，或下載 .json 檔備份，換手機貼上匯入即可。", "ok");
+      "），但還沒保存完成！一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔自己留著——清除瀏覽資料會把存檔全部洗掉，沒有手動保存就救不回來。", "warn");
   });
   el("copySaveBtn").addEventListener("click", function(){
     ensureAudio(); sndClick();
     var box = el("saveCodeText");
     if (!box.value.replace(/\s+/g, "")) fillExportCode();
     function copied(){
-      setSaveCodeStatus("📋 存檔碼已複製，貼到備忘錄或傳到另一台手機保存就好。", "ok");
+      setSaveCodeStatus("📋 存檔碼已複製。記得馬上貼到備忘錄（或傳給自己）保存好，貼好才算手動存檔完成；只複製沒貼上，清除瀏覽資料一樣會洗掉。", "ok");
     }
     function manual(){
       box.focus();
       box.select();
-      setSaveCodeStatus("這個瀏覽器不讓自動複製，已幫你全選存檔碼，長按（或按 Ctrl+C）複製即可。", "warn");
+      setSaveCodeStatus("這個瀏覽器不讓自動複製，已幫你全選存檔碼，長按（或按 Ctrl+C）複製後貼到備忘錄保存；沒手動保存，清除瀏覽資料會把存檔洗掉。", "warn");
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(box.value).then(copied, manual);
@@ -3387,7 +4072,7 @@ function initUI(){
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
       setSaveCodeStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
-        "）。換手機時選這個檔案匯入；如果手機沒下載成功，複製上面的存檔碼也一樣。", "ok");
+        "）。請確認檔案真的有存好（到下載資料夾看一眼），這就是你的手動備份；換手機或清完資料後選這個檔案匯入。如果手機沒下載成功，改複製上面的存檔碼保存也一樣。", "ok");
     } catch (e) {
       setSaveCodeStatus("這個瀏覽器不支援下載檔案，請改按「複製存檔碼」保存上面的存檔碼。", "warn");
     }
@@ -3525,7 +4210,11 @@ if (typeof module !== "undefined" && module.exports){
     DAILY_QUESTS: DAILY_QUESTS, DAILY_BONUS: DAILY_BONUS, todayKey: todayKey,
     ensureDaily: ensureDaily, recordDailyProgress: recordDailyProgress,
     dailyProgressSummary: dailyProgressSummary, walletCoins: walletCoins,
-    sanitizeDaily: sanitizeDaily, sanitizeCoins: sanitizeCoins
+    sanitizeDaily: sanitizeDaily, sanitizeCoins: sanitizeCoins,
+    SHOP_ITEMS: SHOP_ITEMS, SHOP_CATS: SHOP_CATS, sanitizeShop: sanitizeShop,
+    shopProgress: shopProgress, buyShopItem: buyShopItem, equipShopItem: equipShopItem,
+    isOwned: isOwned, equippedItemId: equippedItemId, isItemEquipped: isItemEquipped,
+    girlSVG: girlSVG, tileBackHTML: tileBackHTML
   };
 }
 </script>
