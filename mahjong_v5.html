@@ -256,6 +256,130 @@
   }
   .yaku-item .y-desc { font-size: 13.5px; line-height: 1.65; color: #c9dcff; margin-top: 3px; }
   .yaku-item .y-ex { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 7px; }
+  /* 成就收集狀態 */
+  .yaku-item.unlocked { border-color: rgba(255,217,112,.85); background: rgba(58,42,8,.55); }
+  .yaku-item.locked { opacity: .62; }
+  .yaku-item.locked .y-name { color: #9db4dd; }
+  .yaku-item.locked .y-ex .tile { filter: grayscale(1); opacity: .75; }
+  .yaku-item.locked .y-han { background: #475569; color: #e2e8f0; }
+  .ach-badge {
+    flex: 0 0 auto; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 2px 10px;
+    background: rgba(20,83,45,.9); color: #bbf7d0; border: 1px solid rgba(74,222,128,.6);
+  }
+  .ach-badge.locked { background: rgba(30,41,59,.9); color: #94a3b8; border-color: rgba(148,163,184,.4); }
+  .y-head .y-right { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+  .ach-progress { margin: 10px 0 4px; text-align: center; }
+  .ach-progress .ach-count { font-size: 17px; font-weight: 900; color: #ffe9ad; letter-spacing: 1px; }
+  .ach-bar {
+    height: 14px; border-radius: 999px; margin: 7px auto 2px; max-width: 460px;
+    background: rgba(10,22,58,.9); border: 1px solid rgba(255,217,112,.5); overflow: hidden;
+  }
+  .ach-bar > div {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #ffd970);
+    transition: width .5s ease;
+  }
+  .ach-complete {
+    margin: 10px auto 2px; max-width: 500px; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(245,179,1,.28), rgba(245,179,1,.12));
+    border: 2px solid #ffd970; color: #fff3c4; font-weight: 900; font-size: 16px; line-height: 1.6;
+  }
+  .ach-unlock {
+    margin: 12px auto 2px; max-width: 460px; padding: 10px 14px; border-radius: 14px;
+    background: rgba(20,83,45,.55); border: 2px solid rgba(74,222,128,.75);
+    color: #dcfce7; font-weight: 900; font-size: 15px; line-height: 1.65;
+  }
+  button.chip { cursor: pointer; font-family: inherit; }
+  button.chip:active { transform: scale(.96); }
+  .chip.coin {
+    background: linear-gradient(180deg, #7c4a00, #92600a); border-color: #ffd970;
+    color: #fff3c4;
+  }
+  .chip.quest { border-color: rgba(74,222,128,.65); color: #bbf7d0; }
+  /* 每日任務 */
+  .panel.quest-panel { width: min(560px, 100%); text-align: left; }
+  .panel.quest-panel h2 { text-align: center; }
+  .wallet-box {
+    text-align: center; margin: 10px auto 14px; max-width: 420px; padding: 12px 16px;
+    border-radius: 16px; background: linear-gradient(180deg, rgba(245,179,1,.30), rgba(245,179,1,.12));
+    border: 2px solid #ffd970; color: #ffe9ad; font-size: 17px; font-weight: 900; letter-spacing: 1px;
+  }
+  .wallet-box span { font-size: 26px; color: #ffd970; }
+  .quest-item {
+    background: rgba(10,22,58,.65); border: 1px solid rgba(120,180,255,.28);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .quest-item.done { border-color: rgba(255,217,112,.85); background: rgba(58,42,8,.55); }
+  .quest-item .q-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .quest-item .q-name { font-size: 16px; font-weight: 900; color: #fff3c4; }
+  .quest-item .q-reward {
+    flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #3a2400;
+    background: linear-gradient(180deg, #ffe08a, #f5b301); border-radius: 999px; padding: 2px 10px;
+  }
+  .quest-item .q-desc { font-size: 13px; line-height: 1.6; color: #c9dcff; margin-top: 2px; }
+  .quest-item .q-foot { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .quest-bar {
+    flex: 1; height: 10px; border-radius: 999px; overflow: hidden;
+    background: rgba(3,8,30,.9); border: 1px solid rgba(255,217,112,.45);
+  }
+  .quest-bar > div { height: 100%; background: linear-gradient(90deg, #f59e0b, #ffd970); transition: width .5s ease; }
+  .quest-item .q-prog { font-size: 13px; font-weight: 900; color: #ffe9ad; white-space: nowrap; }
+  .quest-item .q-status { font-size: 13px; font-weight: 900; color: #86efac; white-space: nowrap; }
+  .quest-remind, .quest-preview {
+    margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    font-size: 14px; line-height: 1.75; color: #e6efff;
+  }
+  .quest-remind { background: rgba(127,29,29,.45); border: 2px solid rgba(248,113,113,.75); }
+  .quest-remind b { color: #fde68a; }
+  .quest-preview { background: rgba(76,29,149,.40); border: 1px solid rgba(196,181,253,.65); }
+  .quest-preview b { color: #ffd970; }
+  .quest-reward-box {
+    margin: 12px auto 2px; max-width: 460px; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(245,179,1,.30), rgba(245,179,1,.12));
+    border: 2px solid #ffd970; color: #fff3c4; font-weight: 900; font-size: 15px; line-height: 1.7;
+  }
+  #questToast {
+    position: fixed; left: 50%; top: 12px; z-index: 70; cursor: pointer;
+    transform: translate(-50%, -16px); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 16px;
+    background: linear-gradient(180deg, #92600a, #7c4a00); border: 2px solid #ffd970;
+    color: #fff7e0; font-size: 15px; font-weight: 900; line-height: 1.6; text-align: center;
+    box-shadow: 0 14px 36px rgba(0,0,0,.55);
+  }
+  #questToast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); pointer-events: auto; }
+  .dangerbtn {
+    min-height: 44px; padding: 8px 20px; border-radius: 12px; cursor: pointer; margin-top: 14px;
+    font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: 1px;
+    background: rgba(69,10,10,.85); border: 1px solid rgba(248,113,113,.7); color: #fecaca;
+  }
+  .dangerbtn.armed { background: #b91c1c; color: #fff; }
+  .save-info { color: #ffe9ad; font-size: 14px; font-weight: 700; line-height: 1.7; margin-top: 10px; }
+  /* 存檔碼匯出／匯入 */
+  .savecode-box {
+    margin-top: 18px; padding: 14px; border-radius: 16px; text-align: left;
+    background: rgba(10,22,58,.65); border: 1px solid rgba(255,217,112,.45);
+  }
+  .savecode-title { font-size: 16px; font-weight: 900; color: #ffe9ad; letter-spacing: 1px; }
+  .savecode-box textarea {
+    width: 100%; margin-top: 8px; padding: 10px; border-radius: 12px; resize: vertical;
+    background: rgba(3,8,30,.85); border: 1px solid rgba(120,180,255,.45); color: #dbe8ff;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5;
+    word-break: break-all;
+  }
+  .savecode-box textarea:focus { outline: 2px solid rgba(255,217,112,.7); }
+  .savecode-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .savebtn {
+    min-height: 44px; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: 1px;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(255,217,112,.55); color: #ffe9ad;
+  }
+  .savebtn:active { transform: scale(.97); }
+  .savebtn.armed { background: #b91c1c; color: #fff; border-color: #fca5a5; }
+  .savecode-status { margin-top: 9px; font-size: 13.5px; font-weight: 700; line-height: 1.65; color: #bcd8ff; min-height: 22px; }
+  .savecode-status.ok { color: #86efac; }
+  .savecode-status.err { color: #fca5a5; }
+  .savecode-status.warn { color: #fde68a; }
   .yaku-item .y-ex .tile { --tw: clamp(19px, 4.6vw, 26px); }
   .win-hand { display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; margin: 10px 0 4px; }
   .win-hand .tile { --tw: clamp(26px, 5.6vw, 40px); }
@@ -300,6 +424,9 @@
     <span class="chip" id="roundChip">東1局</span>
     <span class="chip blue" id="wallChip">餘牌 36</span>
     <button class="iconbtn yaku-btn" id="yakuBtn">★ 大牌圖鑑</button>
+    <button class="chip coin" id="coinChip" title="星塵幣錢包（點開每日任務）">🪙 0</button>
+    <button class="chip quest" id="questChip" title="每日任務">📅 任務 0/4</button>
+    <button class="chip" id="achChip" title="成就收集進度">🏆 0/59</button>
     <button class="iconbtn" id="muteBtn" aria-label="音效開關">🔊</button>
     <button class="iconbtn" id="rulesBtn" aria-label="規則說明">？</button>
     <button class="iconbtn" id="restartBtn">重開</button>
@@ -343,7 +470,7 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。</div>
+    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙，先存起來，將來買衣服、飾品和解鎖角色——記得匯出存檔碼把錢存檔起來！</div>
   </section>
 </div>
 
@@ -360,10 +487,16 @@
       聽牌時還會提示打哪張，聽牌後三倍加速。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
       東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
-      不過亂打還是可能被小莓榮和喔。
+      不過亂打還是可能被小莓榮和喔。<br>
+      <b>每日任務完成送星塵幣 🪙</b>，先慢慢存起來，<br>
+      將來可以買衣服、飾品，還能解鎖新角色！
     </div>
+    <div class="save-info" id="saveInfo" style="display:none"></div>
     <button class="bigbtn" id="startBtn">開始對局</button>
+    <br><button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新比賽（成就保留）</button>
     <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
+    <br><button class="iconbtn" id="startQuestBtn" style="margin-top:12px">📅 每日任務（完成送星塵幣）</button>
+    <br><button class="iconbtn" id="startSaveBtn" style="margin-top:12px">💾 匯出／匯入存檔</button>
   </div>
 </div>
 
@@ -382,7 +515,11 @@
       <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
       <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
-      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲三倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。
+      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲三倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
+      <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
+      <b>自動存檔</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。想全部重來，在圖鑑最下面按「清除存檔」。<br>
+      <b>存檔碼（備份／換手機）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋對局會加密成一串文字，複製存起來或下載 .json 檔到本地；換手機時貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
+      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場比賽），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣先慢慢存：將來會開放用星塵幣買衣服、飾品，還能解鎖新角色，價格會開天價，所以從今天開始存！<b>拿到錢記得匯出存檔碼把錢存檔起來</b>，換手機或清除瀏覽器資料才不會不見。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
   </div>
@@ -391,11 +528,47 @@
 <div class="overlay" id="yakuOverlay">
   <div class="panel yaku-panel">
     <h2>★ 大牌圖鑑 ★</h2>
-    <div class="sub" style="text-align:center">每一種都能實際湊出來，起手配牌會輪流給這些主題。<br>看到喜歡的，就朝那個方向湊吧！風（字）牌＝東南西北，字牌＝風（字）牌＋中、發、白。</div>
+    <div class="sub" style="text-align:center">每一種都能實際湊出來，起手配牌會輪流給這些主題。<br>胡過的會點亮打勾 ✓，灰色的是還沒湊到的，全部集滿吧！<br>風（字）牌＝東南西北，字牌＝風（字）牌＋中、發、白。</div>
+    <div class="ach-progress" id="achProgress"></div>
     <div id="yakuList"></div>
     <div style="text-align:center"><button class="bigbtn" id="yakuCloseBtn">回去湊大牌</button></div>
+    <div class="savecode-box" id="saveCodeSection">
+      <div class="savecode-title">💾 存檔碼（備份／換手機用）</div>
+      <div class="sub" style="font-size:12.5px">把成就＋星塵幣＋每日任務＋對局加密成一串存檔碼：匯出後複製存起來，或下載 .json 檔到本地；換手機時貼上存檔碼（或選 .json 檔）就能還原，錢也跟著過去。手機瀏覽器也能用。</div>
+      <textarea id="saveCodeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="按「產生匯出碼」這裡會出現你的存檔碼；要匯入就把存檔碼貼到這裡，再按「匯入存檔」。"></textarea>
+      <div class="savecode-btns">
+        <button class="savebtn" id="exportSaveBtn">📤 產生匯出碼</button>
+        <button class="savebtn" id="copySaveBtn">📋 複製存檔碼</button>
+        <button class="savebtn" id="downloadSaveBtn">⬇ 下載 .json</button>
+        <button class="savebtn" id="importSaveBtn">📥 匯入存檔</button>
+        <button class="savebtn" id="importFileBtn">📂 選 .json 檔匯入</button>
+        <input type="file" id="importFileInput" accept=".json,application/json,text/plain" style="display:none">
+      </div>
+      <div class="savecode-status" id="saveCodeStatus" aria-live="polite"></div>
+    </div>
+    <div style="text-align:center">
+      <button class="dangerbtn" id="clearSaveBtn">清除存檔（成就＋星塵幣＋每日任務＋對局）</button>
+      <div class="sub" style="font-size:12px">存檔（成就、星塵幣、每日任務、對局）自動保存在這台裝置的瀏覽器裡，換裝置或清除瀏覽器資料就會消失，記得先用上面的存檔碼把錢和進度備份起來。</div>
+    </div>
   </div>
 </div>
+
+<div class="overlay" id="questOverlay">
+  <div class="panel quest-panel">
+    <h2>📅 每日任務</h2>
+    <div class="sub" style="text-align:center" id="questDate"></div>
+    <div class="wallet-box">🪙 星塵幣錢包　<span id="walletCoins">0</span></div>
+    <div id="questList"></div>
+    <div class="quest-remind">⚠ <b>把錢存檔起來！</b>星塵幣存在這台裝置的瀏覽器裡，換手機或清除瀏覽器資料就會不見。完成任務拿到錢後，記得按下面按鈕<b>匯出存檔碼</b>備份，錢才存得住。</div>
+    <div class="quest-preview">👗✨ <b>敬請期待</b>：將來星塵幣可以買<b>衣服、飾品</b>，還能<b>解鎖新角色</b>！價格會開天價，要慢慢存——從今天開始存，存越多越好，先不要亂花喔。</div>
+    <div style="text-align:center">
+      <button class="bigbtn" id="questSaveBtn">💾 匯出存檔碼把錢存起來</button>
+      <br><button class="iconbtn" id="questCloseBtn" style="margin-top:12px">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div id="questToast" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -1506,6 +1679,7 @@ function later(fn, ms){
   setTimeout(function(){ if (G && G.gen === gen) fn(); }, Math.round(ms / speedFactor()));
 }
 function newMatch(){
+  SAVE_CLEARED = false;
   var gen = (G && G.gen ? G.gen : 0) + 1;
   G = { scores: [25000, 25000], dealer: 0, honba: 0, handNo: 1, sticks: 0,
         wins: 0, bubble: "", oppMood: "normal", myMood: "normal", gen: gen };
@@ -1618,7 +1792,9 @@ function discardTile(idx, declareRiichi){
   G.drawnId = null; G.selected = -1; G.riichiArm = false;
   G.tsumoOption = null; G.rinshanDraw = false; G.hintCache = null;
   G.phase = "oppTurn";
+  var questRewards = justDeclared ? recordDailyProgress("riichi", 1) : [];
   render();
+  if (questRewards.length) showQuestToast(questRewards);
 
   /* opponent ron? */
   var opp = G.players[1];
@@ -1880,6 +2056,14 @@ function endHandWin(winner, tsumo, ev, winTile){
   if (winner === 0) G.wins++;
   G.nextDealer = winner === G.dealer ? G.dealer : loser;
   G.nextHonba = winner === G.dealer ? G.honba + 1 : 0;
+  LAST_UNLOCKS = winner === 0 ? recordAchievements(ev) : null;
+  LAST_QUEST_REWARDS = [];
+  if (winner === 0){
+    LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("wins", 1));
+    if (ev.han >= 4) LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("bigwin", 1));
+  }
+  if (G.scores[0] < 0 || G.scores[1] < 0)
+    LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("match", 1));
   G.myMood = winner === 0 ? "happy" : "sad";
   say(choice(winner === 0 ? OPP_LINES.playerWin : OPP_LINES.oppWin),
       winner === 0 ? "sad" : "happy");
@@ -1898,6 +2082,8 @@ function endRyuukyoku(){
   if (tenpai[1] && !tenpai[0]){ penalty = -1000; G.scores[1] += 1000; G.scores[0] -= 1000; }
   G.nextDealer = tenpai[G.dealer] ? G.dealer : 1 - G.dealer;
   G.nextHonba = G.honba + 1;
+  LAST_QUEST_REWARDS = (G.scores[0] < 0 || G.scores[1] < 0)
+    ? recordDailyProgress("match", 1) : [];
   say(choice(tenpai[1] && !tenpai[0] ? OPP_LINES.oppTenpaiDraw : OPP_LINES.ryuukyoku),
       tenpai[1] ? "sad" : "normal");
   render();
@@ -2193,6 +2379,8 @@ function render(){
            '" aria-label="' + tileName(tile.t) + '">' + dot + tileFaceSVG(tile) + "</button>";
   }).join("");
   el("myMelds").innerHTML = meldHTML(pl.melds);
+  updateCoinChip();
+  saveGame(); /* 自動存檔 */
 }
 
 /* ============================================================
@@ -2219,8 +2407,20 @@ function scoreLineHTML(){
   return '<div class="score-line">你 <b>' + fmtScore(G.scores[0]) + "</b> 點　・　小莓 <b>" +
          fmtScore(G.scores[1]) + "</b> 點" +
          (G.wins ? "<br>你已胡牌 " + G.wins + " 次" : "") +
+         "<br>🏆 成就收集 " + achievementProgress().got + "/" + achievementProgress().total +
+         "<br>🪙 星塵幣 " + fmtScore(walletCoins()) + "　・　📅 今日任務 " +
+         dailyProgressSummary().done + "/" + dailyProgressSummary().total +
          (G.scores[1] < 0 ? "<br><b>小莓被飛了，你大獲全勝！</b>" : "") +
          (G.scores[0] < 0 ? "<br><b>你被飛了……重新開始吧！</b>" : "") + "</div>";
+}
+function questRewardsHTML(){
+  if (!LAST_QUEST_REWARDS || !LAST_QUEST_REWARDS.length) return "";
+  var total = LAST_QUEST_REWARDS.reduce(function(a, r){ return a + r.reward; }, 0);
+  return '<div class="quest-reward-box">🪙 每日任務完成：' +
+    LAST_QUEST_REWARDS.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
+    "<br>星塵幣 +" + total + " 入帳，錢包餘額 🪙 " + fmtScore(walletCoins()) +
+    "<br>⚠ 記得匯出存檔碼把錢存檔起來，換手機或清資料才不會不見！" +
+    "<br>將來可買衣服、飾品、解鎖角色，先慢慢存！</div>";
 }
 function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   var title = winner === 0 ? (tsumo ? "自摸！" : "榮和！")
@@ -2253,7 +2453,14 @@ function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
     (scored.limit ? '<div class="limit-name">' + scored.limit + "</div>" : "") +
     '<div class="points-big">' + fmtScore(payment) + " 點</div>" +
     (stickBonus ? '<div class="sub">＋立直棒 ' + fmtScore(stickBonus) + " 點</div>" : "") +
-    scoreLineHTML() + nextButtonHTML();
+    (winner === 0 && LAST_UNLOCKS && LAST_UNLOCKS.unlocked.length
+      ? '<div class="ach-unlock">🏆 成就解鎖：' + LAST_UNLOCKS.unlocked.join("、") +
+        "<br>收集進度 " + LAST_UNLOCKS.progress.got + "/" + LAST_UNLOCKS.progress.total +
+        (LAST_UNLOCKS.justCompleted
+          ? "<br>🎉 全部湊齊！圖鑑 " + LAST_UNLOCKS.progress.total + " 種牌型全收集，你是星盤大師！"
+          : "") + "</div>"
+      : "") +
+    questRewardsHTML() + scoreLineHTML() + nextButtonHTML();
   el("resultOverlay").classList.add("show");
 }
 function showRyuukyokuResult(tenpai, penalty){
@@ -2271,8 +2478,618 @@ function showRyuukyokuResult(tenpai, penalty){
     "</div>" +
     (penalty ? '<div class="sub">' + (penalty > 0 ? "小莓付你不聽罰符 1,000 點" : "你付小莓不聽罰符 1,000 點") + "</div>" : "") +
     (G.sticks ? '<div class="sub">立直棒 ' + G.sticks + " 根帶到下一局</div>" : "") +
-    scoreLineHTML() + nextButtonHTML();
+    questRewardsHTML() + scoreLineHTML() + nextButtonHTML();
   el("resultOverlay").classList.add("show");
+}
+
+
+/* ============================================================
+   成就系統 & 存檔系統 (localStorage) & 每日任務／星塵幣
+   - 成就：圖鑑裡每一種牌型胡過就點亮，記錄次數與首次時間
+   - 每日任務：每天 4 個任務，完成送星塵幣入錢包，0 點重置；
+     星塵幣將來買衣服、飾品、解鎖角色（天價，慢慢存）
+   - 存檔：成就 + 星塵幣 + 每日任務進度 + 整局對局自動保存，
+     下次打開接著玩（匯出成單一 HTML 放 GitHub Pages 也能用，
+     存檔綁該網域；換手機用存檔碼把錢一起帶過去）
+   ============================================================ */
+var SAVE_KEY = "luciffar-mahjong-save-v1";
+var SAVE_CLEARED = false;
+var LAST_UNLOCKS = null;
+var LAST_QUEST_REWARDS = null;
+var DAILY_QUESTS = [
+  { id: "wins",   icon: "🀄", name: "胡牌 3 次",               target: 3, reward: 30,
+    desc: "今天胡牌 3 次（自摸、榮和都算）。" },
+  { id: "riichi", icon: "🔥", name: "立直 1 次",               target: 1, reward: 20,
+    desc: "門前清聽牌時宣言立直 1 次。" },
+  { id: "bigwin", icon: "★",  name: "胡 4 番以上 1 次",        target: 1, reward: 30,
+    desc: "胡一次 4 番以上的大牌（役滿也算）。" },
+  { id: "match",  icon: "🏁", name: "打完一場比賽",            target: 1, reward: 50,
+    desc: "打完一場比賽，打到有人被飛（分數歸零以下）為止。" }
+];
+var DAILY_BONUS = 20; /* 今日任務全部完成的額外獎勵 */
+function todayKey(d){
+  d = d || new Date();
+  function pad(n){ return ("0" + n).slice(-2); }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function freshDaily(){ return { date: todayKey(), progress: {}, claimed: {}, bonus: false }; }
+function sanitizeCoins(v){
+  var n = Math.floor(+v);
+  return isFinite(n) ? Math.min(999999999, Math.max(0, n)) : 0;
+}
+function sanitizeDaily(raw){
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (typeof raw.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null;
+  var out = { date: raw.date, progress: {}, claimed: {}, bonus: !!raw.bonus };
+  DAILY_QUESTS.forEach(function(q){
+    var n = raw.progress ? Math.floor(+raw.progress[q.id]) : 0;
+    out.progress[q.id] = isFinite(n) ? Math.min(q.target, Math.max(0, n)) : 0;
+    out.claimed[q.id] = !!(raw.claimed && raw.claimed[q.id]);
+  });
+  return out;
+}
+function emptySave(){
+  return { v: 1, ach: {}, match: null, muted: false, coins: 0, daily: freshDaily() };
+}
+function loadSave(){
+  try {
+    if (typeof localStorage === "undefined") return emptySave();
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return emptySave();
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return emptySave();
+    var out = emptySave();
+    if (data.ach && typeof data.ach === "object") out.ach = data.ach;
+    if (data.match && typeof data.match === "object") out.match = data.match;
+    out.muted = !!data.muted;
+    out.coins = sanitizeCoins(data.coins);
+    out.daily = sanitizeDaily(data.daily) || freshDaily();
+    return out;
+  } catch (e) { return emptySave(); }
+}
+var SAVE = loadSave();
+function persistSave(){
+  if (SAVE_CLEARED) return;
+  try {
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE));
+  } catch (e) { /* 存檔失敗（隱私模式等）就當沒存，遊戲照常玩 */ }
+}
+function catalogNames(){
+  if (typeof BIG_YAKU_LIST === "undefined") return [];
+  return BIG_YAKU_LIST.map(function(e){ return e[1]; });
+}
+/* 結算的役名 -> 圖鑑條目名（役牌・中/場風等合併成「役牌」） */
+function catalogNameForYaku(name){
+  if (!name) return null;
+  if (name.indexOf("役牌") === 0) return "役牌";
+  if (name === "天和" || name === "地和") return "天和／地和";
+  if (name === "海底摸月" || name === "河底撈魚") return "海底摸月／河底撈魚";
+  return catalogNames().indexOf(name) >= 0 ? name : null;
+}
+function achievementProgress(){
+  var names = catalogNames();
+  var got = names.filter(function(n){ return !!SAVE.ach[n]; }).length;
+  return { got: got, total: names.length, complete: names.length > 0 && got === names.length };
+}
+/* 玩家胡牌時記錄成就，回傳這次新解鎖的牌型 */
+function recordAchievements(ev){
+  var result = { unlocked: [], progress: achievementProgress(), justCompleted: false };
+  if (!ev || SAVE_CLEARED) return result;
+  var names = [];
+  (ev.yaku || []).forEach(function(y){
+    var n = catalogNameForYaku(y.name);
+    if (n && names.indexOf(n) < 0) names.push(n);
+  });
+  if ((ev.dora || 0) + (ev.ura || 0) + (ev.aka || 0) > 0 &&
+      names.indexOf("寶牌・裏寶牌・赤寶牌") < 0)
+    names.push("寶牌・裏寶牌・赤寶牌");
+  names.forEach(function(n){
+    if (!SAVE.ach[n]){
+      SAVE.ach[n] = { count: 0, first: Date.now() };
+      result.unlocked.push(n);
+    }
+    SAVE.ach[n].count++;
+  });
+  result.progress = achievementProgress();
+  result.justCompleted = result.progress.complete && result.unlocked.length > 0;
+  persistSave();
+  updateAchChip();
+  return result;
+}
+function updateAchChip(){
+  if (typeof document === "undefined") return;
+  var chip = el("achChip");
+  if (!chip) return;
+  var p = achievementProgress();
+  chip.textContent = "🏆 " + p.got + "/" + p.total;
+}
+/* ---- 每日任務／星塵幣錢包 ---- */
+function ensureDaily(){
+  if (!SAVE.daily || SAVE.daily.date !== todayKey()){
+    SAVE.daily = freshDaily(); /* 新的一天，任務重置（錢包不重置） */
+    persistSave();
+  }
+  return SAVE.daily;
+}
+function walletCoins(){ return sanitizeCoins(SAVE.coins); }
+function dailyProgressSummary(){
+  var d = ensureDaily();
+  var done = DAILY_QUESTS.filter(function(q){ return d.claimed[q.id]; }).length;
+  return { done: done, total: DAILY_QUESTS.length, bonus: !!d.bonus,
+           allDone: done === DAILY_QUESTS.length };
+}
+/* 推進每日任務進度，完成就自動送星塵幣入帳，回傳這次拿到的獎勵 */
+function recordDailyProgress(id, amount){
+  if (SAVE_CLEARED) return [];
+  var quest = DAILY_QUESTS.filter(function(q){ return q.id === id; })[0];
+  if (!quest) return [];
+  var d = ensureDaily();
+  d.progress[id] = Math.min(quest.target, (d.progress[id] || 0) + (amount || 1));
+  var rewards = [];
+  if (d.progress[id] >= quest.target && !d.claimed[id]){
+    d.claimed[id] = true;
+    SAVE.coins = sanitizeCoins(SAVE.coins) + quest.reward;
+    rewards.push({ name: quest.name, reward: quest.reward });
+  }
+  if (!d.bonus && DAILY_QUESTS.every(function(q){ return d.claimed[q.id]; })){
+    d.bonus = true;
+    SAVE.coins = sanitizeCoins(SAVE.coins) + DAILY_BONUS;
+    rewards.push({ name: "今日任務全完成獎勵", reward: DAILY_BONUS });
+  }
+  persistSave();
+  updateCoinChip();
+  return rewards;
+}
+function updateCoinChip(){
+  if (typeof document === "undefined") return;
+  var coin = el("coinChip"), quest = el("questChip");
+  if (!coin || !quest) return;
+  var sum = dailyProgressSummary();
+  coin.textContent = "🪙 " + fmtScore(walletCoins());
+  quest.textContent = "📅 任務 " + sum.done + "/" + sum.total + (sum.allDone ? " ✓" : "");
+}
+var questToastTimer = null;
+function showQuestToast(rewards){
+  if (typeof document === "undefined" || !rewards || !rewards.length) return;
+  var toast = el("questToast");
+  if (!toast) return;
+  var total = rewards.reduce(function(a, r){ return a + r.reward; }, 0);
+  toast.textContent = "🪙 每日任務完成：" +
+    rewards.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
+    "，星塵幣 +" + total + " 入帳！錢包 🪙 " + fmtScore(walletCoins()) +
+    "。記得匯出存檔碼把錢存檔起來！（點我看任務）";
+  toast.classList.add("show");
+  clearTimeout(questToastTimer);
+  questToastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 4500);
+}
+function buildQuestList(){
+  if (typeof document === "undefined") return;
+  var d = ensureDaily();
+  var sum = dailyProgressSummary();
+  el("questDate").textContent = "今天 " + d.date + " ・ 任務每天 0 點重置，完成自動送星塵幣入帳" +
+    (sum.allDone ? " ・ 🎉 今日全完成，明天再來！" : "");
+  el("walletCoins").textContent = fmtScore(walletCoins());
+  var html = DAILY_QUESTS.map(function(q){
+    var prog = d.progress[q.id] || 0, done = !!d.claimed[q.id];
+    var pct = Math.round(prog / q.target * 100);
+    return '<div class="quest-item' + (done ? " done" : "") + '">' +
+      '<div class="q-head"><span class="q-name">' + q.icon + " " + q.name + "</span>" +
+      '<span class="q-reward">🪙 +' + q.reward + "</span></div>" +
+      '<div class="q-desc">' + q.desc + "</div>" +
+      '<div class="q-foot"><div class="quest-bar"><div style="width:' + pct + '%"></div></div>' +
+      '<span class="q-prog">' + prog + " / " + q.target + "</span>" +
+      '<span class="q-status">' + (done ? "✓ 已完成入帳" : "進行中") + "</span></div></div>";
+  }).join("");
+  html += '<div class="quest-item' + (d.bonus ? " done" : "") + '">' +
+    '<div class="q-head"><span class="q-name">🎁 今日任務全完成獎勵</span>' +
+    '<span class="q-reward">🪙 +' + DAILY_BONUS + "</span></div>" +
+    '<div class="q-desc">上面 4 個任務全部完成，額外再送星塵幣。</div>' +
+    '<div class="q-foot"><div class="quest-bar"><div style="width:' +
+    Math.round(sum.done / sum.total * 100) + '%"></div></div>' +
+    '<span class="q-prog">' + sum.done + " / " + sum.total + "</span>" +
+    '<span class="q-status">' + (d.bonus ? "✓ 已完成入帳" : "進行中") + "</span></div></div>";
+  el("questList").innerHTML = html;
+}
+/* 每次 render 後自動存檔：整局狀態（手牌、牌河、點數、局數…） */
+function saveGame(){
+  if (SAVE_CLEARED || !G || !G.players) return;
+  try {
+    var snap = JSON.parse(JSON.stringify(G));
+    delete snap.hintCache;
+    delete snap.gen;
+    SAVE.match = snap;
+    SAVE.muted = muted;
+    persistSave();
+  } catch (e) { /* 忽略存檔錯誤，遊戲照常 */ }
+}
+function hasSavedMatch(){
+  var m = SAVE.match;
+  return !!(m && m.players && m.scores && m.scores[0] >= 0 && m.scores[1] >= 0);
+}
+function resumeSavedMatch(){
+  var m = JSON.parse(JSON.stringify(SAVE.match));
+  var oldGen = G && G.gen ? G.gen : 0;
+  G = m;
+  G.gen = oldGen + 1 + Math.floor(Math.random() * 100000);
+  G.hintCache = null;
+  G.locked = false;
+  G.selected = -1;
+  G.riichiArm = false;
+  /* 牌 id 不能跟之後新產生的牌撞號 */
+  var maxId = 0;
+  function scanTile(t){ if (t && t.id > maxId) maxId = t.id; }
+  G.players.forEach(function(pl){
+    pl.hand.forEach(scanTile);
+    pl.pond.forEach(function(d){ scanTile(d.tile); });
+    pl.melds.forEach(function(md){ md.tiles.forEach(scanTile); });
+  });
+  (G.wall || []).forEach(scanTile);
+  if (G.lastDiscard) scanTile(G.lastDiscard.tile);
+  if (maxId >= tileIdSeq) tileIdSeq = maxId + 1;
+  render();
+  /* 依存檔當下的階段接續流程 */
+  var pl = G.players[0], opp = G.players[1];
+  if (G.phase === "over"){
+    later(nextHand, 400);
+  } else if (G.phase === "idle"){
+    later(function(){ if (G.dealer === 0) playerDraw(false); else oppTurn(); }, 650);
+  } else if (G.phase === "callWindow"){
+    /* 吃碰榮和選項不存檔（匯入時也會清掉），用小莓最後一張打牌重新判定 */
+    if (G.lastDiscard && G.lastDiscard.player === 1) later(afterOppDiscard, 350);
+    else later(function(){ playerDraw(false); }, 350);
+  } else if (G.phase === "myDiscard"){
+    if (!G.tsumoOption && G.drawnId !== null && G.drawnId !== undefined &&
+        pl.hand.length % 3 === 2){
+      var drawnTile = pl.hand.filter(function(x){ return x.id === G.drawnId; })[0];
+      if (drawnTile && shanten(countsOf(pl.hand), pl.melds.length) === -1)
+        G.tsumoOption = winEvalFor(0, drawnTile.t, true, null);
+      if (G.tsumoOption) render();
+    }
+    if (pl.hand.length % 3 === 1){
+      later(function(){ playerDraw(true); }, 550); /* 槓完待補摸 */
+    } else if (pl.riichi && !G.tsumoOption && G.drawnId !== null && G.drawnId !== undefined){
+      G.locked = true;
+      render();
+      later(function(){
+        if (G.phase !== "myDiscard") return;
+        G.locked = false;
+        var idx = pl.hand.findIndex(function(x){ return x.id === G.drawnId; });
+        discardTile(idx >= 0 ? idx : pl.hand.length - 1, false);
+      }, 950);
+    }
+  } else if (G.phase === "oppTurn"){
+    if (opp.hand.length % 3 === 2){
+      /* 小莓已摸牌（自摸結算前存的檔） */
+      var drawn = opp.hand[opp.hand.length - 1];
+      var ev = shanten(countsOf(opp.hand), opp.melds.length) === -1
+        ? winEvalFor(1, drawn.t, true, null) : null;
+      if (ev) later(function(){ endHandWin(1, true, ev, drawn); }, 600);
+      else {
+        opp.hand.splice(opp.hand.length - 1, 1);
+        opp.hand.sort(function(a, b){ return a.t - b.t; });
+        opp.pond.push({ tile: drawn, riichi: false });
+        G.lastDiscard = { player: 1, tile: drawn };
+        render();
+        later(afterOppDiscard, 620);
+      }
+    } else if (G.lastDiscard && G.lastDiscard.player === 1){
+      later(afterOppDiscard, 620); /* 小莓已打牌，待你吃碰榮和判定 */
+    } else if (G.lastDiscard && G.lastDiscard.player === 0){
+      var tile = G.lastDiscard.tile;
+      var waits = waitsOf(countsOf(opp.hand), opp.melds.length);
+      var ronEv = (waits.indexOf(tile.t) >= 0 && !oppFuriten())
+        ? winEvalFor(1, tile.t, false, tile) : null;
+      if (ronEv) later(function(){ endHandWin(1, false, ronEv, tile); }, 650);
+      else if (!G.wall.length) later(endRyuukyoku, 650);
+      else later(oppTurn, 720);
+    } else {
+      later(oppTurn, 650);
+    }
+  }
+  /* callWindow：按鈕已 render 出來，等玩家選擇即可 */
+}
+function refreshStartOverlay(){
+  if (typeof document === "undefined") return;
+  var p = achievementProgress();
+  var sum = dailyProgressSummary();
+  var info = el("saveInfo");
+  var walletLine = "🪙 星塵幣 " + fmtScore(walletCoins()) +
+    "（先存起來，將來買衣服、飾品、解鎖角色）" +
+    "<br>📅 今日任務 " + sum.done + "/" + sum.total +
+    (sum.allDone ? "　🎉 今日全完成，明天再來！" : "（完成送星塵幣）") +
+    (walletCoins() > 0
+      ? "<br>⚠ 記得匯出存檔碼把錢存檔起來，換手機或清資料才不會不見！"
+      : "");
+  info.style.display = "";
+  if (hasSavedMatch()){
+    var m = SAVE.match;
+    info.innerHTML = "💾 有存檔：第" + m.handNo + "局" + (m.honba ? "・" + m.honba + "本場" : "") +
+      "　你 " + fmtScore(m.scores[0]) + " 點・小莓 " + fmtScore(m.scores[1]) + " 點" +
+      "<br>🏆 成就收集 " + p.got + "/" + p.total + "<br>" + walletLine;
+    el("startBtn").textContent = "繼續對局";
+    el("newMatchBtn").style.display = "";
+  } else {
+    info.innerHTML = "🏆 成就收集 " + p.got + "/" + p.total +
+      (p.complete ? "　🎉 全部湊齊！" : "") + "<br>" + walletLine;
+    el("startBtn").textContent = "開始對局";
+    el("newMatchBtn").style.display = "none";
+  }
+}
+function clearSave(){
+  SAVE = emptySave();
+  SAVE_CLEARED = true;
+  try {
+    if (typeof localStorage !== "undefined") localStorage.removeItem(SAVE_KEY);
+  } catch (e) {}
+  if (G) G.gen = (G.gen || 0) + 1; /* 取消進行中的計時器 */
+  LAST_UNLOCKS = null;
+  LAST_QUEST_REWARDS = null;
+  updateAchChip();
+  updateCoinChip();
+  buildQuestList();
+  buildYakuList();
+  refreshStartOverlay();
+  el("resultOverlay").classList.remove("show");
+  el("yakuOverlay").classList.remove("show");
+  el("startOverlay").classList.add("show");
+}
+
+/* ============================================================
+   存檔碼：匯出／匯入（混淆加密 + 校驗碼，防隨便改數字）
+   - 匯出：成就 + 對局 -> JSON -> XOR 混淆 -> base64url 存檔碼，
+     可一鍵複製，也可下載 .json 檔（裡面裝加密後的存檔碼，非明文）
+   - 匯入：貼上存檔碼或選本地 .json 檔，校驗碼對了才還原
+   - 手機瀏覽器可用：複製貼上 + 檔案選擇
+   ============================================================ */
+var SAVE_CODE_PREFIX = "LUCIMJ1.";
+var SAVE_CODE_KEY = "LuciffarPlay|Mahjong|Starplate|路西法遊戲廳";
+function saveCodeChecksum(bytes){
+  var h = 0x811c9dc5;
+  for (var i = 0; i < bytes.length; i++){
+    h ^= bytes[i];
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ("0000000" + h.toString(16)).slice(-8);
+}
+function utf8ToBytes(str){
+  var bin = unescape(encodeURIComponent(str)), out = [];
+  for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+  return out;
+}
+function bytesToUtf8(bytes){
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    bin += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+  return decodeURIComponent(escape(bin));
+}
+function xorSaveBytes(bytes){
+  var key = utf8ToBytes(SAVE_CODE_KEY);
+  return bytes.map(function(b, i){
+    return b ^ key[i % key.length] ^ ((i * 137 + 61) & 0xff);
+  });
+}
+function bytesToB64Url(bytes){
+  var bin = "";
+  for (var i = 0; i < bytes.length; i += 8192)
+    bin += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64UrlToBytes(s){
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  var bin = atob(s), out = [];
+  for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+  return out;
+}
+function encodeSaveCode(save, exportedAt){
+  var payload = {
+    app: "luciffar-mahjong", kind: "save", v: 1,
+    exportedAt: exportedAt || Date.now(),
+    save: {
+      ach: (save && save.ach) || {},
+      match: (save && save.match) || null,
+      muted: !!(save && save.muted),
+      coins: sanitizeCoins(save && save.coins),
+      daily: sanitizeDaily(save && save.daily)
+    }
+  };
+  var plain = utf8ToBytes(JSON.stringify(payload));
+  return SAVE_CODE_PREFIX + bytesToB64Url(xorSaveBytes(plain)) + "." + saveCodeChecksum(plain);
+}
+/* 匯入前檢查存檔內容形狀，壞掉就整包拒絕，不做一半還原 */
+function normalizeImportedSave(raw){
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (!raw.ach || typeof raw.ach !== "object" || Array.isArray(raw.ach)) return null;
+  var names = catalogNames();
+  var ach = {};
+  Object.keys(raw.ach).forEach(function(n){
+    if (names.length && names.indexOf(n) < 0) return;
+    var rec = raw.ach[n];
+    if (!rec || typeof rec !== "object") return;
+    var count = Math.floor(+rec.count);
+    if (!isFinite(count) || count < 1) return;
+    ach[n] = { count: Math.min(count, 99999), first: isFinite(+rec.first) ? +rec.first : 0 };
+  });
+  var match = null;
+  if (raw.match !== null && raw.match !== undefined){
+    /* 對局資料逐欄位重建：存檔碼可能是別人給的，只留下合法型別與範圍，
+       任何字串欄位都不原樣帶進畫面（避免偽造存檔夾帶 HTML） */
+    var m = raw.match;
+    function okTile(x){ return !!x && typeof x.t === "number" && x.t >= 0 && x.t <= 33; }
+    function cleanTile(x){
+      return { t: Math.floor(x.t), red: !!x.red,
+               id: isFinite(+x.id) ? Math.max(0, Math.floor(+x.id)) : 0 };
+    }
+    function cleanTiles(arr, max){
+      return Array.isArray(arr) && arr.length <= max && arr.every(okTile)
+        ? arr.map(cleanTile) : null;
+    }
+    function num(v, lo, hi, dflt){
+      var n = Math.floor(+v);
+      return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+    }
+    if (!m || typeof m !== "object" || Array.isArray(m) ||
+        !Array.isArray(m.players) || m.players.length !== 2 ||
+        !Array.isArray(m.scores) || m.scores.length !== 2 ||
+        !isFinite(m.scores[0]) || !isFinite(m.scores[1])) return null;
+    var wall = cleanTiles(m.wall, 80);
+    if (!wall) return null;
+    var players = [];
+    for (var p = 0; p < 2; p++){
+      var pl = m.players[p];
+      if (!pl || typeof pl !== "object") return null;
+      var hand = cleanTiles(pl.hand, 14);
+      if (!hand || !Array.isArray(pl.pond) || pl.pond.length > 40 ||
+          !Array.isArray(pl.melds) || pl.melds.length > 4) return null;
+      var pond = [], melds = [], bad = false;
+      pl.pond.forEach(function(d){
+        if (!d || !okTile(d.tile)) { bad = true; return; }
+        pond.push({ tile: cleanTile(d.tile), riichi: !!d.riichi });
+      });
+      pl.melds.forEach(function(md){
+        var tiles = md ? cleanTiles(md.tiles, 4) : null;
+        if (!tiles || tiles.length < 3) { bad = true; return; }
+        melds.push({
+          kind: ["chi", "pon", "kan", "ankan"].indexOf(md.kind) >= 0 ? md.kind : "pon",
+          t: num(md.t, 0, 33, tiles[0].t),
+          tiles: tiles
+        });
+      });
+      if (bad) return null;
+      players.push({
+        hand: hand, melds: melds, pond: pond,
+        riichi: !!pl.riichi, doubleRiichi: !!pl.doubleRiichi,
+        ippatsu: !!pl.ippatsu, tempFuriten: !!pl.tempFuriten,
+        riichiFuriten: !!pl.riichiFuriten, firstDraw: !!pl.firstDraw,
+        kanburi: !!pl.kanburi
+      });
+    }
+    function cleanInd(arr){
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(t){ return typeof t === "number" && t >= 0 && t <= 33; })
+                .slice(0, 5).map(function(t){ return Math.floor(t); });
+    }
+    var kanPairs = [];
+    if (Array.isArray(m.kanPairs)){
+      m.kanPairs.slice(0, 4).forEach(function(kp){
+        if (kp && typeof kp.ind === "number" && kp.ind >= 0 && kp.ind <= 33 &&
+            typeof kp.ura === "number" && kp.ura >= 0 && kp.ura <= 33)
+          kanPairs.push({ ind: Math.floor(kp.ind), ura: Math.floor(kp.ura) });
+      });
+    }
+    var lastDiscard = null;
+    if (m.lastDiscard && okTile(m.lastDiscard.tile) &&
+        (m.lastDiscard.player === 0 || m.lastDiscard.player === 1))
+      lastDiscard = { player: m.lastDiscard.player, tile: cleanTile(m.lastDiscard.tile) };
+    var phases = ["idle", "myDiscard", "oppTurn", "callWindow", "over"];
+    var moods = ["normal", "happy", "sad", "wow", "smug"];
+    match = {
+      scores: [num(m.scores[0], -1000000, 1000000, 25000),
+               num(m.scores[1], -1000000, 1000000, 25000)],
+      dealer: m.dealer === 1 ? 1 : 0,
+      honba: num(m.honba, 0, 99, 0),
+      handNo: num(m.handNo, 1, 999, 1),
+      sticks: num(m.sticks, 0, 99, 0),
+      wins: num(m.wins, 0, 9999, 0),
+      nextDealer: m.nextDealer === 0 || m.nextDealer === 1 ? m.nextDealer : null,
+      nextHonba: isFinite(+m.nextHonba) ? num(m.nextHonba, 0, 99, 0) : null,
+      bubble: typeof m.bubble === "string" ? m.bubble.slice(0, 80) : "",
+      oppMood: moods.indexOf(m.oppMood) >= 0 ? m.oppMood : "normal",
+      myMood: moods.indexOf(m.myMood) >= 0 ? m.myMood : "normal",
+      players: players,
+      wall: wall,
+      doraInd: cleanInd(m.doraInd),
+      uraInd: cleanInd(m.uraInd),
+      kanPairs: kanPairs,
+      phase: phases.indexOf(m.phase) >= 0 ? m.phase : "idle",
+      drawnId: isFinite(+m.drawnId) && m.drawnId !== null ? Math.floor(+m.drawnId) : null,
+      selected: -1,
+      riichiArm: false,
+      callOptions: null, /* 吃碰榮和選項接續對局時重新計算，不信任存檔裡的 */
+      lastDiscard: lastDiscard,
+      anyCall: !!m.anyCall,
+      rinshanDraw: !!m.rinshanDraw,
+      tsumoOption: null, /* 自摸判定接續對局時重新計算 */
+      hintCache: null,
+      locked: false
+    };
+  }
+  return { v: 1, ach: ach, match: match, muted: !!raw.muted,
+           coins: sanitizeCoins(raw.coins),
+           daily: sanitizeDaily(raw.daily) || freshDaily() };
+}
+function decodeSaveCode(text){
+  if (typeof text !== "string" || !text.replace(/\s+/g, ""))
+    return { ok: false, error: "還沒有存檔碼。先把存檔碼貼到上面格子裡，或按「選 .json 檔匯入」。" };
+  if (text.length > 300000)
+    return { ok: false, error: "這串內容太長了，不像是存檔碼，請確認貼的是完整的存檔碼。" };
+  var trimmed = text.replace(/^\s+|\s+$/g, "");
+  if (trimmed.charAt(0) === "{"){
+    /* .json 存檔檔：裡面裝加密後的存檔碼 */
+    var j = null;
+    try { j = JSON.parse(trimmed); } catch (e) { /* 下面統一報錯 */ }
+    if (j && typeof j.code === "string") return decodeSaveCode(j.code);
+    return { ok: false, error: "這個 JSON 不是星盤立直麻將的存檔檔（裡面沒有存檔碼），無法匯入。" };
+  }
+  var s = text.replace(/\s+/g, "");
+  if (s.indexOf(SAVE_CODE_PREFIX) !== 0)
+    return { ok: false, error: "這不是星盤立直麻將的存檔碼（開頭不對），請確認有完整複製。" };
+  var body = s.slice(SAVE_CODE_PREFIX.length);
+  var dot = body.lastIndexOf(".");
+  if (dot < 1 || body.length - dot !== 9)
+    return { ok: false, error: "存檔碼格式不完整（尾巴的校驗碼不見了），請重新複製完整的存檔碼。" };
+  var plain;
+  try { plain = xorSaveBytes(b64UrlToBytes(body.slice(0, dot))); }
+  catch (e) { return { ok: false, error: "存檔碼損壞，解不開。請重新複製完整的存檔碼。" }; }
+  if (saveCodeChecksum(plain) !== body.slice(dot + 1).toLowerCase())
+    return { ok: false, error: "校驗碼不符：存檔碼可能複製不完整，或被改過，無法匯入。" };
+  var payload = null;
+  try { payload = JSON.parse(bytesToUtf8(plain)); } catch (e) { /* 下面統一報錯 */ }
+  if (!payload || payload.app !== "luciffar-mahjong" || !payload.save)
+    return { ok: false, error: "這串存檔碼不是本遊戲的存檔，無法匯入。" };
+  var save = normalizeImportedSave(payload.save);
+  if (!save)
+    return { ok: false, error: "存檔內容損壞（成就或對局資料不完整），無法匯入。" };
+  return { ok: true, save: save, exportedAt: payload.exportedAt || null };
+}
+function saveSummaryText(save, exportedAt){
+  var got = Object.keys(save.ach || {}).length;
+  var total = catalogNames().length;
+  var s = "成就 " + got + "/" + total + "・🪙 星塵幣 " + fmtScore(sanitizeCoins(save.coins));
+  var daily = sanitizeDaily(save.daily);
+  if (daily && daily.date === todayKey()){
+    var qdone = DAILY_QUESTS.filter(function(q){ return daily.claimed[q.id]; }).length;
+    s += "・📅 今日任務 " + qdone + "/" + DAILY_QUESTS.length;
+  } else if (daily) {
+    s += "・📅 每日任務（舊日期，匯入後重置）";
+  }
+  if (save.match && save.match.scores)
+    s += "・對局第" + (save.match.handNo || 1) + "局（你 " + fmtScore(save.match.scores[0]) +
+         " 點／小莓 " + fmtScore(save.match.scores[1]) + " 點）";
+  else s += "・無進行中對局";
+  if (exportedAt)
+    s += "・匯出於 " + new Date(exportedAt).toLocaleString("zh-TW", { hour12: false });
+  return s;
+}
+function applyImportedSave(save){
+  SAVE = save;
+  SAVE_CLEARED = false;
+  LAST_UNLOCKS = null;
+  LAST_QUEST_REWARDS = null;
+  muted = !!SAVE.muted;
+  ensureDaily(); /* 匯入的是舊日期任務就重置，星塵幣照常保留 */
+  persistSave();
+  G = null; /* 舊對局作廢，避免畫面重繪把舊局寫回存檔；回開始畫面接著玩 */
+  if (typeof document === "undefined") return;
+  el("muteBtn").textContent = muted ? "🔇" : "🔊";
+  updateAchChip();
+  updateCoinChip();
+  buildQuestList();
+  buildYakuList();
+  refreshStartOverlay();
+  el("resultOverlay").classList.remove("show");
+  el("startOverlay").classList.add("show");
 }
 
 /* ============================================================
@@ -2345,11 +3162,25 @@ var BIG_YAKU_LIST = [
   ["基本役", "寶牌・裏寶牌・赤寶牌", "每張 1 番", "寶牌指示牌的下一張是寶牌；立直胡牌再翻裏寶牌；紅色的五也是寶牌。寶牌本身不是役，要先有役才能胡。", ""]
 ];
 function buildYakuList(){
+  var p = achievementProgress();
+  var pct = p.total ? Math.round(p.got / p.total * 100) : 0;
+  el("achProgress").innerHTML =
+    '<div class="ach-count">🏆 成就收集 ' + p.got + " / " + p.total + "（" + pct + "%）</div>" +
+    '<div class="ach-bar"><div style="width:' + pct + '%"></div></div>' +
+    (p.complete
+      ? '<div class="ach-complete">🎉 全部湊齊！' + p.total + " 種牌型全收集，你是星盤大師！</div>"
+      : '<div class="sub">還差 ' + (p.total - p.got) + " 種，灰色的是還沒胡過的，照說明去湊吧！</div>");
   var html = "", group = "";
   BIG_YAKU_LIST.forEach(function(e){
     if (e[0] !== group){ group = e[0]; html += '<div class="yaku-group-title">' + group + "</div>"; }
-    html += '<div class="yaku-item"><div class="y-head"><span class="y-name">' + e[1] +
-            '</span><span class="y-han">' + e[2] + '</span></div>' +
+    var rec = SAVE.ach[e[1]];
+    var badge = rec
+      ? '<span class="ach-badge">✓ 已收集 ×' + rec.count + "</span>"
+      : '<span class="ach-badge locked">？ 未收集</span>';
+    html += '<div class="yaku-item ' + (rec ? "unlocked" : "locked") + '">' +
+            '<div class="y-head"><span class="y-name">' + (rec ? "★ " : "") + e[1] +
+            '</span><span class="y-right">' + badge +
+            '<span class="y-han">' + e[2] + '</span></span></div>' +
             '<div class="y-desc">' + e[3] + "</div>";
     if (e[4]){
       html += '<div class="y-ex">' + parseNotation(e[4]).map(function(t){
@@ -2365,6 +3196,12 @@ function buildYakuList(){
    Events & init
    ============================================================ */
 function initUI(){
+  muted = !!SAVE.muted;
+  el("muteBtn").textContent = muted ? "🔇" : "🔊";
+  updateAchChip();
+  updateCoinChip();
+  buildQuestList();
+  refreshStartOverlay();
   el("startMyGirl").innerHTML = girlSVG("blue", "happy", 104);
   el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
   el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
@@ -2373,7 +3210,13 @@ function initUI(){
   el("startBtn").addEventListener("click", function(){
     ensureAudio(); sndCall();
     el("startOverlay").classList.remove("show");
-    newMatch();
+    if (hasSavedMatch()) resumeSavedMatch(); /* 接著存檔的對局玩 */
+    else newMatch();
+  });
+  el("newMatchBtn").addEventListener("click", function(){
+    ensureAudio(); sndCall();
+    el("startOverlay").classList.remove("show");
+    newMatch(); /* 成就保留，只重開比賽 */
   });
   var restartArmed = false, restartTimer = null;
   el("restartBtn").addEventListener("click", function(){
@@ -2395,6 +3238,8 @@ function initUI(){
   el("muteBtn").addEventListener("click", function(){
     muted = !muted;
     el("muteBtn").textContent = muted ? "🔇" : "🔊";
+    SAVE.muted = muted;
+    persistSave();
     if (!muted){ ensureAudio(); sndClick(); }
   });
   el("rulesBtn").addEventListener("click", function(){
@@ -2404,11 +3249,218 @@ function initUI(){
     el("rulesOverlay").classList.remove("show");
   });
   buildYakuList();
-  function openYaku(){ ensureAudio(); sndClick(); el("yakuOverlay").classList.add("show"); }
+  function openYaku(){
+    ensureAudio(); sndClick();
+    buildYakuList(); /* 每次打開都刷新收集狀態 */
+    el("yakuOverlay").classList.add("show");
+  }
   el("yakuBtn").addEventListener("click", openYaku);
+  el("achChip").addEventListener("click", openYaku);
+  var clearArmed = false, clearTimer = null;
+  el("clearSaveBtn").addEventListener("click", function(){
+    ensureAudio();
+    if (!clearArmed){
+      clearArmed = true;
+      el("clearSaveBtn").textContent = "確定清除？成就、星塵幣和對局進度都會消失";
+      el("clearSaveBtn").classList.add("armed");
+      clearTimer = setTimeout(function(){
+        clearArmed = false;
+        el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋對局）";
+        el("clearSaveBtn").classList.remove("armed");
+      }, 3500);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    el("clearSaveBtn").textContent = "清除存檔（成就＋星塵幣＋每日任務＋對局）";
+    el("clearSaveBtn").classList.remove("armed");
+    sndClick();
+    clearSave();
+  });
   el("startYakuBtn").addEventListener("click", openYaku);
   el("yakuCloseBtn").addEventListener("click", function(){
     el("yakuOverlay").classList.remove("show");
+  });
+  function openQuest(){
+    ensureAudio(); sndClick();
+    buildQuestList(); /* 每次打開都刷新任務進度與錢包 */
+    el("questOverlay").classList.add("show");
+  }
+  el("coinChip").addEventListener("click", openQuest);
+  el("questChip").addEventListener("click", openQuest);
+  el("startQuestBtn").addEventListener("click", openQuest);
+  el("questToast").addEventListener("click", function(){
+    el("questToast").classList.remove("show");
+    openQuest();
+  });
+  el("questCloseBtn").addEventListener("click", function(){
+    el("questOverlay").classList.remove("show");
+    refreshStartOverlay(); /* 開始畫面的錢包／任務進度同步 */
+  });
+  el("questSaveBtn").addEventListener("click", function(){
+    el("questOverlay").classList.remove("show");
+    openYaku();
+    setTimeout(function(){
+      el("saveCodeSection").scrollIntoView({ block: "start" });
+    }, 60);
+  });
+
+  /* ---- 存檔碼匯出／匯入 ---- */
+  el("startSaveBtn").addEventListener("click", function(){
+    openYaku();
+    setTimeout(function(){
+      el("saveCodeSection").scrollIntoView({ block: "start" });
+    }, 60);
+  });
+  var pendingImport = null, pendingTimer = null;
+  function setSaveCodeStatus(msg, kind){
+    var st = el("saveCodeStatus");
+    st.textContent = msg;
+    st.className = "savecode-status" + (kind ? " " + kind : "");
+  }
+  function disarmImport(){
+    pendingImport = null;
+    clearTimeout(pendingTimer);
+    el("importSaveBtn").textContent = "📥 匯入存檔";
+    el("importSaveBtn").classList.remove("armed");
+  }
+  function makeExport(){
+    ensureDaily(); /* 跨日就先重置任務，星塵幣照常匯出 */
+    saveGame(); /* 先把進行中的對局寫進存檔再匯出 */
+    SAVE.muted = muted;
+    var at = Date.now();
+    return { code: encodeSaveCode(SAVE, at), exportedAt: at };
+  }
+  function fillExportCode(){
+    var ex = makeExport();
+    el("saveCodeText").value = ex.code;
+    return ex;
+  }
+  el("exportSaveBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    disarmImport();
+    var ex = fillExportCode();
+    setSaveCodeStatus("✅ 已產生存檔碼（" + saveSummaryText(SAVE, ex.exportedAt) +
+      "）。按「複製存檔碼」存起來，或下載 .json 檔備份，換手機貼上匯入即可。", "ok");
+  });
+  el("copySaveBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    var box = el("saveCodeText");
+    if (!box.value.replace(/\s+/g, "")) fillExportCode();
+    function copied(){
+      setSaveCodeStatus("📋 存檔碼已複製，貼到備忘錄或傳到另一台手機保存就好。", "ok");
+    }
+    function manual(){
+      box.focus();
+      box.select();
+      setSaveCodeStatus("這個瀏覽器不讓自動複製，已幫你全選存檔碼，長按（或按 Ctrl+C）複製即可。", "warn");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(box.value).then(copied, manual);
+    } else {
+      box.focus();
+      box.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      if (done) copied(); else manual();
+    }
+  });
+  el("downloadSaveBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    disarmImport();
+    var ex = fillExportCode();
+    var file = JSON.stringify({
+      app: "luciffar-mahjong", kind: "save-code", v: 1,
+      exportedAt: ex.exportedAt, code: ex.code
+    }, null, 2);
+    var d = new Date(ex.exportedAt);
+    function pad(n){ return ("0" + n).slice(-2); }
+    var name = "luciffar-mahjong-save-" + d.getFullYear() + pad(d.getMonth() + 1) +
+      pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+    try {
+      var url = URL.createObjectURL(new Blob([file], { type: "application/json" }));
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      setSaveCodeStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
+        "）。換手機時選這個檔案匯入；如果手機沒下載成功，複製上面的存檔碼也一樣。", "ok");
+    } catch (e) {
+      setSaveCodeStatus("這個瀏覽器不支援下載檔案，請改按「複製存檔碼」保存上面的存檔碼。", "warn");
+    }
+  });
+  function tryImport(){
+    var raw = el("saveCodeText").value;
+    var res = decodeSaveCode(raw);
+    if (!res.ok){
+      disarmImport();
+      setSaveCodeStatus("❌ " + res.error, "err");
+      return;
+    }
+    if (pendingImport && pendingImport.raw === raw){
+      var summary = saveSummaryText(res.save, res.exportedAt);
+      disarmImport();
+      applyImportedSave(res.save);
+      setSaveCodeStatus("✅ 匯入成功！" + summary +
+        "。關閉圖鑑後按「繼續對局」接著玩。", "ok");
+      return;
+    }
+    pendingImport = { raw: raw };
+    el("importSaveBtn").textContent = "確定匯入？會覆蓋目前進度";
+    el("importSaveBtn").classList.add("armed");
+    setSaveCodeStatus("讀到存檔：" + saveSummaryText(res.save, res.exportedAt) +
+      "。再按一次「確定匯入」就會覆蓋這台裝置目前的成就與對局。", "warn");
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function(){
+      disarmImport();
+      setSaveCodeStatus("已取消匯入，目前進度沒有被更動。", "");
+    }, 15000);
+  }
+  el("importSaveBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    tryImport();
+  });
+  el("saveCodeText").addEventListener("input", function(){
+    if (pendingImport) disarmImport();
+  });
+  el("importFileBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    el("importFileInput").click();
+  });
+  el("importFileInput").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    e.target.value = ""; /* 同一個檔案可以重選 */
+    if (!f) return;
+    function onText(text){
+      var res = decodeSaveCode(text);
+      if (!res.ok){
+        disarmImport();
+        setSaveCodeStatus("❌ 檔案「" + f.name + "」：" + res.error, "err");
+        return;
+      }
+      var code = text.replace(/\s+/g, "");
+      if (code.charAt(0) === "{"){
+        try { code = JSON.parse(text).code; } catch (err) { /* 上面已驗證過 */ }
+      }
+      el("saveCodeText").value = code;
+      disarmImport();
+      tryImport(); /* 顯示摘要，再按一次確定才真的覆蓋 */
+    }
+    if (f.text){
+      f.text().then(onText, function(){
+        setSaveCodeStatus("❌ 檔案讀取失敗，請換個方式：把存檔碼貼到上面格子匯入。", "err");
+      });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function(){ onText(String(reader.result || "")); };
+      reader.onerror = function(){
+        setSaveCodeStatus("❌ 檔案讀取失敗，請換個方式：把存檔碼貼到上面格子匯入。", "err");
+      };
+      reader.readAsText(f);
+    }
   });
 
   el("myHand").addEventListener("click", function(e){
@@ -2465,7 +3517,15 @@ if (typeof module !== "undefined" && module.exports){
     parseNotation: parseNotation, countsOf: countsOf,
     genPlayerHand: genPlayerHand, dealHand: dealHand,
     doraFromIndicator: doraFromIndicator, tileName: tileName,
-    BIG_YAKU_LIST: BIG_YAKU_LIST, tileFaceSVG: tileFaceSVG
+    BIG_YAKU_LIST: BIG_YAKU_LIST, tileFaceSVG: tileFaceSVG,
+    catalogNameForYaku: catalogNameForYaku, catalogNames: catalogNames,
+    achievementProgress: achievementProgress, recordAchievements: recordAchievements,
+    encodeSaveCode: encodeSaveCode, decodeSaveCode: decodeSaveCode,
+    normalizeImportedSave: normalizeImportedSave, saveSummaryText: saveSummaryText,
+    DAILY_QUESTS: DAILY_QUESTS, DAILY_BONUS: DAILY_BONUS, todayKey: todayKey,
+    ensureDaily: ensureDaily, recordDailyProgress: recordDailyProgress,
+    dailyProgressSummary: dailyProgressSummary, walletCoins: walletCoins,
+    sanitizeDaily: sanitizeDaily, sanitizeCoins: sanitizeCoins
   };
 }
 </script>
