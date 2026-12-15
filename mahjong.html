@@ -38,6 +38,31 @@
     color: #ffd970; text-shadow: 0 0 14px rgba(255,190,60,.45);
     margin-right: auto; white-space: nowrap;
   }
+  /* 版號：遊戲中左上角常駐小字（開始畫面另有大一點的徽章） */
+  .ver-tag {
+    display: inline-block; vertical-align: 2px; margin-left: 7px; padding: 1px 8px;
+    border-radius: 999px; border: 1px solid rgba(255,217,112,.65);
+    background: rgba(255,217,112,.14); color: #ffe9ad;
+    font-family: "Noto Sans TC", sans-serif; font-size: 12px; font-weight: 900;
+    letter-spacing: 1px; text-shadow: none;
+  }
+  .ver-tag:empty { display: none; }
+  .panel .ver-badge {
+    display: inline-block; margin: 2px 0 4px; padding: 2px 14px;
+    border-radius: 999px; border: 1px solid rgba(255,217,112,.7);
+    background: rgba(255,217,112,.16); color: #ffe9ad;
+    font-size: 15px; font-weight: 900; letter-spacing: 2px;
+  }
+  .panel .ver-badge:empty { display: none; }
+  /* 版號常駐角落小字：捲動也看得到，不擋牌、不擋按鈕（點擊穿透） */
+  .ver-corner {
+    position: fixed; right: 8px; z-index: 40; pointer-events: none;
+    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 1px 8px; border-radius: 999px;
+    border: 1px solid rgba(255,217,112,.5); background: rgba(4,14,36,.82);
+    color: #ffe9ad; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+  }
+  .ver-corner:empty { display: none; }
   .chip {
     background: rgba(16,28,68,.85); border: 1px solid rgba(255,217,112,.45);
     color: #ffe9ad; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700;
@@ -814,9 +839,10 @@
 </style>
 </head>
 <body>
+<div class="ver-corner" data-game-version aria-hidden="true"></div>
 <div id="app">
   <div class="topbar">
-    <div class="brand">✦ 星盤立直麻將</div>
+    <div class="brand">✦ 星盤立直麻將<span class="ver-tag" data-game-version></span></div>
     <span class="chip" id="roundChip">東1局</span>
     <span class="chip blue" id="wallChip">餘牌 36</span>
     <button class="iconbtn yaku-btn" id="yakuBtn">★ 大牌圖鑑</button>
@@ -871,13 +897,14 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。所有選牌狀態都有智能推薦：聽牌／一向聽時牌上方會標 ▼最推薦、★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。聽牌或立直後遊戲五倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="foot-note">操作：點一張牌選取，再點一次打出。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。聽牌或立直後遊戲五倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
 <div class="overlay show" id="startOverlay">
   <div class="panel">
     <h1>星盤立直麻將</h1>
+    <div><span class="ver-badge" data-game-version></span></div>
     <div class="sub">雙人日本麻將 ・ 超低難度 ・ 容易胡大牌</div>
     <div class="girls-row">
       <div class="g"><span id="startMyGirl"></span><div class="nm">你</div><div class="ds">星盤少女</div></div>
@@ -918,7 +945,7 @@
     <div class="rules-text">
       <b>基本（半莊制）</b>：雙人日本麻將（立直麻將），每人 13 張，輪流摸打，湊齊 4 組面子＋1 對雀頭（或七對子、國士無雙）並有役才能胡牌。一場比賽固定打 <b>8 局：東1–東4、南1–南4</b>，上方和牌桌中央會顯示目前第幾局（例如南2局）。莊家輪替：莊家胡牌或流局莊家聽牌就<b>連莊</b>（不換局、本場 +1，胡牌多 300 點×本場數），莊家換人才進下一局；南4連莊也照常續打，直到莊家換人才結算。場風前半是東、後半是南，所以<b>南場時南刻子是役牌・場風</b>。立直棒沒被胡走就帶到下一局。<b>有人點數變負（被飛）就提前結束</b>，不然打完南4結算最終點數換星塵幣。中途關掉也沒關係，自動存檔會記住半莊打到第幾局，下次接著打。<br>
       <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張；碰過的刻子摸到第四張可以<b>加槓</b>，但有被搶槓榮和的風險）。吃／碰之後這一打有<b>食替禁止</b>：不能馬上打同種牌，吃在順子一端時也不能打另一端外側的筋牌，畫面會標 ✕ 並說明。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
-      <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／默聽／取消立直、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方 ▼最推薦、★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
+      <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／默聽／取消立直、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方不管幾向聽都標 ▼最推薦（說明行推薦打哪張，▼就標在哪張，點其他牌預覽時▼仍留在推薦牌上），聽牌／一向聽再加標 ★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。已立直自動摸打時不顯示標記。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
       <b>立直</b>：門前清聽牌時可宣言（付 1000 點），之後自動摸打；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
@@ -1011,6 +1038,15 @@
    Tile types: 0-8 萬1-9, 9-17 筒1-9, 18-26 索1-9,
                27-33 東 南 西 北 白 發 中
    ============================================================ */
+/* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v6.html。 */
+var GAME_VERSION = "v6";
+function applyGameVersion(){
+  if (typeof document === "undefined") return;
+  document.title = "星盤立直麻將 " + GAME_VERSION;
+  var tags = document.querySelectorAll("[data-game-version]");
+  for (var i = 0; i < tags.length; i++) tags[i].textContent = GAME_VERSION;
+}
 var HONOR_NAMES = ["東","南","西","北","白","發","中"];
 var NUM_KANJI = ["一","二","三","四","五","六","七","八","九"];
 var SUIT_NAMES = ["萬","筒","索"];
@@ -3525,8 +3561,10 @@ function shantenName(s){
 }
 /* ============================================================
    大牌推薦引擎：▼最推薦（平衡分）／★最大牌／●最寬聽／🏆未取得成就
-   聽牌與一向聽都試算；二向聽以上不標，避免代打感。
-   預估點數含立直（門前清可立直時）與自摸，不含裏寶牌（翻開前未知）。
+   所有向聽都標▼最推薦（說明行推薦打哪張，▼就標在哪張，兩邊一致）；
+   ★●🏆要靠聽牌／一向聽的點數與成就試算，二向聽以上算不出來就不亂標，
+   到一向聽／聽牌才出現。預估點數含立直（門前清可立直時）與自摸，
+   不含裏寶牌（翻開前未知）。
    ============================================================ */
 /* 情境役成就（立直／自摸等）也算未取得成就，只是加分權重最低，
    免得每條門前路線都靠它們蓋過真正的牌型成就 */
@@ -3939,17 +3977,20 @@ function analyzeDiscards(){
   G.hintCache = { key: key, list: list };
   var marks = recommendationMarks(list);
   if (marks && G.phase === "myDiscard" && !pl.riichi){
-    engLog("推薦", "▼" + tileName(marks.best.t) + " ★" + tileName(marks.biggest.t) +
-      " ●" + tileName(marks.widest.t) +
+    engLog("推薦", "▼" + tileName(marks.best.t) +
+      (marks.biggest ? " ★" + tileName(marks.biggest.t) : "") +
+      (marks.widest ? " ●" + tileName(marks.widest.t) : "") +
       (marks.trophy.length ? " 🏆" + marks.trophy.map(tileName).join("・") : "") +
-      "｜前幾名：" + list.filter(function(a){ return a.shanten <= 1 && !a.forbidden; }).slice(0, 4)
+      "｜前幾名：" + list.filter(function(a){ return !a.forbidden; }).slice(0, 4)
         .map(function(a){
           return "打" + tileName(a.t) + "(" + shantenName(a.shanten) +
             " 分" + Math.round(a.score) + "=期望" + Math.round(a.evScore) +
             "+🏆" + Math.round(a.trophyBonusScore) +
             "+任務" + Math.round(a.taskBonus) +
             "-扣" + Math.round(a.penalty) +
-            " 最高" + (a.maxPts ? fmtScore(a.maxPts) + "點/" + hanLabelOf(a) : "無役") +
+            (a.shanten > 1
+              ? " 進張" + a.ukeireTypes.length + "種約" + a.ukeireCount + "枚"
+              : " 最高" + (a.maxPts ? fmtScore(a.maxPts) + "點/" + hanLabelOf(a) : "無役")) +
             (a.trophyNames.length ? " 🏆" + a.trophyNames.slice(0, 4).join("・") : "") +
             (a.danger.level >= 2 ? " ⚠" + a.danger.label : "") +
             (a.furiten ? " 振聽" : "") + (a.breaksBig ? " 拆大牌" : "") + ")";
@@ -3957,37 +3998,51 @@ function analyzeDiscards(){
   }
   return list;
 }
-/* 三種標記＋🏆：同一張牌可疊多個；二向聽以上整批不標。
+/* ▼最推薦所有向聽都標；★最大牌／●最寬聽／🏆只在聽牌／一向聽
+   （有點數與成就試算）時標，二向聽以上 biggest／widest 為 null、
+   trophy 為空，不亂標。同一張牌可疊多個標記。
    opts.tenpaiOnly：立直宣言選牌時只在綠框（聽牌打法）裡標，
-   不會把 ▼ 標到不能宣告的牌上；食替牌永遠不標。 */
+   不會把 ▼ 標到不能宣告的牌上；食替牌永遠不標。
+   best 的排序和 analyzeDiscardList 的 list 排序同一把尺：
+   先聽牌／一向聽（平衡分），二向聽以上比向聽數再比進張枚數，
+   所以說明行推薦的牌和 ▼ 標的牌永遠是同一張。 */
 function recommendationMarks(list, opts){
   var pool = list.filter(function(a){
-    return !a.forbidden && a.shanten <= 1 &&
+    return !a.forbidden &&
            !(opts && opts.tenpaiOnly && a.shanten !== 0);
   });
   if (!pool.length) return null;
-  var best = pool.slice().sort(function(x, y){ return y.score - x.score; })[0];
-  var biggest = pool.slice().sort(function(x, y){
+  var nearPool = pool.filter(function(a){ return a.shanten <= 1; });
+  var best = nearPool.length
+    ? nearPool.slice().sort(function(x, y){ return y.score - x.score; })[0]
+    : pool.slice().sort(function(x, y){
+        if (x.shanten !== y.shanten) return x.shanten - y.shanten;
+        if (x.ukeireCount !== y.ukeireCount) return y.ukeireCount - x.ukeireCount;
+        return y.score - x.score;
+      })[0];
+  if (!nearPool.length)
+    return { best: best, biggest: null, widest: null, trophy: [], pool: pool };
+  var biggest = nearPool.slice().sort(function(x, y){
     if (x.maxPts !== y.maxPts) return y.maxPts - x.maxPts;
     if (x.han !== y.han) return y.han - x.han;
     return y.score - x.score;
   })[0];
-  var tenpaiPool = pool.filter(function(a){
+  var tenpaiPool = nearPool.filter(function(a){
     return a.shanten === 0 && a.widthCount > 0;
   });
-  var widest = (tenpaiPool.length ? tenpaiPool : pool).slice().sort(function(x, y){
+  var widest = (tenpaiPool.length ? tenpaiPool : nearPool).slice().sort(function(x, y){
     if (x.widthCount !== y.widthCount) return y.widthCount - x.widthCount;
     if (x.widthTypes !== y.widthTypes) return y.widthTypes - x.widthTypes;
     return y.score - x.score;
   })[0];
-  var minPoolShanten = pool.reduce(function(m, a){ return Math.min(m, a.shanten); }, 99);
-  var trophy = pool.filter(function(a){
+  var minPoolShanten = nearPool.reduce(function(m, a){ return Math.min(m, a.shanten); }, 99);
+  var trophy = nearPool.filter(function(a){
     return a.trophyNames.length > 0 &&
       (a.shanten === minPoolShanten ||
        a.t === best.t || a.t === biggest.t || a.t === widest.t);
   }).map(function(a){ return a.t; });
   /* 退向聽的役滿／地方役／自創大牌🏆路線只標評分最高的一條，免得整手都是🏆 */
-  var farTrophy = pool.filter(function(a){
+  var farTrophy = nearPool.filter(function(a){
     return a.trophyTier >= 3 && a.shanten > minPoolShanten &&
            trophy.indexOf(a.t) < 0;
   }).sort(function(x, y){ return y.score - x.score; })[0];
@@ -4707,31 +4762,42 @@ function hintHTML(){
     var headline = decision ? decision.headline : "";
     var decExtra = decision ? decision.extra : "";
     if (!marks){
-      /* 二向聽以上不標打牌記號，避免代打感；槓等決策推薦照常顯示 */
+      /* 理論上只剩全部食替禁止這種極端狀況；照常給預覽和決策推薦 */
       var preview = sel || legal[0] || list[0];
-      text = headline + describeDiscard(preview) + "。還沒到聽牌／一向聽，先往進張多的方向做牌，" +
+      text = headline + describeDiscard(preview) + "。先往進張多的方向做牌，" +
              "點牌可以預覽打出去的結果。" + decExtra + selWarn;
       if (G.players[1].riichi)
         text += "⚠" + oppShortName() + "立直中，<b>紅框</b>是危險牌，先打安全牌保命。";
       if (sel && !selWarn) text += "再點一次打出。";
     } else {
       var show = sel || marks.best;
-      var legend = '<span class="rec-legend">▼最推薦 ★最大牌 ●最寬聽 🏆未取得成就</span>';
+      /* 二向聽以上只有▼（★●🏆要等一向聽／聽牌才算得出來），圖例也只寫▼ */
+      var farOnly = !marks.biggest;
+      var legend = farOnly
+        ? '<span class="rec-legend">▼最推薦</span>'
+        : '<span class="rec-legend">▼最推薦 ★最大牌 ●最寬聽 🏆未取得成就</span>';
       var main = describeDiscard(show);
       var extras = "";
-      if (marks.biggest.t !== show.t)
+      if (farOnly)
+        extras += (decision && decision.suppressBestMark && !sel
+          ? "還沒到一向聽，先照▼建議行動；不槓的話就打上面那張，" +
+            "往進張多的方向做牌。"
+          : "還沒到一向聽，先照▼往進張多的方向做牌；") +
+          "到一向聽／聽牌會再標★最大牌、●最寬聽和🏆成就路線。";
+      if (marks.biggest && marks.biggest.t !== show.t)
         extras += "★最大牌是打「<b>" + tileName(marks.biggest.t) + "</b>」（約 " +
                   fmtScore(marks.biggest.maxPts) + " 點" +
                   (marks.biggest.trophyNames.length ? "，🏆未取得成就路線" : "") + "）。";
-      else if (show.t === marks.best.t && !sel)
+      else if (marks.biggest && show.t === marks.best.t && !sel)
         extras += "▼這張同時是★最大牌。";
-      if (marks.widest.t !== show.t)
+      if (marks.widest && marks.widest.t !== show.t)
         extras += "●最寬聽是打「<b>" + tileName(marks.widest.t) + "</b>」（" +
                   (marks.widest.shanten === 0
                     ? "聽 " + marks.widest.widthTypes + " 種剩 " + marks.widest.widthCount + " 枚"
                     : "進張 " + marks.widest.widthTypes + " 種約 " + marks.widest.widthCount + " 枚") +
                   "）。";
-      else if (show.t === marks.best.t && marks.biggest.t === show.t && !sel)
+      else if (marks.widest && marks.biggest && show.t === marks.best.t &&
+               marks.biggest.t === show.t && !sel)
         extras += "也同時是●最寬聽，三種標記全中！";
       if (sel && sel.shanten === 0 && !G.riichiArm){
         var advice = riichiAdviceText(sel);
@@ -4741,7 +4807,9 @@ function hintHTML(){
         if (show.danger.level >= 2){
           extras += (show.shanten === 0 && (show.han >= 6 || show.trophyTier >= 3)
             ? "⚠這張雖" + show.danger.label + "，但你是大牌／🏆聽牌，可以拚。"
-            : "⚠這張" + show.danger.label + "，▼評分已把放槍風險算進去。");
+            : farOnly
+              ? "⚠這張" + show.danger.label + "，對手立直中先避開紅框、打安全牌保命。"
+              : "⚠這張" + show.danger.label + "，▼評分已把放槍風險算進去。");
         } else {
           extras += "⚠" + oppShortName() + "立直中，紅框是危險牌，這張" +
                     (show.danger.label || "較安全") + "。";
@@ -4931,8 +4999,8 @@ function render(){
     if (marks){
       if (!decision || !decision.suppressBestMark)
         addMark(marks.best.t, "▼", "m-best", "最推薦");
-      addMark(marks.biggest.t, "★", "m-big", "最大牌");
-      addMark(marks.widest.t, "●", "m-wide", "最寬聽");
+      if (marks.biggest) addMark(marks.biggest.t, "★", "m-big", "最大牌");
+      if (marks.widest) addMark(marks.widest.t, "●", "m-wide", "最寬聽");
       marks.trophy.forEach(function(t){
         addMark(t, "🏆", "m-trophy", "可解鎖未取得成就");
       });
@@ -6232,7 +6300,8 @@ function initEng(){
   if (typeof document === "undefined" || engEls.panel) return;
   buildEngDOM();
   document.addEventListener("keydown", engKeydown, true);
-  engLog("工程", "頁面載入，難度=" + diffPresetName() + "（" + diffShortText() + "）");
+  engLog("工程", "星盤立直麻將 " + GAME_VERSION + " 頁面載入，難度=" +
+    diffPresetName() + "（" + diffShortText() + "）");
   if (diffPresetName() !== "簡單（正式預設）")
     engLog("工程", "注意：目前難度不是正式預設（工程設定有記住上次的調整），" +
       "按 Ctrl+Shift+E 可在難度分頁恢復預設");
@@ -6988,6 +7057,7 @@ function buildEngDOM(){
    Events & init
    ============================================================ */
 function initUI(){
+  applyGameVersion();
   muted = !!SAVE.muted;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
   updateAchChip();
@@ -7416,6 +7486,7 @@ function initUI(){
 if (typeof document !== "undefined") initUI();
 if (typeof module !== "undefined" && module.exports){
   module.exports = {
+    GAME_VERSION: GAME_VERSION,
     shanten: shanten, waitsOf: waitsOf, improvingTypes: improvingTypes,
     evaluateWin: evaluateWin, scorePoints: scorePoints,
     parseNotation: parseNotation, countsOf: countsOf,
