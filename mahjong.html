@@ -478,18 +478,24 @@
   .hand.static .tile:hover { transform: none; }
   .hand.static .tile.selected { transform: none; }
 
-  .hand .tile.selected { transform: translateY(-14px); outline: 3px solid #ffd970; outline-offset: 1px; }
+  /* v10：選取上升＝紫色框（與紅框游標、黃框推薦、綠框立直候選分開） */
+  .hand .tile.selected { transform: translateY(-14px); outline: 3px solid #c084fc; outline-offset: 1px; }
   /* v8 鍵盤游標：青色外圈亮框表示，底部基準線不動、不抬起；
      用 box-shadow 不蓋掉點選金框與危險紅框 */
   .hand .tile.kb-cursor {
     box-shadow: 0 0 0 3px #22d3ee, 0 0 14px rgba(34,211,238,.75),
                 0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
   }
-  /* v9：青色鍵盤游標框與黃色選取框重疊在同一張牌時改紅框，
-     一眼知道游標＝選取；分開時維持青框／黃框 */
-  .hand .tile.selected.kb-cursor {
-    outline: 3px solid #ff2d2d; outline-offset: 1px;
-    box-shadow: 0 0 0 3px #ff2d2d, 0 0 16px rgba(255,45,45,.85),
+  /* v10 紅框提前：A/D 游標一移到 ▼黃框推薦牌（或立直宣告的綠框候選牌）
+     立刻變紅色外框，不用先選取；黃/綠內框保留，移開恢復青框。
+     選取上升後改紫框（見下方 .selected 覆寫，排在危險/綠框之後確保紫框優先） */
+  .hand .tile.kb-cursor.kb-red {
+    outline: 3px solid #ff2d2d; outline-offset: 2px;
+    box-shadow: 0 0 0 2px rgba(255,217,112,.95), 0 0 16px rgba(255,45,45,.85),
+                0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
+  }
+  .hand .tile.tenpai-discard.kb-cursor.kb-red {
+    box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(255,45,45,.85),
                 0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
   }
   .hand .tile.drawn { margin-left: 10px; }
@@ -519,6 +525,18 @@
   .hand .tile.dim { opacity: .45; }
   .hand .tile.tenpai-discard { outline: 2px solid #4ade80; outline-offset: 1px; }
   .hand .tile.danger.tenpai-discard { outline: 3px solid #ef4444; }
+  /* v10 紫框優先於危險紅框/立直綠框：上升的牌一眼認出是選取狀態；
+     立直候選牌選取時綠色內框保留、紫色外框包住 */
+  .hand .tile.selected, .hand .tile.selected.kb-cursor {
+    outline: 3px solid #c084fc; outline-offset: 1px;
+    box-shadow: 0 0 0 2px rgba(192,132,252,.55), 0 0 16px rgba(168,85,247,.8),
+                0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
+  }
+  .hand .tile.tenpai-discard.selected {
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(168,85,247,.8),
+                0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
+  }
   .my-melds { margin-top: 2px; }
   .my-melds .meld .tile { --tw: clamp(26px, 5vw, 40px); }
   .foot-note { margin-top: 10px; font-size: 15.6px; /* v9：底部操作說明放大 1.3 倍（12px×1.3） */ color: rgba(147,180,232,.85); line-height: 1.6; }
@@ -1029,8 +1047,8 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="key-legend" aria-hidden="true">⌨ <b>A/D</b> 左右・<b>W/S</b> 上下・<b>空白</b> 確認・<b>X</b> 立直・<b>S</b> 胡・<b>Q</b> 吃 <b>W</b> 碰 <b>E</b> 槓・<b>R</b> 跳過・<b>F</b> 全文・<b>G</b> 鍵盤說明</div>
-    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標與黃色選取框重疊時變紅框）、W/S 上下切換牌面與按鈕列（W 上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡、W 碰只在對手打牌決策時，時機錯開不衝突）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、W 碰、E 槓、R 跳過/取消、F 說明全文、G 鍵盤說明。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="key-legend" aria-hidden="true">⌨ <b>A/D</b>左右・<b>W/S</b>上下・<b>空白</b>確認・<b>X</b>立直・<b>S</b>胡・<b>Q</b>吃 <b>Z</b>碰 <b>E</b>槓・<b>C</b>取消選取・<b>R</b>跳過・<b>F</b>全文・<b>G</b>說明</div>
+    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取）、空白選取後牌上升變紫框，再按空白打出；C 取消選取（牌下降、紫框消失），A/D 移開游標也會自動下降取消，滑鼠點已上升的牌同樣取消不打出（手機觸控點兩下打出照舊）。W/S 上下切換牌面與按鈕列（W 只上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白直接確認黃色主按鈕進下一局）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 說明全文、G 鍵盤說明。每局開局畫面會自動捲到手牌底線貼齊螢幕下方，操作說明留在畫面外。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
@@ -1100,7 +1118,7 @@
       <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張；碰過的刻子摸到第四張可以<b>加槓</b>，但有被搶槓榮和的風險）。吃／碰之後這一打有<b>食替禁止</b>：不能馬上打同種牌，吃在順子一端時也不能打另一端外側的筋牌，畫面會標 ✕ 並說明。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
       <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／取消立直手動打、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方不管幾向聽都標 ▼最推薦（說明行推薦打哪張，▼就標在哪張，點其他牌預覽時▼仍留在推薦牌上），聽牌／一向聽再加標 ★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。已立直自動摸打時不顯示標記。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
       <b>立直</b>：門前清聽牌時可宣言（付 1000 點），<b>只有立直後才五倍加速自動摸打</b>；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。聽牌也可以不立直：按「取消立直」就手動打牌、正常速度，保留改聽和防守的彈性，之後摸到好牌隨時可以再立直。吃碰過的副露聽牌不能立直，一樣手動打。立直按鈕固定在摸牌正上方，其他動作按鈕從它左邊往左排。<br>
-      <b>左手鍵盤</b>：A／D 左右移游標（青框，一開始停在 ▼ 推薦牌，底部基準線不動；青框與黃色選取框重疊時變紅框）、W／S 上下切換（W 上移到按鈕列、S 下移回牌面；能胡時 S 優先直接胡，W 碰只在對手打牌決策時，不衝突）、空白／Enter 確認（選取／打出跟滑鼠點兩下一致，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走）、X 立直、S 胡牌（榮和／自摸；不能胡時是下移回牌面）、Q 吃、W 碰、E 槓（多種吃法／多槓時 A／D 選、空白確認）、R 跳過／取消、F 說明全文開關、G 鍵盤說明開關。其他動作鍵不能用時按了也安靜沒反應；打字輸入（存檔碼、密碼）時快捷鍵停用；立直自動摸打時動作鍵無效。按鈕上會標鍵位，手牌下方有一行圖例（手機隱藏）。<br>
+      <b>左手鍵盤</b>：A／D 左右移游標（青框，一開始停在 ▼ 推薦牌，底部基準線不動；游標一移到 ▼ 黃框推薦牌、或立直宣告選牌的綠框候選牌，立刻變紅框，不用先選取，移開恢復）、空白選取後牌上升變紫色框，再按空白打出；C 取消選取（牌下降回到沒選取），A／D 移開游標自動下降取消，滑鼠點已上升的牌也取消不打出（手機觸控點兩下打出照舊）。W／S 上下切換（W 只上移到按鈕列、S 下移回牌面；能胡時 S 優先直接胡）、空白／Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白／Enter 直接確認黃色主按鈕進下一局／新半莊）、X 立直、S 胡牌（榮和／自摸；不能胡時是下移回牌面）、Q 吃、Z 碰、E 槓（多種吃法／多槓時 A／D 選、空白確認）、C 取消選取、R 跳過／取消、F 說明全文開關、G 鍵盤說明開關。每局開局畫面自動捲動，手牌底線貼齊螢幕下方、操作說明留在畫面外，要看再往下捲。其他動作鍵不能用時按了也安靜沒反應；打字輸入（存檔碼、密碼）時快捷鍵停用；立直自動摸打時動作鍵無效。按鈕上會標鍵位，手牌下方有一行圖例（手機隱藏）。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
       <b>役種</b>：立直、一發、門前清自摸、平和、斷么九、一盃口、二盃口、役牌、三色同順／同刻、一氣通貫、混全帶么九、純全帶么九、七對子、對對和、三暗刻、混老頭、小三元、混一色、清一色、海底／河底、嶺上開花，以及役滿（國士無雙、四暗刻、大三元、字一色、清老頭、綠一色、九蓮寶燈、小／大四喜、四槓子、天和、地和）。<br>
@@ -1133,7 +1151,7 @@
         <span class="sw-title">⚠ 清除瀏覽資料 ＝ 存檔全部洗掉</span>
         自動存檔只在這台裝置的瀏覽器裡，清掉網站資料／Cookie 後，成就、星塵幣、每日任務、收集冊、對局全部歸零，救不回來。<b>一定要手動保存：</b>產生匯出碼後，複製到備忘錄或下載 .json 自己留著；進度有更新（拿到錢、解鎖成就）就要重新匯出一次。
       </div>
-      <div class="sub" style="font-size:12.5px">把成就＋星塵幣＋每日任務＋收集冊＋對局加密成一串存檔碼；換手機或清完資料後，貼上存檔碼（或選 .json 檔）就能還原，錢也跟著過去。手機瀏覽器也能用。</div>
+      <div class="sub" style="font-size:12.5px">把成就＋星塵幣＋每日任務＋收集冊＋對局加密成一串存檔碼；換手機或清完資料後，貼上存檔碼（或選 .json 檔）就能還原，錢也跟著過去。手機瀏覽器也能用。電腦 Chrome 存檔/讀檔會記住同一個資料夾：第一次選好你的存檔資料夾，之後存和讀都自動開在那裡，不用再到下載資料夾找。</div>
       <textarea id="saveCodeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="按「產生匯出碼」這裡會出現你的存檔碼；要匯入就把存檔碼貼到這裡，再按「匯入存檔」。"></textarea>
       <div class="savecode-btns">
         <button class="savebtn" id="exportSaveBtn">📤 產生匯出碼</button>
@@ -1193,8 +1211,8 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v9.html。 */
-var GAME_VERSION = "v9";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v10.html。 */
+var GAME_VERSION = "v10";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -3040,6 +3058,26 @@ function later(fn, ms){
   var gen = G.gen;
   setTimeout(function(){ if (G && G.gen === gen) fn(); }, Math.round(ms / speedFactor()));
 }
+/* v10 開局捲動定位：每局開局（下一局/下一盤/新對局/繼續對局）強制捲動，
+   手牌底線貼齊螢幕下方（鍵盤圖例那一行留在畫面內），
+   底部操作說明留在畫面外，要看再自己往下捲；牌桌不被切掉一截。 */
+function scrollHandToScreenBottom(){
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  function doScroll(){
+    var hand = el("myHand");
+    if (!hand || !hand.getBoundingClientRect) return;
+    var legend = document.querySelector(".key-legend");
+    var reserve = 10; /* 手牌底線與螢幕底的間距 */
+    if (legend && legend.offsetHeight) reserve += legend.offsetHeight + 6;
+    var rect = hand.getBoundingClientRect();
+    var target = window.scrollY + rect.bottom - window.innerHeight + reserve;
+    if (target < 0) target = 0;
+    window.scrollTo(0, target);
+  }
+  doScroll();
+  if (window.requestAnimationFrame)
+    window.requestAnimationFrame(function(){ window.requestAnimationFrame(doScroll); });
+}
 function newMatch(){
   SAVE_CLEARED = false;
   engLog("對局", "開始新半莊（難度：" + diffPresetName() + "）");
@@ -3073,6 +3111,7 @@ function startHand(){
   sayLine(G.dealer === 1 ? "startDealer" : "start", "normal");
   mySayLine(G.dealer === 0 ? "startDealer" : "start", "normal");
   render();
+  scrollHandToScreenBottom(); /* v10：開局手牌底線貼齊螢幕下方 */
   later(function(){
     if (G.dealer === 0) playerDraw(false);
     else oppTurn();
@@ -5110,12 +5149,13 @@ function pondHTML(pIdx){
   }).join("");
 }
 /* ============================================================
-   v8/v9 左手鍵盤（右手滑鼠不離手）
-   A/D 左右移游標（青框，初始停在▼推薦牌；與黃色選取框重疊變紅框）、
-   W/S 上下切換牌面/按鈕列（W 上移、S 下移；能胡 S 優先胡、
-   W 碰只在對手打牌決策，時機錯開不衝突）、空白/Enter 確認、
+   v10 左手鍵盤（右手滑鼠不離手）
+   A/D 左右移游標（青框，初始停在▼推薦牌；一移到▼黃框推薦牌或
+   立直宣告綠框候選牌立刻紅框，不用先選取；選取上升＝紫框）、
+   W/S 上下切換牌面/按鈕列（W 只上移、S 下移；能胡 S 優先胡）、
+   空白/Enter 確認（結算畫面空白直接確認黃色主按鈕）、
    吃/碰/槓/胡決策游標初始停▼推薦按鈕（只按空白照教練走）、
-   X 立直、S 胡牌、Q 吃、W 碰、E 槓、R 跳過/取消、F 全文、G 說明。
+   X 立直、S 胡牌、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 全文、G 說明。
    KB.focus："hand"=牌面、"actions"=按鈕列；KB.actIdx=按鈕游標位置。
    ============================================================ */
 var KB = { idx: -1, stateKey: "", needReset: true, pick: null,
@@ -5128,7 +5168,8 @@ var KEY_TABLE_HTML =
   '<div class="key-row"><span class="key-cap">X</span><span>立直／取消立直</span></div>' +
   '<div class="key-row"><span class="key-cap">S</span><span>胡牌（能胡時優先直接胡）</span></div>' +
   '<div class="key-row"><span class="key-cap">Q</span><span>吃（多種吃法 A/D 選、空白確認）</span></div>' +
-  '<div class="key-row"><span class="key-cap">W</span><span>碰（對手打牌決策時）</span></div>' +
+  '<div class="key-row"><span class="key-cap">Z</span><span>碰（對手打牌決策時）</span></div>' +
+  '<div class="key-row"><span class="key-cap">C</span><span>取消選取（上升的牌下降）</span></div>' +
   '<div class="key-row"><span class="key-cap">E</span><span>槓（多種槓 A/D 選、空白確認）</span></div>' +
   '<div class="key-row"><span class="key-cap">R</span><span>跳過／取消</span></div>' +
   '<div class="key-row"><span class="key-cap">F</span><span>說明全文開／關</span></div>' +
@@ -5137,8 +5178,10 @@ var KEY_TABLE_HTML =
   '<div class="key-note">游標一開始停在 ▼ 推薦牌，連按兩下空白就照教練打；' +
   "吃／碰／槓／胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走。" +
   "可立直時按 W 上移到按鈕列（A/D 左右、空白確認），按 S 下移回牌面；" +
-  "能胡時 S 優先直接胡、不能胡時 S 才是下移，W 碰只在對手打牌決策時，時機錯開不會衝突。" +
-  "青色游標框與黃色選取框重疊在同一張牌時會變紅框。其他動作鍵不能用時按了也安靜沒反應。" +
+  "能胡時 S 優先直接胡、不能胡時 S 才是下移；W 只負責上移，碰改按 Z。" +
+  "游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取；" +
+  "空白選取後牌上升變紫框，再空白打出；C 取消選取，A/D 移開或滑鼠點上升的牌也會下降取消。" +
+  "結算畫面按空白直接確認黃色主按鈕進下一局。其他動作鍵不能用時按了也安靜沒反應。" +
   "只有立直後才五倍加速自動摸打，自動摸打時動作鍵無效；打字輸入（存檔碼、密碼）時快捷鍵停用。</div>";
 function fillKeyTables(){
   if (typeof document === "undefined") return;
@@ -5250,7 +5293,7 @@ function actionsHTML(){
   function keyHintFor(act){
     if (act === "riichi") return G.riichiArm ? "R" : "X";
     if (act === "tsumo" || act === "ron") return "S";
-    if (act === "pon") return "W";
+    if (act === "pon") return "Z"; /* v10：碰改 Z，W 只上移 */
     if (act === "pass") return "R";
     if (act.indexOf("chi:") === 0) return "Q";
     if (act === "kan" || act.indexOf("ankan:") === 0 ||
@@ -5402,10 +5445,18 @@ function render(){
   el("myHand").className = "hand" + (speedFactor() > 1 ? " static" : "");
   el("myHand").innerHTML = pl.hand.map(function(tile, idx){
     var cls = "tile" + (tile.red ? " red5" : "");
-    if (idx === G.selected) cls += " selected";
-    if (idx === KB.idx && KB.focus === "hand" && G.phase === "myDiscard" && !pl.riichi) cls += " kb-cursor";
-    if (tile.id === G.drawnId) cls += " drawn";
     var tileMarks = marksByType[tile.t] || [];
+    var isCursor = idx === KB.idx && KB.focus === "hand" &&
+                   G.phase === "myDiscard" && !pl.riichi;
+    if (idx === G.selected) cls += " selected"; /* v10：上升紫框 */
+    if (isCursor) cls += " kb-cursor";
+    /* v10 紅框提前：游標停在▼黃框推薦牌、或立直宣告綠框候選牌就紅框，
+       不用先選取；已選取上升時紫框優先，不疊紅框 */
+    if (isCursor && idx !== G.selected &&
+        (tileMarks.some(function(m){ return m.cls === "m-best"; }) ||
+         (G.riichiArm && tenpaiDiscards.indexOf(tile.t) >= 0)))
+      cls += " kb-red";
+    if (tile.id === G.drawnId) cls += " drawn";
     if (tileMarks.some(function(m){ return m.cls === "m-best"; })) cls += " recommended";
     if (highlightTypes.indexOf(tile.t) >= 0) cls += " recommended";
     if (tileMarks.some(function(m){ return m.cls === "m-forbid"; })) cls += " forbidden";
@@ -5423,8 +5474,9 @@ function render(){
     var aria = tileName(tile.t) +
       (tileMarks.length ? "（" + tileMarks.map(function(m){ return m.label; }).join("、") + "）" : "") +
       (dangerByType[tile.t] ? "（危險牌）" : "") +
-      (idx === KB.idx && KB.focus === "hand" && G.phase === "myDiscard" && !pl.riichi
-        ? (idx === G.selected ? "（鍵盤游標與選取重疊，紅框）" : "（鍵盤游標）") : "");
+      (idx === G.selected ? "（已選取上升，紫框；C 或滑鼠點一下取消）" : "") +
+      (isCursor && idx !== G.selected
+        ? (cls.indexOf("kb-red") >= 0 ? "（鍵盤游標停在推薦/候選牌，紅框）" : "（鍵盤游標）") : "");
     return '<button type="button" class="' + cls + '" data-idx="' + idx +
            '" aria-label="' + aria + '">' + marksHTML + dot + tileFaceSVG(tile) + "</button>";
   }).join("");
@@ -5453,10 +5505,11 @@ function winHandHTML(winner, tsumo, winTile){
 }
 function nextButtonHTML(){
   if (isMatchOver())
-    return '<button class="bigbtn" data-act="next">開始新半莊</button>';
+    return '<button class="bigbtn" data-act="next">開始新半莊<span class="key-hint">[空白]</span></button>';
   var label = dealerPasses() ? "下一局（" + nextRoundLabel() + "）"
                              : "下一局（" + roundLabel(G.handNo) + "・" + G.nextHonba + "本場連莊）";
-  return '<button class="bigbtn" data-act="next">' + label + "</button>";
+  return '<button class="bigbtn" data-act="next">' + label +
+         '<span class="key-hint">[空白]</span></button>'; /* v10：結算空白直接確認 */
 }
 function scoreLineHTML(){
   return '<div class="score-line">你 <b>' + fmtScore(G.scores[0]) + "</b> 點　・　" + oppShortName() + " <b>" +
@@ -6147,6 +6200,7 @@ function resumeSavedMatch(){
   if (G.lastDiscard) scanTile(G.lastDiscard.tile);
   if (maxId >= tileIdSeq) tileIdSeq = maxId + 1;
   render();
+  scrollHandToScreenBottom(); /* v10：繼續對局也定位到手牌底線 */
   /* 依存檔當下的階段接續流程 */
   var pl = G.players[0], opp = G.players[1];
   if (G.phase === "over"){
@@ -7727,6 +7781,15 @@ function initUI(){
       if (done) copied(); else manual();
     }
   });
+  /* v10 存檔/讀檔資料夾配對：桌面 Chrome 用 File System Access API，
+     showSaveFilePicker/showOpenFilePicker 共用同一個 id，
+     第一次選好資料夾後，存檔和讀檔都自動開在同一個資料夾；
+     不支援（手機等）維持下載 .json＋選檔案匯入。存檔格式不變。 */
+  var SAVE_PICKER_ID = "luciffar-mahjong-save";
+  var SAVE_FILE_TYPES = [{
+    description: "星盤立直麻將存檔",
+    accept: { "application/json": [".json"], "text/plain": [".txt"] }
+  }];
   el("downloadSaveBtn").addEventListener("click", function(){
     ensureAudio(); sndClick();
     disarmImport();
@@ -7739,20 +7802,44 @@ function initUI(){
     function pad(n){ return ("0" + n).slice(-2); }
     var name = "luciffar-mahjong-save-" + d.getFullYear() + pad(d.getMonth() + 1) +
       pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
-    try {
-      var url = URL.createObjectURL(new Blob([file], { type: "application/json" }));
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-      engLog("存檔", "已下載存檔 .json：" + name);
-      setSaveCodeStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
-        "）。請確認檔案真的有存好（到下載資料夾看一眼），這就是你的手動備份；換手機或清完資料後選這個檔案匯入。如果手機沒下載成功，改複製上面的存檔碼保存也一樣。", "ok");
-    } catch (e) {
-      setSaveCodeStatus("這個瀏覽器不支援下載檔案，請改按「複製存檔碼」保存上面的存檔碼。", "warn");
+    function fallbackDownload(){
+      try {
+        var url = URL.createObjectURL(new Blob([file], { type: "application/json" }));
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        engLog("存檔", "已下載存檔 .json：" + name);
+        setSaveCodeStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
+          "）。請確認檔案真的有存好（到下載資料夾看一眼），這就是你的手動備份；換手機或清完資料後選這個檔案匯入。如果手機沒下載成功，改複製上面的存檔碼保存也一樣。", "ok");
+      } catch (e) {
+        setSaveCodeStatus("這個瀏覽器不支援下載檔案，請改按「複製存檔碼」保存上面的存檔碼。", "warn");
+      }
+    }
+    if (typeof window !== "undefined" && window.showSaveFilePicker){
+      window.showSaveFilePicker({
+        id: SAVE_PICKER_ID, suggestedName: name, types: SAVE_FILE_TYPES
+      }).then(function(handle){
+        return handle.createWritable().then(function(writable){
+          return writable.write(file).then(function(){ return writable.close(); });
+        }).then(function(){
+          engLog("存檔", "已存檔 .json（記住資料夾）：" + handle.name);
+          setSaveCodeStatus("💾 已存好 " + handle.name + "（" +
+            saveSummaryText(SAVE, ex.exportedAt) +
+            "），就在你選的資料夾裡。下次存檔和「選 .json 檔匯入」都會自動開在同一個資料夾，不用再找。", "ok");
+        });
+      }).catch(function(err){
+        if (err && err.name === "AbortError"){
+          setSaveCodeStatus("已取消存檔，沒有寫入檔案。要備份再按一次「下載 .json」選資料夾保存。", "warn");
+        } else {
+          fallbackDownload(); /* 選擇器被擋（沙盒等）就退回一般下載 */
+        }
+      });
+    } else {
+      fallbackDownload();
     }
   });
   function tryImport(){
@@ -7791,12 +7878,27 @@ function initUI(){
   });
   el("importFileBtn").addEventListener("click", function(){
     ensureAudio(); sndClick();
-    el("importFileInput").click();
+    /* v10：與存檔共用同一 id，讀檔自動開在存檔的資料夾 */
+    if (typeof window !== "undefined" && window.showOpenFilePicker){
+      window.showOpenFilePicker({
+        id: SAVE_PICKER_ID, multiple: false, types: SAVE_FILE_TYPES
+      }).then(function(handles){
+        if (handles && handles[0])
+          return handles[0].getFile().then(handleImportFile);
+      }).catch(function(err){
+        if (err && err.name === "AbortError") return; /* 使用者取消，安靜 */
+        el("importFileInput").click(); /* 選擇器被擋就退回一般選檔案 */
+      });
+    } else {
+      el("importFileInput").click();
+    }
   });
   el("importFileInput").addEventListener("change", function(e){
     var f = e.target.files && e.target.files[0];
     e.target.value = ""; /* 同一個檔案可以重選 */
-    if (!f) return;
+    if (f) handleImportFile(f);
+  });
+  function handleImportFile(f){
     function onText(text){
       var res = decodeSaveCode(text);
       if (!res.ok){
@@ -7824,10 +7926,11 @@ function initUI(){
       };
       reader.readAsText(f);
     }
-  });
+  }
 
-  /* 選牌/打牌（滑鼠點兩下與鍵盤空白/Enter 共用同一邏輯） */
-  function pressTile(idx){
+  /* 選牌/打牌：鍵盤空白/Enter 與手機觸控點兩下＝選取後再按一次打出；
+     v10 滑鼠點已上升（紫框）的牌＝取消選取不打出（C 鍵同效） */
+  function pressTile(idx, viaMouse){
     if (!G || G.phase !== "myDiscard" || G.locked || G.players[0].riichi) return;
     if (idx < 0 || idx >= G.players[0].hand.length) return;
     KB.idx = idx; /* 滑鼠點哪張，鍵盤游標跟到哪張 */
@@ -7842,7 +7945,11 @@ function initUI(){
       render();
       return;
     }
-    if (G.selected === idx){
+    if (G.selected === idx && viaMouse){
+      G.selected = -1; /* v10：滑鼠點上升牌取消，牌下降、紫框消失 */
+      sndClick();
+      render();
+    } else if (G.selected === idx){
       discardTile(idx, G.riichiArm);
     } else {
       G.selected = idx;
@@ -7850,11 +7957,17 @@ function initUI(){
       render();
     }
   }
+  var lastPointerType = "";
+  el("myHand").addEventListener("pointerdown", function(e){
+    lastPointerType = e.pointerType || "";
+  });
   el("myHand").addEventListener("click", function(e){
     ensureAudio();
     var btn = e.target.closest("button[data-idx]");
     if (!btn) return;
-    pressTile(+btn.getAttribute("data-idx"));
+    /* 只有滑鼠點上升牌是取消；觸控（手機）點兩下打出照舊 */
+    pressTile(+btn.getAttribute("data-idx"), lastPointerType === "mouse");
+    lastPointerType = "";
   });
 
   /* 動作按鈕（滑鼠與鍵盤共用） */
@@ -7923,11 +8036,11 @@ function initUI(){
   });
 
   /* ============================================================
-     v8/v9 左手鍵盤
-     A/D 左右（牌面或按鈕間）、W/S 上下切換牌面/按鈕列、
-     空白/Enter 確認、X 立直、S 胡牌（能胡優先、不能胡=下移）、
-     Q 吃、W 碰（只在對手打牌決策，自己回合=上移）、E 槓、
-     R 跳過/取消、F 全文、G 鍵盤說明。
+     v10 左手鍵盤
+     A/D 左右（牌面或按鈕間，移開自動取消選取）、W/S 上下切換牌面/按鈕列、
+     空白/Enter 確認（結算畫面直接確認黃色主按鈕）、X 立直、
+     S 胡牌（能胡優先、不能胡=下移）、Q 吃、Z 碰、E 槓、
+     C 取消選取、R 跳過/取消、F 全文、G 鍵盤說明。
      不能用的動作鍵按了安靜沒反應（不跳提醒、不出聲）；
      打字輸入/浮層/工程模式時停用；立直自動摸打時動作鍵無效。
      ============================================================ */
@@ -7988,6 +8101,15 @@ function initUI(){
       if (keyOpen) closeKeyHelp(); else openKeyHelp();
       return;
     }
+    /* v10 結算畫面：空白/Enter 直接確認黃色主按鈕（下一局/開始新半莊），不用滑鼠 */
+    if (el("resultOverlay").classList.contains("show")){
+      if ((key === " " || key === "Enter") && !e.repeat){
+        e.preventDefault();
+        var nextBtn = el("resultOverlay").querySelector("button[data-act='next']");
+        if (nextBtn) nextBtn.click();
+      } else if (key === " ") e.preventDefault();
+      return;
+    }
     if (hintOpen || keyOpen || otherOverlay) return;
     if (!G || !G.players || G.locked) return;
     /* 立直自動摸打：動作鍵無效（空白只防捲頁） */
@@ -8013,6 +8135,8 @@ function initUI(){
         if (!n) return;
         KB.idx = KB.idx < 0 ? (dir > 0 ? 0 : n - 1)
                              : (KB.idx + dir + n) % n;
+        /* v10：A/D 移開游標，上升的牌自動下降取消選取 */
+        if (G.selected >= 0 && G.selected !== KB.idx) G.selected = -1;
         render();
       }
       return;
@@ -8060,13 +8184,27 @@ function initUI(){
       }));
       return;
     }
-    if (k === "w"){
-      /* v9：W 碰只在對手打牌決策；自己回合 W=游標上移到按鈕列
-         （立直/槓等，初始停▼推薦、沒有▼停立直），不衝突 */
+    if (k === "z"){
+      /* v10：碰直達鍵改 Z（W 只剩游標上移，不再一人分飾兩角） */
       if (kbEnabledActs().indexOf("pon") >= 0){
         ensureAudio(); doAction("pon");
-      } else if (G.phase === "myDiscard" && !G.players[0].riichi &&
-                 KB.focus === "hand"){
+      }
+      return;
+    }
+    if (k === "c"){
+      /* v10：C 取消選取，上升的牌下降、紫框消失、回到沒選取 */
+      if (G.phase === "myDiscard" && G.selected >= 0){
+        ensureAudio(); sndClick();
+        G.selected = -1;
+        render();
+      }
+      return;
+    }
+    if (k === "w"){
+      /* v10：W 只負責游標上移到按鈕列（立直/槓等，初始停▼推薦、
+         沒有▼停立直）；碰改按 Z */
+      if (G.phase === "myDiscard" && !G.players[0].riichi &&
+          KB.focus === "hand"){
         var upActs = kbActionActs();
         if (upActs.length){
           ensureAudio(); sndClick();
@@ -8096,6 +8234,7 @@ function initUI(){
   });
 
   el("resultOverlay").addEventListener("click", function(e){
+    if (!el("resultOverlay").classList.contains("show")) return; /* 防空白連觸兩次 */
     var btn = e.target.closest("button[data-act='next']");
     if (!btn) return;
     ensureAudio(); sndClick();
