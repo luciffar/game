@@ -1262,8 +1262,8 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v13.html。 */
-var GAME_VERSION = "v13";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v14.html。 */
+var GAME_VERSION = "v14";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -3471,7 +3471,7 @@ function discardTile(idx, declareRiichi){
     }
   }
   if (!G.wall.length){ later(endRyuukyoku, 650); return; }
-  later(oppTurn, 720);
+  later(oppTurn, 350);
 }
 
 function oppDiscardChoice(){
@@ -3657,7 +3657,7 @@ function oppTurn(){
     render();
     if (!justDeclared && Math.random() < 0.35) maybeChatter(); /* 對手打牌時碎碎念 */
     later(afterOppDiscard, 620);
-  }, 680);
+  }, 350);
 }
 
 function afterOppDiscard(){
@@ -6480,7 +6480,7 @@ function resumeSavedMatch(){
         ? winEvalFor(1, tile.t, false, tile) : null;
       if (ronEv) later(function(){ endHandWin(1, false, ronEv, tile); }, 650);
       else if (!G.wall.length) later(endRyuukyoku, 650);
-      else later(oppTurn, 720);
+      else later(oppTurn, 350);
     } else {
       later(oppTurn, 650);
     }
