@@ -69,6 +69,12 @@
     white-space: nowrap;
   }
   .chip.blue { border-color: rgba(120,180,255,.5); color: #bcd8ff; }
+  /* v12 本場鎖定難度徽章（頂欄常駐，牌桌中央也同步顯示） */
+  .chip.diff {
+    background: linear-gradient(180deg, rgba(146,96,10,.95), rgba(124,74,0,.95));
+    border: 2px solid #ffd970; color: #fff7e0; font-size: 14px; font-weight: 900;
+    letter-spacing: 1px; box-shadow: 0 2px 10px rgba(245,179,1,.35);
+  }
   .iconbtn {
     min-width: 40px; min-height: 40px; border-radius: 12px; cursor: pointer;
     background: rgba(16,28,68,.85); border: 1px solid rgba(140,175,255,.45);
@@ -721,8 +727,23 @@
   }
   .diff-btn.on .dr { color: #7c4a03; }
   .diff-btn:active { transform: scale(.96); }
-  .diff-note { margin-top: 9px; font-size: 12.5px; line-height: 1.65; color: #bcd2ff; }
+  .diff-note { margin-top: 9px; font-size: 14.5px; line-height: 1.7; color: #dbe8ff; }
   .diff-note b { color: #ffe9ad; }
+  /* v12 鎖定提示放大：進行中半莊的鎖定難度一眼看懂，不再是小字 */
+  .diff-note.locked {
+    padding: 10px 12px; border-radius: 12px; text-align: left;
+    background: rgba(127,29,29,.5); border: 2px solid rgba(248,113,113,.8); color: #fff1f2;
+  }
+  .diff-note .diff-locked-big { font-size: 18px; font-weight: 900; color: #fde68a; letter-spacing: 1px; }
+  #startBtn { max-width: 100%; white-space: normal; line-height: 1.4; }
+  #startBtn.long-label { font-size: 18px; letter-spacing: 1px; padding-left: 26px; padding-right: 26px; }
+  #newMatchBtn { max-width: 100%; white-space: normal; line-height: 1.45; }
+  /* v12 所選難度≠鎖定難度時，新半莊按鈕醒目化，跟繼續對局區分 */
+  #newMatchBtn.diff-mismatch {
+    min-height: 52px; padding: 10px 22px; font-size: 17px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(180deg, #fda4af, #e11d48); border: 2px solid #ffe4e6; color: #fff;
+    box-shadow: 0 4px 0 #881337, 0 10px 24px rgba(0,0,0,.45); border-radius: 16px;
+  }
   /* 清除瀏覽資料警告：自動存檔不算備份，一定要手動保存存檔碼 */
   .save-warning {
     margin: 14px auto 4px; max-width: 520px; padding: 12px 14px; border-radius: 14px; text-align: left;
@@ -1019,6 +1040,7 @@
     <div class="brand">✦ 星盤立直麻將<span class="ver-tag" data-game-version></span></div>
     <span class="chip" id="roundChip">東1局</span>
     <span class="chip blue" id="wallChip">餘牌 36</span>
+    <span class="chip diff" id="diffChip" title="本場半莊鎖定的難度與星塵幣倍率（進行中改選只對下一半莊生效）">難度：簡單 ×1</span>
     <button class="iconbtn yaku-btn" id="yakuBtn">★ 大牌圖鑑</button>
     <button class="iconbtn shop-btn" id="shopBtn">🛍 收集冊</button>
     <button class="chip coin" id="coinChip" title="星塵幣錢包（點開每日任務）">🪙 0</button>
@@ -1072,7 +1094,7 @@
       <div class="my-melds" id="myMelds"></div>
     </div>
     <div class="key-legend" aria-hidden="true">⌨ <b>A/D</b>左右・<b>W/S</b>上下・<b>空白</b>確認・<b>X</b>立直・<b>S</b>胡・<b>Q</b>吃 <b>Z</b>碰 <b>E</b>槓・<b>C</b>取消選取・<b>R</b>跳過・<b>F</b>全文・<b>G</b>說明</div>
-    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取）、空白選取後牌上升變紫框，再按空白打出；C 取消選取（牌下降、紫框消失），A/D 移開游標也會自動下降取消，滑鼠點已上升的牌同樣取消不打出（手機觸控點兩下打出照舊）。W/S 上下切換牌面與按鈕列（W 只上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白直接確認黃色主按鈕進下一局）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 說明全文、G 鍵盤說明。每局開局畫面會自動捲到手牌底線貼齊螢幕下方，操作說明留在畫面外。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 × 難度倍率換星塵幣（簡單 ×1：100,000 點換 10；超簡單 ×0.5／普通 ×1.5／困難 ×2／真實日麻 ×3，不設每日上限）。難度在開始畫面自己選，半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="foot-note">操作：滑鼠／觸控點一張牌選取（牌會抬起紫框，整排牌底部不動），再點同一張打出；取消選取按 C、點別張換選取，或點手牌外空白處。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取）、空白選取後牌上升變紫框，再按空白打出；C 取消選取（牌下降、紫框消失），A/D 移開游標也會自動下降取消，滑鼠／觸控再點已上升的同一張牌就打出，取消選取按 C、點別張或點手牌外空白處。W/S 上下切換牌面與按鈕列（W 只上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白直接確認黃色主按鈕進下一局）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 說明全文、G 鍵盤說明。每局開局畫面會自動捲到手牌底線貼齊螢幕下方，操作說明留在畫面外。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 × 難度倍率換星塵幣（簡單 ×1：100,000 點換 10；超簡單 ×0.5／普通 ×1.5／困難 ×2／真實日麻 ×3，不設每日上限）。難度在開始畫面自己選，半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效，頂欄與牌桌中央常駐顯示本場鎖定難度；真實日麻是真隨機發牌（寶牌隨機翻、摸牌不偏心、對手不弱化），其餘四檔維持配好起手；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
@@ -1102,7 +1124,7 @@
       <div class="g"><span id="startOppGirl"></span><div class="nm" id="startOppName">星野小莓</div><div class="ds" id="startOppDesc">對手・打牌很隨便</div></div>
     </div>
     <div class="sub">
-      難度自己選：<b>超簡單／簡單</b>起手牌配得很好、摸牌偏向你要的牌、寶牌也多，<br>越往上越接近真實日麻，但結算星塵幣倍率越高，<br>
+      難度自己選：<b>超簡單／簡單</b>起手牌配得很好、摸牌偏向你要的牌、寶牌也多，<br>越往上越接近真實日麻，但結算星塵幣倍率越高，<br><b>真實日麻是真隨機發牌</b>（起手多半三、四向聽，寶牌隨機翻、摸牌不偏心），<br>
       聽牌時還會提示打哪張，只有立直後才五倍加速自動摸打；<br>聽牌不立直就手動打牌、正常速度，可以改聽。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
       東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
@@ -1147,14 +1169,14 @@
       <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張；碰過的刻子摸到第四張可以<b>加槓</b>，但有被搶槓榮和的風險）。吃／碰之後這一打有<b>食替禁止</b>：不能馬上打同種牌，吃在順子一端時也不能打另一端外側的筋牌，畫面會標 ✕ 並說明。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
       <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／取消立直手動打、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方不管幾向聽都標 ▼最推薦（說明行推薦打哪張，▼就標在哪張，點其他牌預覽時▼仍留在推薦牌上），聽牌／一向聽再加標 ★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。已立直自動摸打時不顯示標記。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
       <b>立直</b>：門前清聽牌時可宣言（付 1000 點），<b>只有立直後才五倍加速自動摸打</b>；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。聽牌也可以不立直：按「取消立直」就手動打牌、正常速度，保留改聽和防守的彈性，之後摸到好牌隨時可以再立直。吃碰過的副露聽牌不能立直，一樣手動打。立直按鈕固定在摸牌正上方，其他動作按鈕從它左邊往左排。<br>
-      <b>左手鍵盤</b>：A／D 左右移游標（青框，一開始停在 ▼ 推薦牌，底部基準線不動；游標一移到 ▼ 黃框推薦牌、或立直宣告選牌的綠框候選牌，立刻變紅框，不用先選取，移開恢復）、空白選取後牌上升變紫色框，再按空白打出；C 取消選取（牌下降回到沒選取），A／D 移開游標自動下降取消，滑鼠點已上升的牌也取消不打出（手機觸控點兩下打出照舊）。W／S 上下切換（W 只上移到按鈕列、S 下移回牌面；能胡時 S 優先直接胡）、空白／Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白／Enter 直接確認黃色主按鈕進下一局／新半莊）、X 立直、S 胡牌（榮和／自摸；不能胡時是下移回牌面）、Q 吃、Z 碰、E 槓（多種吃法／多槓時 A／D 選、空白確認）、C 取消選取、R 跳過／取消、F 說明全文開關、G 鍵盤說明開關。每局開局畫面自動捲動，手牌底線貼齊螢幕下方、操作說明留在畫面外，要看再往下捲。其他動作鍵不能用時按了也安靜沒反應；打字輸入（存檔碼、密碼）時快捷鍵停用；立直自動摸打時動作鍵無效。按鈕上會標鍵位，手牌下方有一行圖例（手機隱藏）。<br>
+      <b>左手鍵盤</b>：A／D 左右移游標（青框，一開始停在 ▼ 推薦牌，底部基準線不動；游標一移到 ▼ 黃框推薦牌、或立直宣告選牌的綠框候選牌，立刻變紅框，不用先選取，移開恢復）、空白選取後牌上升變紫色框，再按空白打出；C 取消選取（牌下降回到沒選取），A／D 移開游標自動下降取消，滑鼠／觸控再點已上升的同一張牌就打出，取消選取按 C、點別張或點手牌外空白處。W／S 上下切換（W 只上移到按鈕列、S 下移回牌面；能胡時 S 優先直接胡）、空白／Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白／Enter 直接確認黃色主按鈕進下一局／新半莊）、X 立直、S 胡牌（榮和／自摸；不能胡時是下移回牌面）、Q 吃、Z 碰、E 槓（多種吃法／多槓時 A／D 選、空白確認）、C 取消選取、R 跳過／取消、F 說明全文開關、G 鍵盤說明開關。每局開局畫面自動捲動，手牌底線貼齊螢幕下方、操作說明留在畫面外，要看再往下捲。其他動作鍵不能用時按了也安靜沒反應；打字輸入（存檔碼、密碼）時快捷鍵停用；立直自動摸打時動作鍵無效。按鈕上會標鍵位，手牌下方有一行圖例（手機隱藏）。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
       <b>役種</b>：立直、一發、門前清自摸、平和、斷么九、一盃口、二盃口、役牌、三色同順／同刻、一氣通貫、混全帶么九、純全帶么九、七對子、對對和、三暗刻、混老頭、小三元、混一色、清一色、海底／河底、嶺上開花，以及役滿（國士無雙、四暗刻、大三元、字一色、清老頭、綠一色、九蓮寶燈、小／大四喜、四槓子、天和、地和）。<br>
       <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
       <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
-      <b>五檔難度自己選</b>（開始畫面，預設「簡單」）：超簡單／簡單／普通／困難／真實日麻，越難起手越普通、摸牌越不偏心、對手越會防守和立直，但半莊結算星塵幣倍率越高（×0.5／×1／×1.5／×2／×3）。半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效；成就圖鑑各難度照常解鎖，每日任務獎勵不套倍率。簡單以下你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
+      <b>五檔難度自己選</b>（開始畫面，預設「簡單」）：超簡單／簡單／普通／困難／真實日麻，越難起手越普通、摸牌越不偏心、對手越會防守和立直，但半莊結算星塵幣倍率越高（×0.5／×1／×1.5／×2／×3）。半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效，遊戲畫面頂欄與牌桌中央會常駐顯示本場鎖定難度（例如「難度：真實日麻 ×3」）；開始畫面有進行中半莊時，「繼續對局」會註明鎖定難度，想換難度要按「重新開始新半莊（用所選難度）」。成就圖鑑各難度照常解鎖，每日任務獎勵不套倍率。<b>真實日麻是真隨機</b>：你和對手都從牌山隨機發 13 張（起手多半三、四向聽，偶爾才好）、寶牌指示隨機翻（不保證命中你的手牌，可能 0 張寶牌）、牌山不種進張與寶牌、摸牌偏向 0、對手不被弱化（不強制爛起手、不避開寶牌、聽牌照常摸牌、進張不被換掉，只保留角色個性的放槍／立直／防守倍率差異）。其餘四檔簡單以下你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
       <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但在超簡單／簡單難度下依然很好打（高難度就看你選的檔位）。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
       <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 × 難度倍率換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
@@ -1240,8 +1262,8 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v11.html。 */
-var GAME_VERSION = "v11";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v13.html。 */
+var GAME_VERSION = "v13";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -2409,7 +2431,9 @@ var DIFF_PRESETS = [
     diff: { tenpaiStart: 2, iishantenStart: 12, tenho: 0, theme: 35, drawBias: 18,
             doraCount: 1, giftRate: 25, oppRiichiRate: 200, oppDefense: 65 } },
   { id: "real", name: "真實日麻", short: "真實日麻", coin: 3,
-    diff: { tenpaiStart: 0, iishantenStart: 5, tenho: 0, theme: 10, drawBias: 5,
+    /* v12 真隨機：不配牌（起手/主題/天胡參數不作用）、摸牌偏向 0；
+       只保留寶牌指示張數與對手放槍/立直/防守倍率 */
+    diff: { tenpaiStart: 0, iishantenStart: 0, tenho: 0, theme: 0, drawBias: 0,
             doraCount: 1, giftRate: 10, oppRiichiRate: 230, oppDefense: 85 } }
 ];
 var ENG_THEME_NAMES = {
@@ -2511,6 +2535,34 @@ function diffCoinRate(id){
   return p ? p.coin : 1; /* 工程自訂難度結算倍率 ×1 */
 }
 function coinRateText(r){ return "×" + r; }
+function diffLabelById(id, rate){
+  var r = (isFinite(+rate) && +rate > 0) ? +rate : diffCoinRate(id);
+  return diffShortName(id || "easy") + " " + coinRateText(r);
+}
+/* 本場半莊鎖定難度標籤（徽章/中央面板/開始畫面共用） */
+function lockedDiffLabel(){
+  if (typeof G !== "undefined" && G && (G.diffId || G.diffCoin))
+    return diffLabelById(G.diffId || "easy", G.diffCoin);
+  if (typeof SAVE !== "undefined" && SAVE && SAVE.match)
+    return diffLabelById(SAVE.match.diffId || "easy", SAVE.match.diffCoin);
+  return diffLabelById(typeof SAVE !== "undefined" && SAVE ? SAVE.diffId : "easy");
+}
+/* v12 真實日麻真隨機開關：以本場半莊鎖定為準（G.realRandom，
+   工程模式套用其他預設可切換測試）；滑桿微調不關掉真隨機。
+   還沒開局時看目前 DIFF 是否為真實日麻預設。 */
+function isRealRandomMode(){
+  if (typeof G !== "undefined" && G && typeof G.realRandom === "boolean")
+    return G.realRandom;
+  if (typeof G !== "undefined" && G && G.diffId)
+    return G.diffId === "real";
+  return currentDiffPresetId() === "real";
+}
+/* 工程指定下一局（主題/起手有指定）優先於真隨機，測試工具照常用 */
+function engPendingForcesDeal(){
+  var p = ENG.pending;
+  return !!(p && ((p.theme && p.theme !== "random") ||
+                  (p.start && p.start !== "random")));
+}
 /* 半莊結算換幣：最終點數 ÷10,000 無條件捨去 × 難度倍率，再無條件捨去；
    低於起始 25,000 或被飛換 0 */
 function matchCoinReward(finalScore, rate){
@@ -2534,6 +2586,8 @@ function diffSummaryText(){
   });
   lines.push("星塵幣結算倍率：" + coinRateText(diffCoinRate(currentDiffPresetId())) +
              "（玩家選擇：" + diffShortName(typeof SAVE !== "undefined" ? SAVE.diffId : null) + "）");
+  if (isRealRandomMode())
+    lines.push("真實日麻真隨機：雙方隨機發13張、寶牌隨機翻、牌山不種牌、摸牌偏向0、對手不弱化（起手/主題/天胡/摸牌偏向滑桿不作用；工程指定下一局仍優先）");
   var eff = engEffective();
   lines.push("目前對手 " + oppName() + " 實際放槍率 " + engPct(eff.gift) +
              "、實際立直率 " + engPct(eff.riichi));
@@ -2546,8 +2600,8 @@ function engEffective(){
   return {
     gift: Math.min(0.95, ai.gift * DIFF.giftRate / 100),
     riichi: Math.min(0.95, ai.riichi * DIFF.oppRiichiRate / 100),
-    winDraw: DIFF.drawBias * 0.003,
-    winDrawRiichi: Math.min(0.95, DIFF.drawBias * 0.006)
+    winDraw: (isRealRandomMode() ? 0 : DIFF.drawBias) * 0.003,
+    winDrawRiichi: Math.min(0.95, (isRealRandomMode() ? 0 : DIFF.drawBias) * 0.006)
   };
 }
 /* 工程訊息 log：從開頁面就記錄，開面板就看得到之前的過程 */
@@ -2830,7 +2884,51 @@ function sampleFromPool(pool, weightFn){
   return -1;
 }
 
+function freshPlayerState(hand){
+  return { hand: hand, melds: [], pond: [], riichi: false, doubleRiichi: false,
+           ippatsu: false, tempFuriten: false, riichiFuriten: false, firstDraw: true };
+}
+/* v12 真實日麻真隨機發牌：整副136張洗牌後依序發，
+   你13張、對手13張、寶牌/裏寶牌指示隨機翻、槓寶牌預留、牌山36張，
+   不配聽牌形狀、不保證寶牌命中、不種進張/寶牌、對手不強制爛牌。
+   赤五也是洗進牌堆隨機落點，不再優先給玩家。 */
+function dealHandRealRandom(){
+  var deck = [];
+  for (var t = 0; t < 34; t++)
+    for (var c = 0; c < 4; c++)
+      deck.push(mkTile(t, t < 27 && rankOf(t) === 5 && c === 0));
+  shuffle(deck);
+  function take(n){ return deck.splice(0, n); }
+  var playerTiles = take(13).sort(function(a, b){ return a.t - b.t; });
+  var oppTiles = take(13).sort(function(a, b){ return a.t - b.t; });
+  var wantDora = Math.max(0, Math.min(4, Math.floor(DIFF.doraCount) || 0));
+  var doraIndList = take(wantDora).map(function(x){ return x.t; });
+  var uraIndList = take(wantDora).map(function(x){ return x.t; });
+  var kanPairs = [];
+  for (var k = 0; k < 3; k++)
+    kanPairs.push({ ind: take(1)[0].t, ura: take(1)[0].t });
+  var wall = take(36);
+  var pShanten = shanten(countsOf(playerTiles), 0);
+  return {
+    players: [freshPlayerState(playerTiles), freshPlayerState(oppTiles)],
+    wall: wall,
+    doraInd: doraIndList, uraInd: uraIndList, kanPairs: kanPairs,
+    _theme: "realRandom", _themeName: "真隨機發牌",
+    _targetShanten: pShanten, _actualShanten: pShanten,
+    _oppShanten: shanten(countsOf(oppTiles), 0),
+    _realRandom: true,
+    phase: "idle", drawnId: null, selected: -1, riichiArm: false,
+    callOptions: null, lastDiscard: null, anyCall: false, kuikae: [],
+    rinshanDraw: false, tsumoOption: null, hintCache: null, locked: false
+  };
+}
+
 function dealHand(){
+  /* v12：真實日麻走真隨機；工程指定下一局（主題/起手）優先於隨機 */
+  if (isRealRandomMode() && !engPendingForcesDeal()){
+    ENG.pending = null; /* 隨機指定視為沒指定，照真隨機發 */
+    return dealHandRealRandom();
+  }
   var pool = new Array(34).fill(4);
   var playerTypes = genPlayerHand();
   playerTypes.forEach(function(t){ pool[t]--; });
@@ -2924,12 +3022,8 @@ function dealHand(){
   var oppTiles = oppTypes.map(function(t){ return mkTile(t, false); });
   oppTiles.sort(function(a, b){ return a.t - b.t; });
 
-  function freshPlayer(hand){
-    return { hand: hand, melds: [], pond: [], riichi: false, doubleRiichi: false,
-             ippatsu: false, tempFuriten: false, riichiFuriten: false, firstDraw: true };
-  }
   return {
-    players: [freshPlayer(playerTiles), freshPlayer(oppTiles)],
+    players: [freshPlayerState(playerTiles), freshPlayerState(oppTiles)],
     wall: wall,
     doraInd: doraIndList, uraInd: uraIndList, kanPairs: kanPairs,
     _theme: playerTypes._theme, _themeName: playerTypes._themeName,
@@ -3156,6 +3250,7 @@ function newMatch(){
   G = { scores: [25000, 25000], dealer: 0, honba: 0, handNo: 1, sticks: 0,
         wins: 0, bubble: "", myBubble: "", oppMood: "normal", myMood: "normal", gen: gen,
         diffId: lockId, diffCoin: diffCoinRate(lockId),
+        realRandom: lockId === "real", /* v12 真實日麻真隨機（跟著半莊存檔） */
         matchRewardSettled: false, matchRewardCoins: 0, matchRewardBase: 0 };
   startHand();
 }
@@ -3173,11 +3268,17 @@ function startHand(){
   }
   engLog("發牌", roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") +
     " 莊家=" + (G.dealer === 0 ? "你" : oppShortName()) +
-    " 主題=" + (dealt._themeName || "?") +
-    " 起手=" + shantenName(dealt._actualShanten) +
-    "（目標" + shantenName(dealt._targetShanten) + "）" +
+    (dealt._realRandom
+      ? " 真隨機發牌 起手=" + shantenName(dealt._actualShanten)
+      : " 主題=" + (dealt._themeName || "?") +
+        " 起手=" + shantenName(dealt._actualShanten) +
+        "（目標" + shantenName(dealt._targetShanten) + "）") +
     " 對手起手=" + shantenName(dealt._oppShanten) +
     " 寶牌=" + (doraTypesNow().map(tileName).join("・") || "無") +
+    (dealt._realRandom
+      ? "（命中你手上 " + G.players[0].hand.filter(function(x){
+          return isDoraTile(x.t); }).length + " 張）"
+      : "") +
     (dealt._actualShanten === 0 ? " 等待=" + waitsText(playerWaits()) : "") +
     " 難度=" + diffPresetName());
   sayLine(G.dealer === 1 ? "startDealer" : "start", "normal");
@@ -3197,6 +3298,33 @@ function biasedPlayerDraw(){
   var s = shanten(counts, meldCount);
   var dora = doraTypesNow();
   ENG.lastDrawReason = "隨機摸牌";
+  /* v12 真實日麻：摸牌偏向0，真隨機從牌山摸；
+     工程強制天胡仍優先（指定起手聽牌後第一摸必胡） */
+  if (isRealRandomMode()){
+    ENG.lastDrawReason = "真隨機摸牌";
+    if (ENG.forceTenho && pl.firstDraw && s === 0){
+      var fWaits = waitsOf(counts, meldCount).filter(function(t){
+        return !!winEvalFor(0, t, true, { t: t, red: false, id: 0 }, true);
+      });
+      var fTile = null;
+      for (var fi = 0; fi < fWaits.length && !fTile; fi++){
+        var inWall = G.wall.filter(function(x){ return x.t === fWaits[fi]; })[0];
+        if (inWall){ G.wall.splice(G.wall.indexOf(inWall), 1); fTile = inWall; }
+        else if (copiesInPlay(fWaits[fi]) < 4 && G.wall.length){
+          G.wall.splice(rand(G.wall.length), 1);
+          fTile = mkTile(fWaits[fi], false);
+        }
+      }
+      if (fTile){
+        ENG.forceTenho = false;
+        ENG.lastDrawReason = "工程強制天胡";
+        engLog("摸牌判定", "真實日麻真隨機中，工程強制天胡優先：摸到" +
+          tileName(fTile.t));
+        return fTile;
+      }
+    }
+    return G.wall.splice(rand(G.wall.length), 1)[0];
+  }
   if (s === 0){
     var waits = waitsOf(counts, meldCount).filter(function(t){
       return !!winEvalFor(0, t, true, { t: t, red: false, id: 0 }, true);
@@ -3457,7 +3585,11 @@ function oppTurn(){
     var counts = countsOf(opp.hand);
     var s = shanten(counts, opp.melds.length);
     var tile = null;
-    if (s === 0){
+    if (isRealRandomMode()){
+      /* v12 真實日麻：對手不弱化，聽牌照常真隨機摸（不改摸安全牌、
+         進張不被換掉）；放槍/立直/防守仍照角色倍率判定 */
+      tile = G.wall.splice(rand(G.wall.length), 1)[0];
+    } else if (s === 0){
       var waits = waitsOf(counts, opp.melds.length);
       var winInWall = G.wall.filter(function(x){ return waits.indexOf(x.t) >= 0; });
       var pOppTsumo = opp.riichi ? opponentChar().ai.tsumoRiichi : opponentChar().ai.tsumo;
@@ -3478,7 +3610,7 @@ function oppTurn(){
       tile = G.wall.splice(rand(G.wall.length), 1)[0];
       /* she often misses her improving tile */
       var c2 = counts.slice(); c2[tile.t]++;
-      if (shanten(c2, opp.melds.length) < s && Math.random() < 0.45 && G.wall.length){
+      if (!isRealRandomMode() && shanten(c2, opp.melds.length) < s && Math.random() < 0.45 && G.wall.length){
         var swap = G.wall.splice(rand(G.wall.length), 1)[0];
         G.wall.push(tile); tile = swap;
       }
@@ -5252,7 +5384,8 @@ var KEY_TABLE_HTML =
   "可立直時按 W 上移到按鈕列（A/D 左右、空白確認），按 S 下移回牌面；" +
   "能胡時 S 優先直接胡、不能胡時 S 才是下移；W 只負責上移，碰改按 Z。" +
   "游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取；" +
-  "空白選取後牌上升變紫框，再空白打出；C 取消選取，A/D 移開或滑鼠點上升的牌也會下降取消。" +
+  "空白選取後牌上升變紫框，再空白打出；滑鼠／觸控也是點一下選取、再點同一張打出。" +
+  "取消選取按 C、點別張換選取或點手牌外空白處，A/D 移開游標也會自動下降取消。" +
   "結算畫面按空白直接確認黃色主按鈕進下一局。其他動作鍵不能用時按了也安靜沒反應。" +
   "只有立直後才五倍加速自動摸打，自動摸打時動作鍵無效；打字輸入（存檔碼、密碼）時快捷鍵停用。</div>";
 function fillKeyTables(){
@@ -5438,6 +5571,8 @@ function render(){
   kbSyncState(); /* v8：決策狀態變了就清吃/槓選取、游標待重置 */
   el("roundChip").textContent = roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") + "（半莊 " + clampHandNo(G.handNo) + "/8）";
   el("wallChip").textContent = "餘牌 " + G.wall.length;
+  var diffChip = el("diffChip");
+  if (diffChip) diffChip.textContent = "難度：" + lockedDiffLabel();
   el("myScore").textContent = fmtScore(G.scores[0]);
   el("oppScore").textContent = fmtScore(G.scores[1]);
   var myW = el("myWind"), oppW = el("oppWind");
@@ -5472,6 +5607,7 @@ function render(){
     "<b>" + roundLabel(G.handNo) + "</b>" + (G.honba ? "・" + G.honba + "本場" : "") +
     "（半莊第 " + clampHandNo(G.handNo) + "/8 局）・" + turnText +
     "<br>寶牌：<b>" + doraTypesNow().map(tileName).join("・") + "</b>" +
+    "　難度：<b>" + lockedDiffLabel() + "</b>" +
     (G.sticks ? "　立直棒 ×" + G.sticks : "") +
     (G.players[0].riichi ? "　<b>你立直中</b>" : "") +
     (G.players[1].riichi ? "　<b>" + oppShortName() + "立直中</b>" : "") +
@@ -5546,7 +5682,7 @@ function render(){
     var aria = tileName(tile.t) +
       (tileMarks.length ? "（" + tileMarks.map(function(m){ return m.label; }).join("、") + "）" : "") +
       (dangerByType[tile.t] ? "（危險牌）" : "") +
-      (idx === G.selected ? "（已選取上升，紫框；C 或滑鼠點一下取消）" : "") +
+      (idx === G.selected ? "（已選取上升，紫框；再點一次打出，C 或點空白處取消）" : "") +
       (isCursor && idx !== G.selected
         ? (cls.indexOf("kb-red") >= 0 ? "（鍵盤游標停在推薦/候選牌，紅框）" : "（鍵盤游標）") : "");
     return '<button type="button" class="' + cls + '" data-idx="' + idx +
@@ -6272,6 +6408,7 @@ function resumeSavedMatch(){
   G.handNo = clampHandNo(G.handNo); /* 舊版無限局數存檔：超過南4就當南4續打 */
   G.gen = oldGen + 1 + Math.floor(Math.random() * 100000);
   G.hintCache = null;
+  if (typeof G.realRandom !== "boolean") G.realRandom = G.diffId === "real";
   G.locked = false;
   G.selected = -1;
   G.riichiArm = false;
@@ -6379,7 +6516,7 @@ function selectDifficulty(id){
   engLog("難度", "玩家選擇難度「" + preset.short + "」（星塵幣 " +
     coinRateText(preset.coin) + "）" +
     (locked ? "，目前半莊鎖定不變，下一半莊生效" : "，已套用"));
-  refreshDiffUI();
+  refreshStartOverlay(); /* v12：按鈕標籤與鎖定提示跟著所選難度更新 */
   if (typeof engEls !== "undefined" && engEls.presetName) refreshEngSliders();
 }
 function refreshDiffUI(){
@@ -6402,17 +6539,31 @@ function refreshDiffUI(){
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   }
+  note.classList.toggle("locked", hasSavedMatch());
   if (hasSavedMatch()){
     var m = SAVE.match;
-    note.innerHTML = "🔒 目前半莊鎖定「<b>" + diffShortName(m.diffId || "easy") +
-      "</b>」（星塵幣 " + coinRateText(diffCoinRate(m.diffId || "easy")) +
-      "），打完照這個倍率結算；現在改選只對<b>下一半莊</b>生效。" +
-      "<br>成就照常解鎖，每日任務獎勵不套倍率。";
+    var lockedLabel = diffLabelById(m.diffId || "easy", m.diffCoin);
+    var selId = SAVE.diffId || (m.diffId || "easy");
+    if (selId !== (m.diffId || "easy")){
+      note.innerHTML = "🔒 <span class=\"diff-locked-big\">目前半莊鎖定「" +
+        lockedLabel + "」</span><br>你現在選的是「<b>" +
+        diffLabelById(selId) + "</b>」，按「繼續對局」還是打鎖定的「" +
+        lockedLabel + "」，不會變成所選難度。" +
+        "<br>想打「" + diffLabelById(selId) + "」，要按下面紅色的「<b>重新開始新半莊（用" +
+        diffLabelById(selId) + "）</b>」。" +
+        "<br>成就照常解鎖，每日任務獎勵不套倍率。";
+    } else {
+      note.innerHTML = "🔒 <span class=\"diff-locked-big\">目前半莊鎖定「" +
+        lockedLabel + "」</span><br>打完照這個倍率結算；現在改選只對<b>下一半莊</b>生效，" +
+        "想馬上換難度要重新開始新半莊。" +
+        "<br>成就照常解鎖，每日任務獎勵不套倍率。";
+    }
   } else if (SAVE.diffId === "custom"){
     note.innerHTML = "目前是工程模式的<b>自訂</b>難度（星塵幣 ×1）。" +
       "點上面任一檔就切回五檔難度；選越難，半莊結算倍率越高。";
   } else {
     note.innerHTML = "選越難，對手越會打，但半莊結算星塵幣倍率越高。" +
+      "<br><b>真實日麻是真隨機發牌</b>：寶牌隨機翻、摸牌不偏心、對手不弱化。" +
       "<br>預設「簡單」；成就照常解鎖，每日任務獎勵不套倍率。";
   }
 }
@@ -6432,12 +6583,22 @@ function refreshStartOverlay(){
     info.innerHTML = "💾 有存檔：半莊" + roundLabel(m.handNo) + "（第 " + clampHandNo(m.handNo) + "/8 局）" + (m.honba ? "・" + m.honba + "本場" : "") +
       "　你 " + fmtScore(m.scores[0]) + " 點・" + oppShortName() + " " + fmtScore(m.scores[1]) + " 點" +
       "<br>🏆 成就收集 " + p.got + "/" + p.total + "<br>" + walletLine;
-    el("startBtn").textContent = "繼續對局";
+    /* v12：雙按鈕明示鎖定難度與所選難度，不再讓人以為選了就生效 */
+    var lockedId = m.diffId || "easy";
+    var selId2 = SAVE.diffId || lockedId;
+    el("startBtn").textContent = "繼續對局（鎖定：" +
+      diffLabelById(lockedId, m.diffCoin) + "）";
+    el("startBtn").classList.add("long-label");
+    el("newMatchBtn").textContent = "重新開始新半莊（用" +
+      diffLabelById(selId2) + "）";
+    el("newMatchBtn").classList.toggle("diff-mismatch", selId2 !== lockedId);
     el("newMatchBtn").style.display = "";
   } else {
     info.innerHTML = "🏆 成就收集 " + p.got + "/" + p.total +
       (p.complete ? "　🎉 全部湊齊！" : "") + "<br>" + walletLine;
     el("startBtn").textContent = "開始對局";
+    el("startBtn").classList.remove("long-label");
+    el("newMatchBtn").classList.remove("diff-mismatch");
     el("newMatchBtn").style.display = "none";
   }
   refreshDiffUI();
@@ -7054,8 +7215,11 @@ function updateEngEffective(){
     "</b>、實際立直率 <b>" + engPct(eff.riichi) + "</b><br>" +
     "聽牌摸胡率 <b>" + engPct(eff.winDraw) + "</b>（立直 <b>" +
     engPct(eff.winDrawRiichi) + "</b>）<br>" +
-    "天胡整體機率約 <b>" + (Math.round(DIFF.tenpaiStart * DIFF.tenho / 100 * 10) / 10) +
-    "%</b>（聽牌起手 " + DIFF.tenpaiStart + "% × 天胡 " + DIFF.tenho + "%）";
+    (isRealRandomMode()
+      ? "<b>真實日麻真隨機</b>：雙方隨機發13張、寶牌隨機翻、摸牌偏向0、對手不弱化" +
+        "（起手/主題/天胡/摸牌偏向滑桿不作用；工程指定下一局仍優先）"
+      : "天胡整體機率約 <b>" + (Math.round(DIFF.tenpaiStart * DIFF.tenho / 100 * 10) / 10) +
+        "%</b>（聽牌起手 " + DIFF.tenpaiStart + "% × 天胡 " + DIFF.tenho + "%）");
 }
 function renderEngLog(force){
   if (!engEls.logBox) return;
@@ -7233,9 +7397,10 @@ function engToolAction(act, btn){
     setDiffValues(preset.diff);
     saveEngSettings();
     SAVE.diffId = preset.id; /* 工程改預設 = 改玩家難度選擇 */
+    if (G && G.players) G.realRandom = preset.id === "real";
     persistSave();
     refreshEngSliders();
-    refreshDiffUI();
+    refreshStartOverlay();
     engLog("難度", "套用預設「" + preset.name + "」（星塵幣 " +
       coinRateText(preset.coin) + "，玩家選擇同步）：" + diffShortText());
     return;
@@ -7249,9 +7414,10 @@ function engToolAction(act, btn){
       setDiffValues(DIFF_DEFAULT);
       saveEngSettings();
       SAVE.diffId = "easy";
+      if (G && G.players) G.realRandom = false;
       persistSave();
       refreshEngSliders();
-      refreshDiffUI();
+      refreshStartOverlay();
       engLog("難度", "恢復正式預設「簡單」：" + diffShortText());
       break;
     case "copyLog":
@@ -7470,7 +7636,9 @@ function buildEngDOM(){
     '<div class="eng-btnrow" id="engPresetRow"></div>' +
     '<div class="eng-note">滑桿即時改難度：「下一局生效」的下一局發牌才套用，' +
     "「即時生效」的馬上影響對手行為與摸牌。設定存在瀏覽器另外的地方，<b>不進存檔碼</b>，" +
-    "玩家存檔不受影響。調到喜歡的手感後按「複製目前難度設定」貼給奶茶，就能寫成正式預設。</div>" +
+    "玩家存檔不受影響。調到喜歡的手感後按「複製目前難度設定」貼給奶茶，就能寫成正式預設。" +
+    "<b>真實日麻是真隨機</b>（隨機發牌/寶牌隨機翻/摸牌偏向0/對手不弱化），" +
+    "起手、主題、天胡、摸牌偏向滑桿在該檔不作用；指定下一局/強制天胡仍優先於隨機。</div>" +
     '<div id="engSliders"></div>' +
     '<div class="eng-effective" id="engEffective"></div>' +
     '<div class="eng-btnrow">' +
@@ -7623,7 +7791,7 @@ function buildEngDOM(){
     });
     input.addEventListener("change", function(){
       persistSave(); /* 玩家難度選擇（預設/自訂）跟著存 */
-      refreshDiffUI();
+      refreshStartOverlay();
       engLog("難度", f.label + " 改為 " + DIFF[f.key] + f.unit +
         "（" + f.when + "，目前預設：" + diffPresetName() +
         "，玩家選擇：" + diffShortName(SAVE.diffId) + "）");
@@ -8118,12 +8286,14 @@ function initUI(){
     }
   }
 
-  /* 選牌/打牌：鍵盤空白/Enter 與手機觸控點兩下＝選取後再按一次打出；
-     v10 滑鼠點已上升（紫框）的牌＝取消選取不打出（C 鍵同效） */
-  function pressTile(idx, viaMouse){
+  /* 選牌/打牌：滑鼠、觸控、鍵盤空白/Enter 全部同一套兩段式操作——
+     第一下選取上升紫框，第二下點同一張打出（立直宣告選牌也一樣，
+     點綠框候選牌選取、再點同一張打出宣告）。取消選取改用 C 鍵、
+     點別張換選取，或點手牌外空白處；不再有「點上升牌取消」。 */
+  function pressTile(idx){
     if (!G || G.phase !== "myDiscard" || G.locked || G.players[0].riichi) return;
     if (idx < 0 || idx >= G.players[0].hand.length) return;
-    KB.idx = idx; /* 滑鼠點哪張，鍵盤游標跟到哪張 */
+    KB.idx = idx; /* 點哪張，鍵盤游標跟到哪張 */
     KB.pick = null;
     var tileType = G.players[0].hand[idx].t;
     /* 食替牌／立直宣言的灰牌：點了只預覽原因，永遠不會誤打出去 */
@@ -8135,11 +8305,7 @@ function initUI(){
       render();
       return;
     }
-    if (G.selected === idx && viaMouse){
-      G.selected = -1; /* v10：滑鼠點上升牌取消，牌下降、紫框消失 */
-      sndClick();
-      render();
-    } else if (G.selected === idx){
+    if (G.selected === idx){
       discardTile(idx, G.riichiArm);
     } else {
       G.selected = idx;
@@ -8147,17 +8313,30 @@ function initUI(){
       render();
     }
   }
-  var lastPointerType = "";
-  el("myHand").addEventListener("pointerdown", function(e){
-    lastPointerType = e.pointerType || "";
-  });
+  function cancelTileSelection(){
+    if (!G || G.phase !== "myDiscard" || G.locked || G.players[0].riichi) return false;
+    if (G.selected < 0) return false;
+    G.selected = -1; /* 牌下降、紫框消失；立直宣告狀態本身不取消 */
+    sndClick();
+    render();
+    return true;
+  }
   el("myHand").addEventListener("click", function(e){
     ensureAudio();
     var btn = e.target.closest("button[data-idx]");
-    if (!btn) return;
-    /* 只有滑鼠點上升牌是取消；觸控（手機）點兩下打出照舊 */
-    pressTile(+btn.getAttribute("data-idx"), lastPointerType === "mouse");
-    lastPointerType = "";
+    if (!btn){ cancelTileSelection(); return; } /* 點手牌間空隙＝取消選取 */
+    pressTile(+btn.getAttribute("data-idx"));
+  });
+  /* 點手牌外空白處取消選取：按鈕、連結、輸入欄、說明欄、浮層、
+     工程面板、任務提示等可互動區域不算空白，照常執行原功能。 */
+  document.addEventListener("click", function(e){
+    if (!G || G.selected < 0) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("button, a, input, textarea, select, label, [role='button'], " +
+                  ".overlay, .eng-panel, .eng-gate, #questToast")) return;
+    ensureAudio();
+    cancelTileSelection();
   });
 
   /* 動作按鈕（滑鼠與鍵盤共用） */
@@ -8441,6 +8620,8 @@ if (typeof module !== "undefined" && module.exports){
     evaluateWin: evaluateWin, scorePoints: scorePoints,
     parseNotation: parseNotation, countsOf: countsOf,
     genPlayerHand: genPlayerHand, dealHand: dealHand,
+    dealHandRealRandom: dealHandRealRandom, isRealRandomMode: isRealRandomMode,
+    lockedDiffLabel: lockedDiffLabel, diffLabelById: diffLabelById,
     doraFromIndicator: doraFromIndicator, tileName: tileName,
     BIG_YAKU_LIST: BIG_YAKU_LIST, tileFaceSVG: tileFaceSVG,
     catalogNameForYaku: catalogNameForYaku, catalogNames: catalogNames,
