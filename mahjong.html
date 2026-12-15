@@ -699,6 +699,30 @@
   }
   .dangerbtn.armed { background: #b91c1c; color: #fff; }
   .save-info { color: #ffe9ad; font-size: 14px; font-weight: 700; line-height: 1.7; margin-top: 10px; }
+  /* v11 五檔難度選擇（開始畫面） */
+  .diff-box {
+    margin: 14px auto 4px; max-width: 540px; padding: 12px 12px 10px;
+    background: rgba(10,22,58,.65); border: 1px solid rgba(255,217,112,.45);
+    border-radius: 16px;
+  }
+  .diff-title { font-weight: 900; color: #ffd970; letter-spacing: 2px; font-size: 15px; }
+  .diff-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 10px; }
+  .diff-btn {
+    flex: 1 1 86px; max-width: 104px; min-height: 52px; padding: 6px 2px;
+    border-radius: 12px; cursor: pointer; font-family: inherit;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(140,175,255,.45);
+    color: #dbe8ff; font-size: 15px; font-weight: 900; line-height: 1.35;
+  }
+  .diff-btn .dr { display: block; font-size: 12px; font-weight: 700; color: #9fc0ff; }
+  .diff-btn.on {
+    background: linear-gradient(180deg, #ffe08a, #f5b301);
+    border-color: #fff3c4; color: #3a2400;
+    box-shadow: 0 3px 0 #92600a;
+  }
+  .diff-btn.on .dr { color: #7c4a03; }
+  .diff-btn:active { transform: scale(.96); }
+  .diff-note { margin-top: 9px; font-size: 12.5px; line-height: 1.65; color: #bcd2ff; }
+  .diff-note b { color: #ffe9ad; }
   /* 清除瀏覽資料警告：自動存檔不算備份，一定要手動保存存檔碼 */
   .save-warning {
     margin: 14px auto 4px; max-width: 520px; padding: 12px 14px; border-radius: 14px; text-align: left;
@@ -1048,7 +1072,7 @@
       <div class="my-melds" id="myMelds"></div>
     </div>
     <div class="key-legend" aria-hidden="true">⌨ <b>A/D</b>左右・<b>W/S</b>上下・<b>空白</b>確認・<b>X</b>立直・<b>S</b>胡・<b>Q</b>吃 <b>Z</b>碰 <b>E</b>槓・<b>C</b>取消選取・<b>R</b>跳過・<b>F</b>全文・<b>G</b>說明</div>
-    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取）、空白選取後牌上升變紫框，再按空白打出；C 取消選取（牌下降、紫框消失），A/D 移開游標也會自動下降取消，滑鼠點已上升的牌同樣取消不打出（手機觸控點兩下打出照舊）。W/S 上下切換牌面與按鈕列（W 只上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白直接確認黃色主按鈕進下一局）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 說明全文、G 鍵盤說明。每局開局畫面會自動捲到手牌底線貼齊螢幕下方，操作說明留在畫面外。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標一移到 ▼ 黃框推薦牌、或立直宣告的綠框候選牌，立刻變紅框，不用先選取）、空白選取後牌上升變紫框，再按空白打出；C 取消選取（牌下降、紫框消失），A/D 移開游標也會自動下降取消，滑鼠點已上升的牌同樣取消不打出（手機觸控點兩下打出照舊）。W/S 上下切換牌面與按鈕列（W 只上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走；結算畫面按空白直接確認黃色主按鈕進下一局）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、Z 碰、E 槓、C 取消選取、R 跳過/取消、F 說明全文、G 鍵盤說明。每局開局畫面會自動捲到手牌底線貼齊螢幕下方，操作說明留在畫面外。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 × 難度倍率換星塵幣（簡單 ×1：100,000 點換 10；超簡單 ×0.5／普通 ×1.5／困難 ×2／真實日麻 ×3，不設每日上限）。難度在開始畫面自己選，半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
@@ -1072,20 +1096,20 @@
   <div class="panel">
     <h1>星盤立直麻將</h1>
     <div><span class="ver-badge" data-game-version></span></div>
-    <div class="sub">雙人日本麻將 ・ 超低難度 ・ 容易胡大牌</div>
+    <div class="sub">雙人日本麻將 ・ 五檔難度自己選 ・ 容易胡大牌</div>
     <div class="girls-row">
       <div class="g"><span id="startMyGirl"></span><div class="nm">你</div><div class="ds">星盤少女</div></div>
       <div class="g"><span id="startOppGirl"></span><div class="nm" id="startOppName">星野小莓</div><div class="ds" id="startOppDesc">對手・打牌很隨便</div></div>
     </div>
     <div class="sub">
-      你的起手牌會配得很好、摸牌偏向你要的牌、寶牌也多，<br>
+      難度自己選：<b>超簡單／簡單</b>起手牌配得很好、摸牌偏向你要的牌、寶牌也多，<br>越往上越接近真實日麻，但結算星塵幣倍率越高，<br>
       聽牌時還會提示打哪張，只有立直後才五倍加速自動摸打；<br>聽牌不立直就手動打牌、正常速度，可以改聽。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
       東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
       不過亂打還是可能被對手榮和喔。<br>
       星盤少女和對手整場都會<b>碎碎念輪播台詞</b>，<br>開局、立直、放槍、胡牌、輸贏都有專屬台詞。<br>
       <b>每日任務完成送星塵幣 🪙</b>，先慢慢存起來，<br>
-      比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000</b><br>（例如 100,000 點換 10，無條件捨去，不設每日上限），<br>
+      比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000 × 難度倍率</b><br>（簡單 ×1：100,000 點換 10；真實日麻 ×3 換 30，無條件捨去，不設每日上限），<br>難度在下方自己選：超簡單 ×0.5／簡單 ×1／普通 ×1.5／困難 ×2／真實日麻 ×3，<br>
       去<b>收集冊商店</b>買入門小物（100 起，第一天就買得起）、<br>牌背、桌布和衣服（天價，慢慢存）！<br>
       <b>新角色對手開放解鎖</b>：櫻花巫女・小櫻 10,000、<br>冰藍騎士・凜 30,000、金髮大小姐・愛麗絲 50,000、<br>路西法女王・莉莉絲 100,000（鎮店之寶）。<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同！
     </div>
@@ -1097,6 +1121,11 @@
       <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
       自動存檔只存在<b>這台裝置的瀏覽器</b>裡。一旦清除瀏覽資料（網站資料／Cookie）、換手機，或用無痕模式，<b>成就、星塵幣、每日任務、收集冊和對局全部歸零，救不回來</b>。<br>
       <b>一定要手動保存存檔：</b>按下方「💾 手動匯出／匯入存檔（備份）」→「產生匯出碼」→ 複製到備忘錄，或下載 .json 檔自己留著。拿到星塵幣、解鎖成就後，也要重新匯出一次，備份才是最新的。
+    </div>
+    <div class="diff-box" id="diffBox">
+      <div class="diff-title">🎚 難度（半莊結算星塵幣倍率）</div>
+      <div class="diff-row" id="diffRow" role="group" aria-label="難度選擇"></div>
+      <div class="diff-note" id="diffNote"></div>
     </div>
     <div class="save-info" id="saveInfo" style="display:none"></div>
     <button class="bigbtn" id="startBtn">開始對局</button>
@@ -1125,13 +1154,13 @@
       <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
       <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
-      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
+      <b>五檔難度自己選</b>（開始畫面，預設「簡單」）：超簡單／簡單／普通／困難／真實日麻，越難起手越普通、摸牌越不偏心、對手越會防守和立直，但半莊結算星塵幣倍率越高（×0.5／×1／×1.5／×2／×3）。半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效；成就圖鑑各難度照常解鎖，每日任務獎勵不套倍率。簡單以下你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
-      <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但難度依然超低。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
-      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
+      <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但在超簡單／簡單難度下依然很好打（高難度就看你選的檔位）。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
+      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 × 難度倍率換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
       <b>自動存檔（不算備份！）</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。但只要<b>清除瀏覽資料（網站資料／Cookie），存檔就會全部被洗掉</b>，成就、星塵幣、每日任務、對局全部歸零，無法復原；換手機、換瀏覽器、無痕模式也讀不到。想全部重來，在圖鑑最下面按「清除存檔」。<br>
       <b>存檔碼（一定要手動保存）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋收集冊＋對局會加密成一串文字。<b>產生出來還不算保存完成</b>，一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔到本地自己留著。之後拿到星塵幣或解鎖新成就，記得重新匯出一次，舊存檔碼不會自己更新。換手機或清完資料後，貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
-      <b>點數換星塵幣</b>：一場半莊結束（打完南4，或有人被飛提前結束）時，用你的<b>最終點數 ÷ 10,000（無條件捨去）</b>換星塵幣，直接入錢包並進存檔。例如最終 100,000 點換 10、123,456 點換 12、十幾萬點一場大約換十幾枚。最終點數低於起始 25,000 點或被飛（負分）換 0，<b>不扣錢</b>。<b>不設每日上限</b>，打越多場賺越多（一場半莊約一兩分鐘，認真玩一小時大約能換好幾百枚），結算畫面會顯示換到多少。換到的錢一樣要手動匯出存檔碼保存，清除瀏覽資料會洗掉。<br>
+      <b>點數換星塵幣</b>：一場半莊結束（打完南4，或有人被飛提前結束）時，用你的<b>最終點數 ÷ 10,000（無條件捨去）× 該半莊難度倍率</b>換星塵幣，直接入錢包並進存檔。倍率：超簡單 ×0.5、簡單 ×1、普通 ×1.5、困難 ×2、真實日麻 ×3。例如最終 100,000 點，簡單換 10、普通換 15、真實日麻換 30；123,456 點簡單換 12。難度以該半莊開始時鎖定的為準，進行中改選不影響這場。最終點數低於起始 25,000 點或被飛（負分）換 0，<b>不扣錢</b>。<b>不設每日上限</b>，打越多場賺越多（一場半莊約一兩分鐘，認真玩一小時大約能換好幾百枚），結算畫面會顯示換到多少。換到的錢一樣要手動匯出存檔碼保存，清除瀏覽資料會洗掉。<br>
       <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場半莊），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、新角色對手（小櫻 10,000 起，莉莉絲 100,000 鎮店之寶）、牌背、桌布和衣服，後面價格天價（傳說級要存好幾個月），慢慢存。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
@@ -1177,7 +1206,7 @@
     <div class="wallet-box">🪙 星塵幣錢包　<span id="walletCoins">0</span></div>
     <div id="questList"></div>
     <div class="quest-remind">⚠ <b>把錢手動存檔起來！</b>星塵幣只存在這台裝置的瀏覽器裡，<b>清除瀏覽資料會把星塵幣連同成就、對局全部洗掉，歸零救不回來</b>。自動存檔不算備份：拿到錢後一定要按下面按鈕<b>匯出存檔碼</b>，複製到備忘錄或下載 .json 自己保存，錢才存得住。</div>
-    <div class="quest-preview">🏁 <b>打半莊也能賺星塵幣！</b>一場半莊（東1–南4共 8 局，有人被飛提前結束）打完時，<b>最終點數 ÷ 10,000</b>（無條件捨去）換星塵幣，例如 100,000 點換 10；低於起始 25,000 點或被飛換 0、不扣錢。<b>不設每日上限</b>，打越多賺越多！<br>🛍 <b>收集冊商店開張了！</b>入門小物只要 <b>100–150</b>（星塵髮夾、櫻花小桌墊），今天做完任務就買得起第一件！<b>牌背、桌布和衣服</b>價格天價、慢慢存才買得起傳說級。👧 <b>新角色對手開放解鎖</b>：小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不同！</div>
+    <div class="quest-preview">🏁 <b>打半莊也能賺星塵幣！</b>一場半莊（東1–南4共 8 局，有人被飛提前結束）打完時，<b>最終點數 ÷ 10,000 × 難度倍率</b>（無條件捨去）換星塵幣，例如 100,000 點簡單（×1）換 10、真實日麻（×3）換 30；低於起始 25,000 點或被飛換 0、不扣錢。<b>不設每日上限</b>，打越多賺越多！<br>🛍 <b>收集冊商店開張了！</b>入門小物只要 <b>100–150</b>（星塵髮夾、櫻花小桌墊），今天做完任務就買得起第一件！<b>牌背、桌布和衣服</b>價格天價、慢慢存才買得起傳說級。👧 <b>新角色對手開放解鎖</b>：小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不同！</div>
     <div style="text-align:center">
       <button class="bigbtn" id="questSaveBtn">💾 手動匯出存檔碼把錢存起來</button>
       <br><button class="iconbtn shop-btn" id="questShopBtn" style="margin-top:12px">🛍 去收集冊商店逛逛</button>
@@ -1189,7 +1218,7 @@
 <div class="overlay" id="shopOverlay">
   <div class="panel shop-panel">
     <h2>🛍 收集冊商店</h2>
-    <div class="sub" style="text-align:center">用星塵幣買入門小物、角色、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>👧 角色對手：小櫻 10,000・凜 30,000・愛麗絲 50,000・莉莉絲 100,000，<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同，整場碎碎念！<br>傳說級是天價（每日任務一天最多賺 150，比賽最終點數 ÷ 10,000 換幣不設上限）——慢慢存，存到就是你的！</div>
+    <div class="sub" style="text-align:center">用星塵幣買入門小物、角色、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>👧 角色對手：小櫻 10,000・凜 30,000・愛麗絲 50,000・莉莉絲 100,000，<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同，整場碎碎念！<br>傳說級是天價（每日任務一天最多賺 150，比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限，選真實日麻 ×3 賺最快）——慢慢存，存到就是你的！</div>
     <div class="wallet-box">🪙 星塵幣錢包　<span id="shopCoins">0</span></div>
     <div class="ach-progress" id="shopProgress"></div>
     <div class="shop-tabs" id="shopTabs"></div>
@@ -1206,13 +1235,13 @@
 <script>
 "use strict";
 /* ============================================================
-   星盤立直麻將 — 雙人日本麻將（超低難度）
+   星盤立直麻將 — 雙人日本麻將（五檔難度自己選）
    Tile types: 0-8 萬1-9, 9-17 筒1-9, 18-26 索1-9,
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v10.html。 */
-var GAME_VERSION = "v10";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v11.html。 */
+var GAME_VERSION = "v11";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -2367,19 +2396,19 @@ var DIFF_FIELDS = [
     desc: "你聽牌時，對手改打安全牌（避開你的等待牌）的機率" }
 ];
 var DIFF_PRESETS = [
-  { id: "superEasy", name: "超簡單（舊手感）",
+  { id: "superEasy", name: "超簡單（舊手感）", short: "超簡單", coin: 0.5,
     diff: { tenpaiStart: 85, iishantenStart: 15, tenho: 20, theme: 100, drawBias: 80,
             doraCount: 2, giftRate: 120, oppRiichiRate: 80, oppDefense: 0 } },
-  { id: "easy", name: "簡單（正式預設）",
+  { id: "easy", name: "簡單（正式預設）", short: "簡單", coin: 1,
     diff: { tenpaiStart: 10, iishantenStart: 30, tenho: 1, theme: 80, drawBias: 45,
             doraCount: 1, giftRate: 60, oppRiichiRate: 140, oppDefense: 35 } },
-  { id: "normal", name: "普通",
+  { id: "normal", name: "普通", short: "普通", coin: 1.5,
     diff: { tenpaiStart: 5, iishantenStart: 20, tenho: 0, theme: 60, drawBias: 30,
             doraCount: 1, giftRate: 40, oppRiichiRate: 170, oppDefense: 50 } },
-  { id: "hard", name: "困難",
+  { id: "hard", name: "困難", short: "困難", coin: 2,
     diff: { tenpaiStart: 2, iishantenStart: 12, tenho: 0, theme: 35, drawBias: 18,
             doraCount: 1, giftRate: 25, oppRiichiRate: 200, oppDefense: 65 } },
-  { id: "real", name: "真實日麻",
+  { id: "real", name: "真實日麻", short: "真實日麻", coin: 3,
     diff: { tenpaiStart: 0, iishantenStart: 5, tenho: 0, theme: 10, drawBias: 5,
             doraCount: 1, giftRate: 10, oppRiichiRate: 230, oppDefense: 85 } }
 ];
@@ -2453,6 +2482,41 @@ function diffPresetName(){
   }
   return "自訂";
 }
+/* v11 玩家難度選擇：SAVE.diffId 存選擇（進存檔碼），
+   半莊開始時鎖定進 G.diffId/G.diffCoin，結算倍率以鎖定值為準；
+   半莊進行中改選只改 SAVE.diffId（下一半莊生效），不動目前 DIFF */
+function diffPresetById(id){
+  for (var i = 0; i < DIFF_PRESETS.length; i++)
+    if (DIFF_PRESETS[i].id === id) return DIFF_PRESETS[i];
+  return null;
+}
+function sanitizeDiffId(v){
+  return (v === "custom" || diffPresetById(v)) ? v : null;
+}
+function currentDiffPresetId(){
+  for (var i = 0; i < DIFF_PRESETS.length; i++){
+    var d = DIFF_PRESETS[i].diff, same = true;
+    for (var j = 0; j < DIFF_FIELDS.length; j++)
+      if (DIFF[DIFF_FIELDS[j].key] !== d[DIFF_FIELDS[j].key]) { same = false; break; }
+    if (same) return DIFF_PRESETS[i].id;
+  }
+  return "custom";
+}
+function diffShortName(id){
+  var p = diffPresetById(id);
+  return p ? p.short : "自訂";
+}
+function diffCoinRate(id){
+  var p = diffPresetById(id);
+  return p ? p.coin : 1; /* 工程自訂難度結算倍率 ×1 */
+}
+function coinRateText(r){ return "×" + r; }
+/* 半莊結算換幣：最終點數 ÷10,000 無條件捨去 × 難度倍率，再無條件捨去；
+   低於起始 25,000 或被飛換 0 */
+function matchCoinReward(finalScore, rate){
+  var base = finalScore >= 25000 ? Math.floor(finalScore / 10000) : 0;
+  return { base: base, coins: Math.floor(base * rate) };
+}
 function engPct(x){ return (Math.round(x * 1000) / 10) + "%"; }
 function engTilesText(tiles){
   return tiles.map(function(x){ return tileName(typeof x === "number" ? x : x.t); }).join(" ");
@@ -2468,6 +2532,8 @@ function diffSummaryText(){
   DIFF_FIELDS.forEach(function(f){
     lines.push(f.label + "：" + DIFF[f.key] + f.unit + "（" + f.when + "）");
   });
+  lines.push("星塵幣結算倍率：" + coinRateText(diffCoinRate(currentDiffPresetId())) +
+             "（玩家選擇：" + diffShortName(typeof SAVE !== "undefined" ? SAVE.diffId : null) + "）");
   var eff = engEffective();
   lines.push("目前對手 " + oppName() + " 實際放槍率 " + engPct(eff.gift) +
              "、實際立直率 " + engPct(eff.riichi));
@@ -3080,11 +3146,17 @@ function scrollHandToScreenBottom(){
 }
 function newMatch(){
   SAVE_CLEARED = false;
-  engLog("對局", "開始新半莊（難度：" + diffPresetName() + "）");
+  /* v11：開新半莊才套用玩家選的難度，並鎖定這場的難度與結算倍率 */
+  var preset = diffPresetById(SAVE.diffId);
+  if (preset){ setDiffValues(preset.diff); saveEngSettings(); }
+  var lockId = preset ? preset.id : "custom";
+  engLog("對局", "開始新半莊（難度：" + diffPresetName() +
+         "，星塵幣結算倍率 " + coinRateText(diffCoinRate(lockId)) + "）");
   var gen = (G && G.gen ? G.gen : 0) + 1;
   G = { scores: [25000, 25000], dealer: 0, honba: 0, handNo: 1, sticks: 0,
         wins: 0, bubble: "", myBubble: "", oppMood: "normal", myMood: "normal", gen: gen,
-        matchRewardSettled: false, matchRewardCoins: 0 };
+        diffId: lockId, diffCoin: diffCoinRate(lockId),
+        matchRewardSettled: false, matchRewardCoins: 0, matchRewardBase: 0 };
   startHand();
 }
 function startHand(){
@@ -5543,16 +5615,19 @@ function questRewardsHTML(){
 function matchRewardHTML(){
   if (!LAST_MATCH_REWARD) return "";
   var r = LAST_MATCH_REWARD;
+  var diffLine = "🎚 本場難度 <b>" + r.diffName + "</b>（星塵幣倍率 " +
+                 coinRateText(r.rate) + "）<br>";
   if (r.coins > 0)
-    return '<div class="quest-reward-box">🏁 半莊結束結算：你的最終點數 <b>' +
-      fmtScore(r.finalScore) + " 點</b> ÷ 10,000（無條件捨去）" +
+    return '<div class="quest-reward-box">🏁 半莊結束結算：<br>' + diffLine +
+      "你的最終點數 <b>" + fmtScore(r.finalScore) + " 點</b> ÷ 10,000 = " +
+      r.base + "（無條件捨去）× " + r.rate +
       "<br>🪙 星塵幣 +" + r.coins + " 入帳！錢包餘額 🪙 " + fmtScore(walletCoins()) +
-      "<br>點數換星塵幣不設每日上限，打越多場賺越多！" +
+      "<br>點數換星塵幣不設每日上限，選越難倍率越高，打越多場賺越多！" +
       "<br>⚠ 清除瀏覽資料會把存檔全部洗掉！一定要手動匯出存檔碼保存，錢才不會歸零！</div>";
-  return '<div class="quest-reward-box">🏁 半莊結束結算：你的最終點數 <b>' +
-    fmtScore(r.finalScore) + " 點</b>，低於起始 25,000 點" +
+  return '<div class="quest-reward-box">🏁 半莊結束結算：<br>' + diffLine +
+    "你的最終點數 <b>" + fmtScore(r.finalScore) + " 點</b>，低於起始 25,000 點" +
     "<br>這場換 🪙 星塵幣 +0，不扣錢。" +
-    "<br>下一場半莊多胡大牌，把最終點數衝高（例如 100,000 點換 10），不設每日上限！</div>";
+    "<br>下一場半莊多胡大牌，把最終點數衝高（例如 100,000 點簡單 ×1 換 10、真實日麻 ×3 換 30），不設每日上限！</div>";
 }
 function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   var title = winner === 0 ? (tsumo ? "自摸！" : "榮和！")
@@ -5939,7 +6014,7 @@ var DAILY_QUESTS = [
   { id: "bigwin", icon: "★",  name: "胡 4 番以上 1 次",        target: 1, reward: 30,
     desc: "胡一次 4 番以上的大牌（役滿也算）。" },
   { id: "match",  icon: "🏁", name: "打完一場半莊",            target: 1, reward: 50,
-    desc: "打完一場半莊（東1–南4共 8 局，有人被飛會提前結束）。半莊結束還會用最終點數 ÷ 10,000 換星塵幣（不設每日上限）。" }
+    desc: "打完一場半莊（東1–南4共 8 局，有人被飛會提前結束）。半莊結束還會用最終點數 ÷ 10,000 × 難度倍率換星塵幣（不設每日上限；任務獎勵本身不套倍率）。" }
 ];
 var DAILY_BONUS = 20; /* 今日任務全部完成的額外獎勵 */
 function todayKey(d){
@@ -5965,7 +6040,7 @@ function sanitizeDaily(raw){
 }
 function emptySave(){
   return { v: 1, ach: {}, match: null, muted: false, coins: 0, daily: freshDaily(),
-           shop: freshShop() };
+           shop: freshShop(), diffId: "easy" }; /* v11 玩家難度選擇，預設簡單 */
 }
 function loadSave(){
   try {
@@ -5981,6 +6056,7 @@ function loadSave(){
     out.coins = sanitizeCoins(data.coins);
     out.daily = sanitizeDaily(data.daily) || freshDaily();
     out.shop = sanitizeShop(data.shop);
+    out.diffId = sanitizeDiffId(data.diffId); /* 舊存檔沒這欄位 -> null，之後依目前難度推定 */
     return out;
   } catch (e) { return emptySave(); }
 }
@@ -6085,26 +6161,38 @@ function recordDailyProgress(id, amount){
   updateCoinChip();
   return rewards;
 }
-/* 半莊結束結算：玩家最終點數 ÷ 10,000（無條件捨去）換星塵幣，不設每日上限。
+/* 半莊結束結算：玩家最終點數 ÷ 10,000（無條件捨去）× 本場鎖定的
+   難度倍率（v11：超簡單 ×0.5／簡單 ×1／普通 ×1.5／困難 ×2／
+   真實日麻 ×3）換星塵幣，不設每日上限。每日任務獎勵不套倍率。
    最終點數低於起始 25,000 或被飛（負分）換 0，不扣錢。
    一場只結算一次：matchRewardSettled 跟著對局進存檔，
    重新整理、匯出再匯入都不會重複入帳。 */
+function matchLockedRate(){
+  var r = G && +G.diffCoin;
+  return (isFinite(r) && r >= 0.5 && r <= 3) ? r : diffCoinRate(G && G.diffId);
+}
 function settleMatchReward(){
   if (!isMatchOver()) return null; /* 半莊打完（南4結束）或有人被飛才結算 */
+  var rate = matchLockedRate(), diffName = diffShortName(G.diffId || "easy");
   if (G.matchRewardSettled)
-    return { coins: G.matchRewardCoins || 0, finalScore: G.scores[0] };
+    return { coins: G.matchRewardCoins || 0, finalScore: G.scores[0],
+             base: G.matchRewardBase || 0, rate: rate, diffName: diffName };
   var finalScore = G.scores[0];
-  var coins = finalScore >= 25000 ? Math.floor(finalScore / 10000) : 0;
+  var reward = matchCoinReward(finalScore, rate);
   G.matchRewardSettled = true;
-  G.matchRewardCoins = coins;
-  if (coins > 0 && !SAVE_CLEARED)
-    SAVE.coins = sanitizeCoins(SAVE.coins) + coins;
-  if (!SAVE_CLEARED) ENG.stats.coinsEarned += coins;
-  engLog("星塵幣", "半莊結算：最終點數 " + fmtScore(finalScore) +
-    " ÷10,000 = +" + coins + " 星塵幣（錢包 🪙" + fmtScore(walletCoins()) + "）");
+  G.matchRewardCoins = reward.coins;
+  G.matchRewardBase = reward.base;
+  if (reward.coins > 0 && !SAVE_CLEARED)
+    SAVE.coins = sanitizeCoins(SAVE.coins) + reward.coins;
+  if (!SAVE_CLEARED) ENG.stats.coinsEarned += reward.coins;
+  engLog("星塵幣", "半莊結算（難度 " + diffName + " " + coinRateText(rate) +
+    "）：最終點數 " + fmtScore(finalScore) + " ÷10,000 = " + reward.base +
+    " ×" + rate + " = +" + reward.coins + " 星塵幣（錢包 🪙" +
+    fmtScore(walletCoins()) + "）");
   persistSave();
   updateCoinChip();
-  return { coins: coins, finalScore: finalScore };
+  return { coins: reward.coins, finalScore: finalScore,
+           base: reward.base, rate: rate, diffName: diffName };
 }
 function updateCoinChip(){
   if (typeof document === "undefined") return;
@@ -6262,6 +6350,72 @@ function resumeSavedMatch(){
   }
   /* callWindow：按鈕已 render 出來，等玩家選擇即可 */
 }
+/* v11 開頁面/匯入存檔後對齊難度：
+   - 有進行中半莊：DIFF 用該半莊鎖定的難度（進行中鎖定），
+     SAVE.diffId 是玩家選給下一半莊的，不動
+   - 沒有進行中半莊：DIFF 用玩家選擇的預設
+   - 舊存檔沒 diffId：依目前 DIFF 推定（預設就是簡單） */
+function reconcileDifficulty(){
+  var m = hasSavedMatch() ? SAVE.match : null;
+  if (m){
+    var mp = diffPresetById(m.diffId);
+    if (mp){ setDiffValues(mp.diff); saveEngSettings(); }
+  } else {
+    var sp = diffPresetById(SAVE.diffId);
+    if (sp){ setDiffValues(sp.diff); saveEngSettings(); }
+  }
+  if (!SAVE.diffId) SAVE.diffId = currentDiffPresetId();
+}
+/* 玩家在開始畫面選難度：存起來；沒有進行中半莊就立刻套用，
+   有進行中半莊只對下一半莊生效（目前這場鎖定不變） */
+function selectDifficulty(id){
+  var preset = diffPresetById(id);
+  if (!preset) return;
+  SAVE_CLEARED = false;
+  SAVE.diffId = preset.id;
+  var locked = hasSavedMatch();
+  if (!locked){ setDiffValues(preset.diff); saveEngSettings(); }
+  persistSave();
+  engLog("難度", "玩家選擇難度「" + preset.short + "」（星塵幣 " +
+    coinRateText(preset.coin) + "）" +
+    (locked ? "，目前半莊鎖定不變，下一半莊生效" : "，已套用"));
+  refreshDiffUI();
+  if (typeof engEls !== "undefined" && engEls.presetName) refreshEngSliders();
+}
+function refreshDiffUI(){
+  if (typeof document === "undefined") return;
+  var row = el("diffRow"), note = el("diffNote");
+  if (!row || !note) return;
+  if (!row.children.length){
+    DIFF_PRESETS.forEach(function(p){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "diff-btn";
+      btn.setAttribute("data-diff-id", p.id);
+      btn.innerHTML = p.short + '<span class="dr">星塵幣 ' + coinRateText(p.coin) + "</span>";
+      row.appendChild(btn);
+    });
+  }
+  for (var i = 0; i < row.children.length; i++){
+    var b = row.children[i];
+    var on = b.getAttribute("data-diff-id") === SAVE.diffId;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  if (hasSavedMatch()){
+    var m = SAVE.match;
+    note.innerHTML = "🔒 目前半莊鎖定「<b>" + diffShortName(m.diffId || "easy") +
+      "</b>」（星塵幣 " + coinRateText(diffCoinRate(m.diffId || "easy")) +
+      "），打完照這個倍率結算；現在改選只對<b>下一半莊</b>生效。" +
+      "<br>成就照常解鎖，每日任務獎勵不套倍率。";
+  } else if (SAVE.diffId === "custom"){
+    note.innerHTML = "目前是工程模式的<b>自訂</b>難度（星塵幣 ×1）。" +
+      "點上面任一檔就切回五檔難度；選越難，半莊結算倍率越高。";
+  } else {
+    note.innerHTML = "選越難，對手越會打，但半莊結算星塵幣倍率越高。" +
+      "<br>預設「簡單」；成就照常解鎖，每日任務獎勵不套倍率。";
+  }
+}
 function refreshStartOverlay(){
   if (typeof document === "undefined") return;
   var p = achievementProgress();
@@ -6286,10 +6440,13 @@ function refreshStartOverlay(){
     el("startBtn").textContent = "開始對局";
     el("newMatchBtn").style.display = "none";
   }
+  refreshDiffUI();
 }
 function clearSave(){
   engLog("存檔", "清除存檔（成就＋星塵幣＋每日任務＋收集冊＋對局）");
-  SAVE = emptySave();
+  SAVE = emptySave(); /* 難度選擇也回到預設「簡單」 */
+  setDiffValues(DIFF_DEFAULT);
+  saveEngSettings();
   SAVE_CLEARED = true;
   try {
     if (typeof localStorage !== "undefined") localStorage.removeItem(SAVE_KEY);
@@ -6368,7 +6525,8 @@ function encodeSaveCode(save, exportedAt){
       muted: !!(save && save.muted),
       coins: sanitizeCoins(save && save.coins),
       daily: sanitizeDaily(save && save.daily),
-      shop: sanitizeShop(save && save.shop)
+      shop: sanitizeShop(save && save.shop),
+      diffId: sanitizeDiffId(save && save.diffId) || "easy"
     }
   };
   var plain = utf8ToBytes(JSON.stringify(payload));
@@ -6471,6 +6629,10 @@ function normalizeImportedSave(raw){
       wins: num(m.wins, 0, 9999, 0),
       matchRewardSettled: !!m.matchRewardSettled,
       matchRewardCoins: num(m.matchRewardCoins, 0, 999999, 0),
+      matchRewardBase: num(m.matchRewardBase, 0, 999999, 0),
+      diffId: sanitizeDiffId(m.diffId) || "easy", /* 舊存檔碼沒這欄位 -> 簡單 ×1 */
+      diffCoin: (isFinite(+m.diffCoin) && +m.diffCoin >= 0.5 && +m.diffCoin <= 3)
+        ? +m.diffCoin : diffCoinRate(sanitizeDiffId(m.diffId) || "easy"),
       nextDealer: m.nextDealer === 0 || m.nextDealer === 1 ? m.nextDealer : null,
       nextHonba: isFinite(+m.nextHonba) ? num(m.nextHonba, 0, 99, 0) : null,
       bubble: typeof m.bubble === "string" ? m.bubble.slice(0, 80) : "",
@@ -6498,7 +6660,8 @@ function normalizeImportedSave(raw){
   return { v: 1, ach: ach, match: match, muted: !!raw.muted,
            coins: sanitizeCoins(raw.coins),
            daily: sanitizeDaily(raw.daily) || freshDaily(),
-           shop: sanitizeShop(raw.shop) };
+           shop: sanitizeShop(raw.shop),
+           diffId: sanitizeDiffId(raw.diffId) }; /* 舊存檔碼沒欄位 -> null，匯入後推定 */
 }
 function decodeSaveCode(text){
   if (typeof text !== "string" || !text.replace(/\s+/g, ""))
@@ -6566,6 +6729,7 @@ function applyImportedSave(save){
   LAST_QUEST_REWARDS = null;
   LAST_MATCH_REWARD = null;
   muted = !!SAVE.muted;
+  reconcileDifficulty(); /* v11：難度選擇跟著存檔碼過來，進行中半莊照鎖定 */
   ensureDaily(); /* 匯入的是舊日期任務就重置，星塵幣照常保留 */
   persistSave();
   engLog("存檔", "已匯入存檔碼：" + saveSummaryText(save, null));
@@ -6751,10 +6915,15 @@ function initEng(){
   buildEngDOM();
   document.addEventListener("keydown", engKeydown, true);
   engLog("工程", "星盤立直麻將 " + GAME_VERSION + " 頁面載入，難度=" +
-    diffPresetName() + "（" + diffShortText() + "）");
-  if (diffPresetName() !== "簡單（正式預設）")
-    engLog("工程", "注意：目前難度不是正式預設（工程設定有記住上次的調整），" +
-      "按 Ctrl+Shift+E 可在難度分頁恢復預設");
+    diffPresetName() + "（星塵幣 " +
+    coinRateText(diffCoinRate(currentDiffPresetId())) +
+    "，玩家選擇：" + diffShortName(SAVE.diffId) +
+    (hasSavedMatch() ? "，目前半莊鎖定：" +
+      diffShortName(SAVE.match.diffId || "easy") : "") +
+    "；" + diffShortText() + "）");
+  if (diffPresetName() === "自訂")
+    engLog("工程", "注意：目前是工程自訂難度（星塵幣 ×1），" +
+      "按 Ctrl+Shift+E 可在難度分頁恢復預設，或在開始畫面選五檔難度");
 }
 function engKeydown(e){
   var isE = e.code === "KeyE" || e.key === "e" || e.key === "E";
@@ -6868,7 +7037,9 @@ function refreshEngSliders(){
     s.input.value = DIFF[f.key];
     s.val.textContent = DIFF[f.key] + f.unit;
   });
-  engEls.presetName.textContent = "目前預設：" + diffPresetName();
+  engEls.presetName.textContent = "目前預設：" + diffPresetName() +
+    "（星塵幣 " + coinRateText(diffCoinRate(currentDiffPresetId())) +
+    "／玩家選擇：" + diffShortName(SAVE.diffId) + "）";
   DIFF_PRESETS.forEach(function(p){
     var btn = engEls.presetBtns[p.id];
     if (btn) btn.classList.toggle("on", diffPresetName() === p.name);
@@ -7061,8 +7232,12 @@ function engToolAction(act, btn){
     if (!preset) return;
     setDiffValues(preset.diff);
     saveEngSettings();
+    SAVE.diffId = preset.id; /* 工程改預設 = 改玩家難度選擇 */
+    persistSave();
     refreshEngSliders();
-    engLog("難度", "套用預設「" + preset.name + "」：" + diffShortText());
+    refreshDiffUI();
+    engLog("難度", "套用預設「" + preset.name + "」（星塵幣 " +
+      coinRateText(preset.coin) + "，玩家選擇同步）：" + diffShortText());
     return;
   }
   switch (act){
@@ -7073,7 +7248,10 @@ function engToolAction(act, btn){
     case "resetDiff":
       setDiffValues(DIFF_DEFAULT);
       saveEngSettings();
+      SAVE.diffId = "easy";
+      persistSave();
       refreshEngSliders();
+      refreshDiffUI();
       engLog("難度", "恢復正式預設「簡單」：" + diffShortText());
       break;
     case "copyLog":
@@ -7433,8 +7611,10 @@ function buildEngDOM(){
     engEls.sliders[f.key] = { input: input, val: val };
     input.addEventListener("input", function(){
       DIFF[f.key] = +input.value;
+      SAVE.diffId = currentDiffPresetId(); /* 滑桿改出預設範圍就標自訂 */
       val.textContent = DIFF[f.key] + f.unit;
-      engEls.presetName.textContent = "目前預設：" + diffPresetName();
+      engEls.presetName.textContent = "目前預設：" + diffPresetName() +
+        "（星塵幣 " + coinRateText(diffCoinRate(currentDiffPresetId())) + "）";
       DIFF_PRESETS.forEach(function(p){
         engEls.presetBtns[p.id].classList.toggle("on", diffPresetName() === p.name);
       });
@@ -7442,8 +7622,11 @@ function buildEngDOM(){
       saveEngSettings();
     });
     input.addEventListener("change", function(){
+      persistSave(); /* 玩家難度選擇（預設/自訂）跟著存 */
+      refreshDiffUI();
       engLog("難度", f.label + " 改為 " + DIFF[f.key] + f.unit +
-        "（" + f.when + "，目前預設：" + diffPresetName() + "）");
+        "（" + f.when + "，目前預設：" + diffPresetName() +
+        "，玩家選擇：" + diffShortName(SAVE.diffId) + "）");
     });
   });
 
@@ -7512,9 +7695,16 @@ function initUI(){
   muted = !!SAVE.muted;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
   updateAchChip();
+  reconcileDifficulty(); /* v11：玩家難度選擇/半莊鎖定對齊 DIFF */
   updateCoinChip();
   buildQuestList();
   refreshStartOverlay();
+  el("diffRow").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-diff-id]");
+    if (!btn) return;
+    ensureAudio(); sndClick();
+    selectDifficulty(btn.getAttribute("data-diff-id"));
+  });
   el("startMyGirl").innerHTML = girlSVG("blue", "happy", 104);
   el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
   el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
@@ -7714,7 +7904,7 @@ function initUI(){
     } else {
       buildShopList();
       setShopStatus(r.reason === "poor"
-        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，打比賽最終點數 ÷ 10,000 換幣不設上限，慢慢存！"
+        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，打比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限（真實日麻 ×3），慢慢存！"
         : "這個已經買過了。", "warn");
     }
   });
@@ -8270,6 +8460,10 @@ if (typeof module !== "undefined" && module.exports){
     oppName: oppName, oppShortName: oppShortName,
     ENG: ENG, DIFF: DIFF, DIFF_PRESETS: DIFF_PRESETS, DIFF_FIELDS: DIFF_FIELDS,
     engLog: engLog, diffPresetName: diffPresetName, diffSummaryText: diffSummaryText,
+    diffPresetById: diffPresetById, sanitizeDiffId: sanitizeDiffId,
+    currentDiffPresetId: currentDiffPresetId, diffCoinRate: diffCoinRate,
+    matchCoinReward: matchCoinReward, selectDifficulty: selectDifficulty,
+    reconcileDifficulty: reconcileDifficulty, settleMatchReward: settleMatchReward,
     setDiffValues: setDiffValues, degradeHand: degradeHand,
     analyzeDiscards: analyzeDiscards, recommendationMarks: recommendationMarks,
     describeDiscard: describeDiscard, riichiAdviceText: riichiAdviceText,
