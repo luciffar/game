@@ -90,8 +90,10 @@
   .bubble {
     position: relative; background: #fff7e6; color: #4a2f16; border-radius: 14px;
     padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.45;
-    max-width: 340px; box-shadow: 0 4px 14px rgba(0,0,0,.35); min-height: 40px;
-    display: flex; align-items: center;
+    max-width: 340px; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    /* v7 固定高度：台詞長短不推擠下面的牌桌與手牌 */
+    height: 58px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
   .bubble::before {
     content: ""; position: absolute; left: -8px; top: 22px;
@@ -100,6 +102,8 @@
   .opp-right { flex: 1; min-width: 0; }
   .opp-hand { display: flex; gap: 2px; margin-top: 8px; flex-wrap: nowrap; overflow: hidden; }
   .opp-melds, .my-melds { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  /* v7：對手副露區預留一列高度，沒副露時也佔位，出現副露不推擠版面 */
+  .opp-melds { min-height: calc(clamp(20px, 3.6vw, 30px) * 1.38 + 6px); align-content: flex-start; }
   .meld { display: flex; gap: 1px; background: rgba(0,0,0,.25); padding: 3px; border-radius: 8px; }
   .meld .tile { --tw: clamp(20px, 3.6vw, 30px); }
 
@@ -204,17 +208,28 @@
     align-content: flex-start; position: relative; z-index: 1;
   }
   .pond .tile { --tw: clamp(22px, 4.4vw, 34px); }
+  /* v7：寬螢幕牌河一列就放得下整局捨牌，只預留一列高度，
+     把垂直空間還給下面四區；窄螢幕維持預留兩列不推擠 */
+  @media (min-width: 900px) {
+    .pond { min-height: calc(clamp(22px, 4.4vw, 34px) * 1.38); }
+  }
   .pond .tile.riichi-discard { transform: rotate(90deg); margin: 0 7px; }
   .pond .tile.last { outline: 2px solid #ffd970; outline-offset: 1px; }
   .center-panel {
     position: relative; z-index: 1; margin: 8px auto; max-width: 560px;
     background: rgba(4,14,36,.72); border: 1px solid rgba(255,217,112,.55); border-radius: 16px;
-    padding: 8px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+    padding: 8px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; justify-content: center;
+    /* v7 固定高度：寶牌指示變多、狀態字變長都不推擠下面四區 */
+    height: 68px; overflow: hidden;
   }
   .dora-box { display: flex; align-items: center; gap: 6px; }
   .dora-box .lbl { font-size: 12px; font-weight: 900; color: #ffd970; letter-spacing: 1px; }
   .dora-box .tile { --tw: clamp(24px, 4.6vw, 34px); }
-  .center-info { font-size: 13px; font-weight: 700; color: #dbe8ff; line-height: 1.55; text-align: center; }
+  .center-info {
+    font-size: 13px; font-weight: 700; color: #dbe8ff; line-height: 1.55; text-align: center;
+    min-width: 0; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
   .center-info b { color: #ffd970; }
   .turn-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; margin-right: 5px; }
   .turn-dot.opp { background: #f472b6; box-shadow: 0 0 8px #f472b6; }
@@ -304,18 +319,55 @@
   .my-bubble {
     position: relative; align-self: flex-start; max-width: 100%;
     background: #e0ecff; color: #1e3a6e; border-radius: 12px;
-    padding: 5px 11px; font-size: 13px; font-weight: 700; line-height: 1.45;
-    box-shadow: 0 3px 10px rgba(0,0,0,.3); min-height: 29px;
-    display: flex; align-items: center;
+    padding: 5px 11px; font-size: 13px; font-weight: 700; line-height: 19px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.3);
+    /* v7 固定高度一行：台詞再長也不推擠說明欄 */
+    height: 29px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .my-bubble::before {
     content: ""; position: absolute; left: -7px; top: 12px;
     border: 5px solid transparent; border-right-color: #e0ecff; border-left: 0;
   }
   .shop-quote { color: #f9a8d4; font-weight: 700; }
+  /* v7 四區固定高度之一：說明欄只顯示摘要（電腦 2 行、手機 3 行），
+     不管全文多長高度都不變；點欄位開浮層看完整講解。 */
   .hintbar {
-    flex: 1; min-width: 0; background: rgba(16,28,68,.88); border: 1px solid rgba(120,180,255,.45);
+    flex: none; min-width: 0; /* flex:none 才不會被 flex-basis 壓縮固定高度 */ background: rgba(16,28,68,.88); border: 1px solid rgba(120,180,255,.45);
     border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #e6efff;
+    position: relative; cursor: pointer;
+    height: calc(14px * 1.5 * 2 + 18px); overflow: hidden;
+  }
+  .hintbar:focus-visible { outline: 3px solid #ffd970; outline-offset: 2px; }
+  .hint-summary {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; padding-right: 62px;
+  }
+  .hint-more {
+    position: absolute; right: 10px; bottom: 6px;
+    font-size: 12px; font-weight: 900; color: #ffd970; white-space: nowrap;
+    background: rgba(16,28,68,.92); padding: 1px 4px; border-radius: 6px;
+  }
+  /* 說明全文浮層：蓋在畫面上，開關不推擠版面；手機做下方彈出面板 */
+  .hint-overlay { align-items: center; }
+  .panel.hint-panel { text-align: left; width: min(560px, 100%); }
+  .panel.hint-panel h2 { text-align: center; }
+  .hint-full {
+    font-size: 15px; font-weight: 700; line-height: 1.85; color: #e6efff;
+    max-height: min(52dvh, 460px); overflow-y: auto; padding-right: 4px;
+  }
+  .hint-full b { color: #ffd970; }
+  .hint-full .tenpai { color: #4ade80; }
+  .hint-close-row { text-align: center; }
+  .hint-close-row .bigbtn { min-height: 50px; padding: 10px 44px; font-size: 17px; }
+  @media (max-width: 560px) {
+    .hintbar { height: calc(14px * 1.5 * 3 + 18px); }
+    .hint-summary { -webkit-line-clamp: 3; }
+    .hint-overlay { align-items: flex-end; padding: 0; }
+    .panel.hint-panel {
+      width: 100%; border-radius: 22px 22px 0 0; border-bottom: 0;
+      padding-bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    .hint-full { max-height: 46dvh; }
   }
   .hintbar b { color: #ffd970; }
   .hintbar .tenpai { color: #4ade80; }
@@ -326,9 +378,23 @@
   .shanten-badge.far { background: #334155; color: #cbd5e1; }
   .shanten-badge.furiten { background: #7f1d1d; color: #fecaca; }
 
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; min-height: 48px; align-items: center; }
+  /* v7 四區固定高度之二：動作按鈕列固定高，沒按鈕也保留同高空位；
+     按鈕同高、橫向排列不換行（手機按鈕太多時在列內橫滑，不推擠手牌）。
+     v8：整列靠右，立直固定在摸牌正上方（列寬跟手牌同寬、右緣對齊手牌右緣，
+     見 syncActionsWidth），其他按鈕從立直左邊往左排，立直位置永不被推走。
+     用第一個子元素 margin-left:auto 靠右，按鈕溢出時 auto margin 歸零，
+     手機橫滑仍捲得到最左邊的按鈕。 */
+  .actions {
+    display: flex; gap: 8px; flex-wrap: nowrap; margin: 10px 0 4px;
+    height: 58px; align-items: center; overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  .actions > :first-child { margin-left: auto; }
+  .actions::-webkit-scrollbar { display: none; }
   .actbtn {
-    min-height: 48px; padding: 8px 20px; border-radius: 14px; cursor: pointer;
+    height: 48px; flex: 0 0 auto; white-space: nowrap;
+    padding: 8px 20px; border-radius: 14px; cursor: pointer;
     font-family: inherit; font-size: 17px; font-weight: 900; letter-spacing: 2px;
     border: 2px solid rgba(255,255,255,.25); color: #fff; background: #334155;
     box-shadow: 0 4px 0 rgba(0,0,0,.4); transition: transform .08s;
@@ -346,22 +412,86 @@
     box-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 14px rgba(255,217,112,.55);
   }
   @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
-  .actions .wait-note { color: #93b4e8; font-size: 14px; font-weight: 700; }
+  .actions .wait-note { color: #93b4e8; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  /* v8 按鈕上的鍵位標示（手機沒鍵盤，窄螢幕隱藏省寬度） */
+  .key-hint {
+    display: inline-block; margin-left: 7px; padding: 0 6px; vertical-align: 2px;
+    font-size: 12px; font-weight: 900; letter-spacing: 0; line-height: 19px;
+    color: #fff; background: rgba(0,0,0,.32);
+    border: 1px solid rgba(255,255,255,.55); border-bottom-width: 3px; border-radius: 6px;
+  }
+  /* v8/v9 鍵盤游標停在的動作按鈕（青框，靜止不跳動） */
+  .actbtn.kb-pick {
+    outline: 3px solid #22d3ee; outline-offset: 2px; filter: brightness(1.18);
+  }
+  /* v8 手牌下方一行鍵盤圖例：固定高度，手機隱藏不佔空間 */
+  .key-legend {
+    height: 22px; margin-top: 6px; overflow: hidden; white-space: nowrap;
+    font-size: 12px; font-weight: 700; line-height: 22px; color: rgba(147,180,232,.9);
+  }
+  .key-legend b { color: #ffe9ad; }
+  @media (max-width: 640px) {
+    .key-hint { display: none; }
+    .key-legend { display: none; }
+  }
+  /* v8 鍵位表（開始畫面＋按 G 的小卡共用） */
+  .key-help-box {
+    margin: 12px 0 4px; padding: 12px 14px; text-align: left;
+    background: rgba(10,22,58,.65); border: 1px solid rgba(120,180,255,.35);
+    border-radius: 16px;
+  }
+  .key-help-title {
+    font-weight: 900; color: #ffd970; letter-spacing: 2px; font-size: 15px;
+    text-align: center; margin-bottom: 8px;
+  }
+  .key-table {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 7px 16px; font-size: 13px; font-weight: 700; color: #dbe8ff; line-height: 1.45;
+  }
+  .key-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .key-cap {
+    flex: 0 0 auto; min-width: 30px; text-align: center; padding: 1px 6px;
+    font-size: 12px; font-weight: 900; color: #ffe9ad;
+    background: rgba(0,0,0,.4); border: 1px solid rgba(255,217,112,.55);
+    border-bottom-width: 3px; border-radius: 6px;
+  }
+  .key-note { margin-top: 8px; font-size: 12px; color: #93b4e8; line-height: 1.6; }
+  .key-overlay { z-index: 60; }
 
   .hand-wrap { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-  .hand { display: flex; gap: 2px; align-items: flex-end; padding-top: 27px; }
+  /* v7 四區固定高度之三＋四：標記列（padding-top 27px 預留）與手牌底部
+     基準線固定錨定；標記換位置、點選不同牌，整排牌底部都不動，
+     只有被點選的那張往上抬離基準線。 */
+  .hand {
+    display: flex; gap: 2px; align-items: flex-end; padding-top: 27px;
+    height: calc(27px + clamp(18px, calc((100vw - 60px) / 14.2), 54px) * 1.38);
+  }
   .hand .tile {
     cursor: pointer; transition: transform .12s ease, box-shadow .12s ease;
     border: 1px solid #c9b98d; font-family: inherit; appearance: none;
   }
-  .hand .tile:hover { transform: translateY(-6px); }
-  /* 聽牌／立直五倍速自動摸打期間：手牌完全靜止，
+  /* v7：移除 hover 抬起，滑鼠掃過去整排牌不動；只有點選才抬起 */
+  .hand .tile:hover { transform: none; }
+  /* 立直五倍速自動摸打期間：手牌完全靜止，
      滑鼠指過去不要抬起、位移或有任何動畫（未聽牌選牌時才有 hover 提示） */
   .hand.static .tile { cursor: default; transition: none; }
   .hand.static .tile:hover { transform: none; }
   .hand.static .tile.selected { transform: none; }
 
   .hand .tile.selected { transform: translateY(-14px); outline: 3px solid #ffd970; outline-offset: 1px; }
+  /* v8 鍵盤游標：青色外圈亮框表示，底部基準線不動、不抬起；
+     用 box-shadow 不蓋掉點選金框與危險紅框 */
+  .hand .tile.kb-cursor {
+    box-shadow: 0 0 0 3px #22d3ee, 0 0 14px rgba(34,211,238,.75),
+                0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
+  }
+  /* v9：青色鍵盤游標框與黃色選取框重疊在同一張牌時改紅框，
+     一眼知道游標＝選取；分開時維持青框／黃框 */
+  .hand .tile.selected.kb-cursor {
+    outline: 3px solid #ff2d2d; outline-offset: 1px;
+    box-shadow: 0 0 0 3px #ff2d2d, 0 0 16px rgba(255,45,45,.85),
+                0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35);
+  }
   .hand .tile.drawn { margin-left: 10px; }
   /* 推薦標記：▼最推薦 ★最大牌 ●最寬聽 🏆未取得成就，可疊加、靜止不跳動 */
   .hand .tile.recommended { box-shadow: 0 0 0 2px rgba(255,217,112,.9), 0 3px 0 #b3a075, 0 5px 8px rgba(0,0,0,.35); }
@@ -391,7 +521,7 @@
   .hand .tile.danger.tenpai-discard { outline: 3px solid #ef4444; }
   .my-melds { margin-top: 2px; }
   .my-melds .meld .tile { --tw: clamp(26px, 5vw, 40px); }
-  .foot-note { margin-top: 10px; font-size: 12px; color: rgba(147,180,232,.85); line-height: 1.6; }
+  .foot-note { margin-top: 10px; font-size: 15.6px; /* v9：底部操作說明放大 1.3 倍（12px×1.3） */ color: rgba(147,180,232,.85); line-height: 1.6; }
 
   /* ---------- overlays ---------- */
   .overlay {
@@ -690,10 +820,12 @@
     .topbar .brand { display: none; }
     .topbar { justify-content: flex-end; }
     .chip { padding: 4px 8px; font-size: 12px; }
-    .bubble { font-size: 13px; max-width: 200px; }
+    .bubble { font-size: 13px; max-width: 200px; height: 54px; }
+    .center-panel { height: 64px; padding: 6px 10px; gap: 8px; }
+    .center-info { font-size: 12px; }
     .avatar svg.opp-svg { width: 76px; height: 76px; }
     .panel h1 { font-size: 25px; }
-    .actbtn { padding: 8px 14px; font-size: 15px; }
+    .actbtn { padding: 8px 12px; font-size: 15px; letter-spacing: 1px; }
   }
 
   /* ---------- 工程模式（Ctrl+Shift+E，密碼門） ---------- */
@@ -889,7 +1021,7 @@
       </div>
       <div class="my-head-main">
         <div class="my-bubble" id="myBubble">星盤少女：我準備好了，一起胡大牌吧！</div>
-        <div class="hintbar" id="hintBar">按「開始對局」開打！</div>
+        <div class="hintbar" id="hintBar" role="button" tabindex="0" aria-label="智能講解摘要，點開看全文"><span class="hint-summary" id="hintSummary">按「開始對局」開打！</span><span class="hint-more" id="hintMore">看全文 ▸</span></div>
       </div>
     </div>
     <div class="actions" id="actions"></div>
@@ -897,8 +1029,25 @@
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。聽牌或立直後遊戲五倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="key-legend" aria-hidden="true">⌨ <b>A/D</b> 左右・<b>W/S</b> 上下・<b>空白</b> 確認・<b>X</b> 立直・<b>S</b> 胡・<b>Q</b> 吃 <b>W</b> 碰 <b>E</b> 槓・<b>R</b> 跳過・<b>F</b> 全文・<b>G</b> 鍵盤說明</div>
+    <div class="foot-note">操作：點一張牌選取（牌會抬起，整排牌底部不動），再點一次打出。說明欄固定高度只顯示摘要結論，點說明欄可開浮層看完整路線講解全文，關閉後畫面原位不動。所有選牌狀態都有智能推薦：不管幾向聽，牌上方都會標 ▼最推薦（說明行推薦打哪張，▼就標在哪張）；聽牌／一向聽再加標 ★最大牌、●最寬聽，🏆表示這條路線有機會解鎖還沒收集到的成就（可疊加）；立直宣言選牌、吃／碰／槓、榮和／自摸的按鈕上 ▼ 是推薦動作，說明行會寫理由；✕ 是食替等不能打的牌（點了看原因）。對手立直時紅框是危險牌。牌右上角小 ★ 是寶牌。只有立直後才五倍加速自動摸打；聽牌不立直（或按「取消立直」）就手動打牌、正常速度，可以改聽。立直按鈕固定在摸牌正上方，其他動作按鈕往左排。左手鍵盤也能打：A/D 左右移游標（青框，一開始停在 ▼ 推薦牌；游標與黃色選取框重疊時變紅框）、W/S 上下切換牌面與按鈕列（W 上移到立直／槓等按鈕、S 下移回牌面；能胡時 S 優先直接胡、W 碰只在對手打牌決策時，時機錯開不衝突）、空白/Enter 確認（選取／打出，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走）、X 立直、S 胡牌（不能胡時當下移）、Q 吃、W 碰、E 槓、R 跳過/取消、F 說明全文、G 鍵盤說明。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
+</div>
+
+<div class="overlay hint-overlay" id="hintOverlay" role="dialog" aria-modal="true" aria-label="智能講解全文">
+  <div class="panel hint-panel">
+    <h2>✦ 智能講解</h2>
+    <div class="hint-full" id="hintFull"></div>
+    <div class="hint-close-row"><button class="bigbtn" id="hintCloseBtn">關閉</button></div>
+  </div>
+</div>
+
+<div class="overlay key-overlay" id="keyOverlay" role="dialog" aria-modal="true" aria-label="鍵盤說明">
+  <div class="panel hint-panel">
+    <h2>⌨ 鍵盤說明（左手單手）</h2>
+    <div data-key-table></div>
+    <div class="hint-close-row"><button class="bigbtn" id="keyCloseBtn">關閉</button></div>
+  </div>
 </div>
 
 <div class="overlay show" id="startOverlay">
@@ -912,7 +1061,7 @@
     </div>
     <div class="sub">
       你的起手牌會配得很好、摸牌偏向你要的牌、寶牌也多，<br>
-      聽牌時還會提示打哪張，聽牌後五倍加速。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
+      聽牌時還會提示打哪張，只有立直後才五倍加速自動摸打；<br>聽牌不立直就手動打牌、正常速度，可以改聽。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
       東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
       不過亂打還是可能被對手榮和喔。<br>
@@ -921,6 +1070,10 @@
       比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000</b><br>（例如 100,000 點換 10，無條件捨去，不設每日上限），<br>
       去<b>收集冊商店</b>買入門小物（100 起，第一天就買得起）、<br>牌背、桌布和衣服（天價，慢慢存）！<br>
       <b>新角色對手開放解鎖</b>：櫻花巫女・小櫻 10,000、<br>冰藍騎士・凜 30,000、金髮大小姐・愛麗絲 50,000、<br>路西法女王・莉莉絲 100,000（鎮店之寶）。<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同！
+    </div>
+    <div class="key-help-box">
+      <div class="key-help-title">⌨ 左手鍵盤（右手滑鼠不離手）</div>
+      <div data-key-table></div>
     </div>
     <div class="save-warning" role="alert">
       <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
@@ -945,15 +1098,16 @@
     <div class="rules-text">
       <b>基本（半莊制）</b>：雙人日本麻將（立直麻將），每人 13 張，輪流摸打，湊齊 4 組面子＋1 對雀頭（或七對子、國士無雙）並有役才能胡牌。一場比賽固定打 <b>8 局：東1–東4、南1–南4</b>，上方和牌桌中央會顯示目前第幾局（例如南2局）。莊家輪替：莊家胡牌或流局莊家聽牌就<b>連莊</b>（不換局、本場 +1，胡牌多 300 點×本場數），莊家換人才進下一局；南4連莊也照常續打，直到莊家換人才結算。場風前半是東、後半是南，所以<b>南場時南刻子是役牌・場風</b>。立直棒沒被胡走就帶到下一局。<b>有人點數變負（被飛）就提前結束</b>，不然打完南4結算最終點數換星塵幣。中途關掉也沒關係，自動存檔會記住半莊打到第幾局，下次接著打。<br>
       <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張；碰過的刻子摸到第四張可以<b>加槓</b>，但有被搶槓榮和的風險）。吃／碰之後這一打有<b>食替禁止</b>：不能馬上打同種牌，吃在順子一端時也不能打另一端外側的筋牌，畫面會標 ✕ 並說明。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
-      <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／默聽／取消立直、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方不管幾向聽都標 ▼最推薦（說明行推薦打哪張，▼就標在哪張，點其他牌預覽時▼仍留在推薦牌上），聽牌／一向聽再加標 ★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。已立直自動摸打時不顯示標記。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
-      <b>立直</b>：門前清聽牌時可宣言（付 1000 點），之後自動摸打；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。<br>
+      <b>智能推薦（所有選牌狀態）</b>：打牌、立直宣言選牌、立直／取消立直手動打、吃／碰（多種吃法逐一比較）／槓（暗槓・明槓・加槓）、榮和／自摸／見逃、吃碰槓後打牌，每個決策都會標 ▼推薦動作並在說明行寫理由（向聽、進張、役種得失、寶牌、速度、放槍風險、場況）。牌上方不管幾向聽都標 ▼最推薦（說明行推薦打哪張，▼就標在哪張，點其他牌預覽時▼仍留在推薦牌上），聽牌／一向聽再加標 ★最大牌、●最寬聽、🏆未取得成就路線；按鈕上 ▼ 是推薦按的按鈕。已立直自動摸打時不顯示標記。點牌可以預覽打出去的結果，灰牌和 ✕ 食替牌點了只預覽、不會誤打。<br>
+      <b>立直</b>：門前清聽牌時可宣言（付 1000 點），<b>只有立直後才五倍加速自動摸打</b>；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。聽牌也可以不立直：按「取消立直」就手動打牌、正常速度，保留改聽和防守的彈性，之後摸到好牌隨時可以再立直。吃碰過的副露聽牌不能立直，一樣手動打。立直按鈕固定在摸牌正上方，其他動作按鈕從它左邊往左排。<br>
+      <b>左手鍵盤</b>：A／D 左右移游標（青框，一開始停在 ▼ 推薦牌，底部基準線不動；青框與黃色選取框重疊時變紅框）、W／S 上下切換（W 上移到按鈕列、S 下移回牌面；能胡時 S 優先直接胡，W 碰只在對手打牌決策時，不衝突）、空白／Enter 確認（選取／打出跟滑鼠點兩下一致，或按游標停的按鈕；吃碰槓胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走）、X 立直、S 胡牌（榮和／自摸；不能胡時是下移回牌面）、Q 吃、W 碰、E 槓（多種吃法／多槓時 A／D 選、空白確認）、R 跳過／取消、F 說明全文開關、G 鍵盤說明開關。其他動作鍵不能用時按了也安靜沒反應；打字輸入（存檔碼、密碼）時快捷鍵停用；立直自動摸打時動作鍵無效。按鈕上會標鍵位，手牌下方有一行圖例（手機隱藏）。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
       <b>役種</b>：立直、一發、門前清自摸、平和、斷么九、一盃口、二盃口、役牌、三色同順／同刻、一氣通貫、混全帶么九、純全帶么九、七對子、對對和、三暗刻、混老頭、小三元、混一色、清一色、海底／河底、嶺上開花，以及役滿（國士無雙、四暗刻、大三元、字一色、清老頭、綠一色、九蓮寶燈、小／大四喜、四槓子、天和、地和）。<br>
       <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
       <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
-      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲五倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
+      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
       <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但難度依然超低。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
       <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
@@ -1039,8 +1193,8 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v6.html。 */
-var GAME_VERSION = "v6";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v9.html。 */
+var GAME_VERSION = "v9";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -2876,11 +3030,10 @@ function oppFuriten(){
 
 function speedFactor(){
   if (ENG.speed20) return 20; /* 工程模式測試加速 */
-  /* 聽牌或立直後五倍加速 */
+  /* v8：只有立直後才五倍加速自動摸打；聽牌不立直（取消立直）
+     就手動打牌、正常速度，副露聽牌也一樣手動打 */
   if (!G || !G.players) return 1;
-  var pl = G.players[0];
-  if (pl.riichi) return 5;
-  if (pl.hand.length % 3 === 1 && shanten(countsOf(pl.hand), pl.melds.length) === 0) return 5;
+  if (G.players[0].riichi) return 5;
   return 1;
 }
 function later(fn, ms){
@@ -4057,7 +4210,7 @@ function yakuDisplayText(a){
 function describeDiscard(a){
   var head = '打「<b>' + tileName(a.t) + "</b>」";
   if (a.shanten === 0){
-    var txt = head + ' → <span class="tenpai">聽牌（五倍加速）</span>，等待 <b>' +
+    var txt = head + ' → <span class="tenpai">聽牌</span>，等待 <b>' +
               waitsText(a.waits) + "</b>（剩 " + a.widthCount + " 枚）";
     if (!a.hasYakuWait)
       txt += "。⚠這個聽牌<b>沒有役</b>，胡不了，換一種打法";
@@ -4095,7 +4248,7 @@ function describeDiscard(a){
 }
 /* ============================================================
    決策推薦引擎：所有玩家決策狀態都給 ▼推薦動作＋理由
-   立直宣言選牌／立直・默聽・取消立直／吃・碰（多種吃法逐一）／
+   立直宣言選牌／立直・取消立直手動打／吃・碰（多種吃法逐一）／
    槓（暗槓・明槓・加槓，含可槓又可立直）／榮和・自摸・見逃／
    吃碰槓後打牌（含食替不可打標示）。
    評分重用 analyzeDiscardList／evalWaitRoute，和打牌推薦同一把尺；
@@ -4284,17 +4437,17 @@ function winDecision(kind, ev, winType){
              (trophyNames.length ? " 🏆" + trophyNames.join("・") : "") +
              (altMaxPts ? " 替代等待最高" + fmtScore(altMaxPts) + "點" : "") };
 }
-/* ---- 立直／默聽 ---- */
+/* ---- 立直／先不立直手動打 ---- */
 function riichiDecisionFor(a){
   var pl = G.players[0];
   var menzen = pl.melds.every(function(m){ return m.kind === "ankan"; });
   if (!a || a.shanten !== 0 || !menzen) return { action: "none", text: "", score: 0 };
   if (G.scores[0] < 1000)
-    return { action: "dama", score: -99,
-             text: "點數不足 1,000，不能立直，<b>建議默聽</b>打▼這張。" };
+    return { action: "manual", score: -99,
+             text: "點數不足 1,000，不能立直，<b>直接打▼這張手動打牌</b>等胡。" };
   if (G.wall.length < 2)
-    return { action: "dama", score: -99,
-             text: "牌山快摸完，不能立直，<b>建議默聽</b>拚自摸／榮和。" };
+    return { action: "manual", score: -99,
+             text: "牌山快摸完，不能立直，<b>手動打牌</b>拚自摸／榮和。" };
   var score = 0, pros = [], cons = [];
   if (a.widthTypes >= 2 || a.widthCount >= 5){
     score += 30; pros.push("聽牌寬（" + a.widthTypes + " 種剩 " + a.widthCount + " 枚）");
@@ -4302,7 +4455,7 @@ function riichiDecisionFor(a){
     score -= 25; cons.push("窄聽（只剩 " + a.widthCount + " 枚）");
   } else { score += 5; pros.push("聽 " + a.widthTypes + " 種剩 " + a.widthCount + " 枚"); }
   if (a.han >= 6 && a.widthCount <= 2){
-    score -= 35; cons.push("已經是" + hanLabelOf(a) + "大牌，默聽保留改聽和防守彈性");
+    score -= 35; cons.push("已經是" + hanLabelOf(a) + "大牌，不立直保留改聽和防守彈性");
   } else if (a.han >= 6){ score += 8; pros.push("大牌立直再加裏寶牌更嚇人"); }
   if (a.furiten){ score += 40; pros.push("振聽只能自摸，立直把番數和裏寶牌加上去"); }
   if (G.players[1].riichi && a.danger.level >= 2 && a.han < 6 && a.trophyTier < 3){
@@ -4317,12 +4470,13 @@ function riichiDecisionFor(a){
     score += 10; pros.push("尾局落後，立直拚逆轉");
   }
   if (G.wall.length <= 6){ score -= 10; cons.push("牌山剩不多，一發和裏寶牌機會低"); }
-  var action = score >= 0 ? "riichi" : "dama";
+  var action = score >= 0 ? "riichi" : "manual";
   var text = action === "riichi"
     ? "<b>建議立直</b>：" + (pros.join("；") || "多 1 番還能翻裏寶牌") +
       (cons.length ? "（注意：" + cons.join("；") + "）" : "") + "。"
-    : "<b>建議默聽</b>：" + cons.join("；") +
-      (pros.length ? "（立直的好處：" + pros.join("；") + "，但不值得）" : "") + "。";
+    : "<b>建議先不立直</b>：" + cons.join("；") +
+      (pros.length ? "（立直的好處：" + pros.join("；") + "，但不值得）" : "") +
+      "。手動打牌、正常速度，之後摸到好牌隨時可以再立直。";
   return { action: action, text: text, score: score };
 }
 function riichiAdviceText(a){ return riichiDecisionFor(a).text; }
@@ -4624,16 +4778,16 @@ function myDiscardDecision(){
       logParts.push("其他槓：" + k.label + " 分" + Math.round(k.score));
     });
   }
-  /* 立直／默聽／取消立直 */
+  /* 立直／取消立直手動打 */
   if (tenpaiMarks && !pl.riichi && !G.tsumoOption){
     var riichiDec = riichiDecisionFor(tenpaiMarks.best);
     if (riichiDec.action !== "none"){
       logParts.push("立直決策：" + riichiDec.text.replace(/<[^>]+>/g, "") +
         "（分" + riichiDec.score + "）");
       if (G.riichiArm){
-        if (!kanRecommended && riichiDec.action === "dama"){
+        if (!kanRecommended && riichiDec.action === "manual"){
           buttonMarks.riichi = ["▼"];
-          headline += "▼<b>建議按「取消立直」默聽</b>：" + riichiDec.text;
+          headline += "▼<b>建議按「取消立直」手動打</b>：" + riichiDec.text;
         } else if (!kanRecommended){
           headline += "立直宣言中，▼打綠框裡標▼的那張宣告。" + riichiDec.text;
         }
@@ -4642,7 +4796,7 @@ function myDiscardDecision(){
           buttonMarks.riichi = ["▼"];
           headline += "▼<b>建議按「立直」</b>，再打▼標的那張宣告。" + riichiDec.text;
         } else {
-          headline += riichiDec.text + "直接打▼這張默聽就好。";
+          headline += riichiDec.text + "直接打▼這張，手動打牌就好（不立直就不會自動摸打）。";
         }
       }
     }
@@ -4845,12 +4999,90 @@ function hintHTML(){
     badge = '<span class="shanten-badge' + (curShanten > 0 ? " far" : "") + '">' + shantenName(curShanten) + "</span>";
     if (playerFuriten() && curShanten === 0) badge += '<span class="shanten-badge furiten">振聽中</span>';
     text = curShanten === 0
-      ? "你聽牌了（五倍加速中），等待 <b>" + waitsText(playerWaits()) + "</b>。" +
+      ? "你聽牌了，等待 <b>" + waitsText(playerWaits()) + "</b>。" +
         possibleYakuText(playerWaits(), null) +
         (playerFuriten() ? "（振聽中，只能自摸）" : oppShortName() + "打出來就能榮和！")
       : oppShortName() + "思考中……你的牌" + shantenName(curShanten) + "，快了快了。";
   }
   return badge + text;
+}
+
+/* ============================================================
+   v7 說明欄 D 方案：固定高度摘要 + 點開浮層看全文
+   全文就是 hintHTML() 原本的完整講解，一字不刪；摘要取結論句
+   （第一句）＋關鍵警告，字數控制在固定高度內看得完、不縮字。
+   ============================================================ */
+var HINT_FULL_HTML = "";
+function hintPlainText(html){
+  return String(html).replace(/<[^>]+>/g, "");
+}
+function hintEscapeText(t){
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function hintSummaryHTML(full){
+  var mobile = typeof window !== "undefined" && window.innerWidth <= 560;
+  var budget = mobile ? 46 : 100; /* 摘要字數上限（手機 3 行、電腦 2 行內看得完） */
+  var badge = "";
+  var rest = String(full);
+  var bm = rest.match(/^(<span class="shanten-badge[^"]*">[^<]*<\/span>)+/);
+  if (bm){ badge = bm[0]; rest = rest.slice(bm[0].length); }
+  /* 圖例只放全文，摘要不佔字數 */
+  rest = rest.replace(/<span class="rec-legend">[\s\S]*?<\/span>/, "");
+  var sentences = rest.match(/[^。！]+[。！]?/g) || [rest];
+  sentences = sentences.filter(function(x){ return hintPlainText(x).trim().length > 0; });
+  if (!sentences.length) return badge;
+  var used = hintPlainText(badge).length;
+  /* 食替／不能宣告立直這類警告比預覽更重要，摘要放最前面 */
+  var warnIdx = -1;
+  for (var i = 0; i < sentences.length; i++){
+    var plain = hintPlainText(sentences[i]);
+    if (plain.indexOf("食替禁止") >= 0 && plain.indexOf("這一打不能打") >= 0 &&
+        plain.indexOf("只能預覽") >= 0){ warnIdx = i; break; }
+    if (plain.indexOf("不能宣告立直") >= 0){ warnIdx = i; break; }
+  }
+  var order = [];
+  if (warnIdx > 0) order.push(warnIdx);
+  for (var j = 0; j < sentences.length; j++)
+    if (j !== warnIdx) order.push(j);
+  var out = badge, taken = 0;
+  for (var k = 0; k < order.length; k++){
+    var sent = sentences[order[k]];
+    var len = hintPlainText(sent).length;
+    if (taken === 0 && used + len > budget){
+      /* 第一句就超長（例如槓的詳細比較）：摘要截到預算內，全文在浮層 */
+      var room = Math.max(10, budget - used - 1);
+      out += hintEscapeText(hintPlainText(sent).slice(0, room)) + "…";
+      taken++;
+      break;
+    }
+    if (taken > 0 && used + len > budget){
+      /* 後面的句子放不下就停；但危險警告盡量塞進摘要 */
+      var p2 = hintPlainText(sent);
+      if (p2.indexOf("⚠") >= 0 && used + 14 <= budget){
+        out += "⚠<b>對手立直中，紅框危險</b>。";
+        used += 14;
+      }
+      continue;
+    }
+    out += sent;
+    used += len;
+    taken++;
+  }
+  return out;
+}
+function applyHint(){
+  if (typeof document === "undefined") return;
+  var sum = el("hintSummary"), more = el("hintMore"), full = el("hintFull");
+  if (!sum) return;
+  sum.innerHTML = hintSummaryHTML(HINT_FULL_HTML);
+  var hasMore = hintPlainText(HINT_FULL_HTML).length >
+                hintPlainText(sum.innerHTML).length + 4;
+  if (more) more.style.display = hasMore ? "" : "none";
+  if (full) full.innerHTML = HINT_FULL_HTML;
+}
+function setHintFull(html){
+  HINT_FULL_HTML = html;
+  applyHint();
 }
 
 /* ============================================================
@@ -4877,31 +5109,177 @@ function pondHTML(pIdx){
     return tileHTML(d.tile, { cls: (d.riichi ? "riichi-discard" : "") + (isLast ? " last" : "") });
   }).join("");
 }
+/* ============================================================
+   v8/v9 左手鍵盤（右手滑鼠不離手）
+   A/D 左右移游標（青框，初始停在▼推薦牌；與黃色選取框重疊變紅框）、
+   W/S 上下切換牌面/按鈕列（W 上移、S 下移；能胡 S 優先胡、
+   W 碰只在對手打牌決策，時機錯開不衝突）、空白/Enter 確認、
+   吃/碰/槓/胡決策游標初始停▼推薦按鈕（只按空白照教練走）、
+   X 立直、S 胡牌、Q 吃、W 碰、E 槓、R 跳過/取消、F 全文、G 說明。
+   KB.focus："hand"=牌面、"actions"=按鈕列；KB.actIdx=按鈕游標位置。
+   ============================================================ */
+var KB = { idx: -1, stateKey: "", needReset: true, pick: null,
+           focus: "hand", actIdx: -1 };
+var KEY_TABLE_HTML =
+  '<div class="key-table">' +
+  '<div class="key-row"><span class="key-cap">A</span><span class="key-cap">D</span><span>游標左移／右移（牌面或按鈕間，青框）</span></div>' +
+  '<div class="key-row"><span class="key-cap">W</span><span class="key-cap">S</span><span>游標上移按鈕列／下移回牌面</span></div>' +
+  '<div class="key-row"><span class="key-cap">空白</span><span class="key-cap">Enter</span><span>確認（選取／打出，或按游標按鈕）</span></div>' +
+  '<div class="key-row"><span class="key-cap">X</span><span>立直／取消立直</span></div>' +
+  '<div class="key-row"><span class="key-cap">S</span><span>胡牌（能胡時優先直接胡）</span></div>' +
+  '<div class="key-row"><span class="key-cap">Q</span><span>吃（多種吃法 A/D 選、空白確認）</span></div>' +
+  '<div class="key-row"><span class="key-cap">W</span><span>碰（對手打牌決策時）</span></div>' +
+  '<div class="key-row"><span class="key-cap">E</span><span>槓（多種槓 A/D 選、空白確認）</span></div>' +
+  '<div class="key-row"><span class="key-cap">R</span><span>跳過／取消</span></div>' +
+  '<div class="key-row"><span class="key-cap">F</span><span>說明全文開／關</span></div>' +
+  '<div class="key-row"><span class="key-cap">G</span><span>鍵盤說明開／關</span></div>' +
+  "</div>" +
+  '<div class="key-note">游標一開始停在 ▼ 推薦牌，連按兩下空白就照教練打；' +
+  "吃／碰／槓／胡決策時游標一開始停在 ▼ 推薦按鈕，只按空白就照教練走。" +
+  "可立直時按 W 上移到按鈕列（A/D 左右、空白確認），按 S 下移回牌面；" +
+  "能胡時 S 優先直接胡、不能胡時 S 才是下移，W 碰只在對手打牌決策時，時機錯開不會衝突。" +
+  "青色游標框與黃色選取框重疊在同一張牌時會變紅框。其他動作鍵不能用時按了也安靜沒反應。" +
+  "只有立直後才五倍加速自動摸打，自動摸打時動作鍵無效；打字輸入（存檔碼、密碼）時快捷鍵停用。</div>";
+function fillKeyTables(){
+  if (typeof document === "undefined") return;
+  var slots = document.querySelectorAll("[data-key-table]");
+  for (var i = 0; i < slots.length; i++) slots[i].innerHTML = KEY_TABLE_HTML;
+}
+/* 決策狀態指紋：手牌/階段/立直宣言狀態一變，游標回到▼推薦牌、
+   取消吃/槓選取模式；同狀態內 A/D 移動和點牌預覽不重置 */
+function kbStateKey(){
+  if (!G || !G.players) return "";
+  return G.phase + "|" + (G.riichiArm ? 1 : 0) + "|" +
+    G.players[0].hand.map(function(x){ return x.id; }).join(",") + "|" +
+    (G.callOptions ? G.callOptions.tile.id : "");
+}
+function kbSyncState(){
+  var key = kbStateKey();
+  if (key !== KB.stateKey){
+    KB.stateKey = key;
+    KB.pick = null;
+    KB.needReset = true;
+    /* v9：吃/碰/槓/胡決策游標直接跳按鈕列；自己回合先停牌面，W 上移 */
+    KB.focus = (G && G.phase === "callWindow") ? "actions" : "hand";
+    KB.actIdx = -1;
+  }
+}
+/* v9：目前可按的動作按鈕（視覺左→右順序，與 actionsHTML 一致；
+   立直按鈕 disabled 時不進游標清單） */
+function kbActionActs(){
+  var acts = [];
+  if (!G || !G.players) return acts;
+  var pl = G.players[0];
+  if (G.phase === "myDiscard"){
+    if (!pl.riichi && !G.locked){
+      var counts = countsOf(pl.hand);
+      for (var t = 0; t < 34; t++)
+        if (counts[t] === 4) acts.push("ankan:" + t);
+      kakanTypes().forEach(function(kt){ acts.push("kakan:" + kt); });
+    }
+    if (G.tsumoOption) acts.push("tsumo");
+    var menzen = pl.melds.every(function(m){ return m.kind === "ankan"; });
+    if (!pl.riichi && menzen && (canDeclareRiichi() || G.riichiArm))
+      acts.push("riichi");
+  } else if (G.phase === "callWindow" && G.callOptions){
+    var o = G.callOptions;
+    o.chi.forEach(function(combo, i){ acts.push("chi:" + i); });
+    if (o.kan) acts.push("kan");
+    if (o.pon) acts.push("pon");
+    acts.push("pass");
+    if (o.ron) acts.push("ron");
+  }
+  return acts;
+}
+/* v9：按鈕游標初始位置＝▼推薦按鈕；沒有▼就停立直（W 上移時），
+   再沒有就停最右邊（決策時停「過」左邊的推薦優先已涵蓋） */
+function kbInitActCursor(acts){
+  var decision = currentDecision();
+  if (decision && decision.buttonMarks){
+    for (var i = 0; i < acts.length; i++){
+      var marks = decision.buttonMarks[acts[i]];
+      if (marks && marks.indexOf("▼") >= 0) return i;
+    }
+  }
+  var ri = acts.indexOf("riichi");
+  if (ri >= 0) return ri;
+  return acts.length ? acts.length - 1 : -1;
+}
+/* v9：render 前校正按鈕游標（狀態剛重置或清單變了就重停▼） */
+function kbSyncActCursor(){
+  var acts = kbActionActs();
+  if (KB.focus === "actions" && !acts.length){
+    KB.focus = "hand"; KB.actIdx = -1; return acts;
+  }
+  if (KB.focus === "actions" &&
+      (KB.actIdx < 0 || KB.actIdx >= acts.length))
+    KB.actIdx = kbInitActCursor(acts);
+  return acts;
+}
+/* 游標初始位置：▼推薦牌（同種多張優先非赤五）；沒有▼標記
+   （例如建議自摸）就停在摸到的牌 */
+function kbResetCursor(bestType){
+  var pl = G.players[0];
+  KB.idx = -1;
+  if (G.phase !== "myDiscard" || pl.riichi) return;
+  if (bestType !== null && bestType !== undefined){
+    var first = -1;
+    for (var i = 0; i < pl.hand.length; i++){
+      if (pl.hand[i].t !== bestType) continue;
+      if (first < 0) first = i;
+      if (!pl.hand[i].red){ first = i; break; }
+    }
+    KB.idx = first;
+  }
+  if (KB.idx < 0 && G.drawnId !== null && G.drawnId !== undefined)
+    KB.idx = pl.hand.findIndex(function(x){ return x.id === G.drawnId; });
+  if (KB.idx < 0) KB.idx = pl.hand.length - 1;
+}
+/* v8：動作列寬跟手牌同寬、左緣對齊手牌，內容靠右 →
+   立直右緣永遠對齊手牌（摸牌）右緣，其他按鈕往左排不推走它 */
+function syncActionsWidth(){
+  if (typeof document === "undefined") return;
+  var hand = el("myHand"), act = el("actions");
+  if (hand && act && hand.offsetWidth) act.style.width = hand.offsetWidth + "px";
+}
 function actionsHTML(){
   var pl = G.players[0];
   var html = "";
   var decision = currentDecision();
+  var kbActs = kbActionActs(); /* v9：按鈕游標位置對照 */
+  function keyHintFor(act){
+    if (act === "riichi") return G.riichiArm ? "R" : "X";
+    if (act === "tsumo" || act === "ron") return "S";
+    if (act === "pon") return "W";
+    if (act === "pass") return "R";
+    if (act.indexOf("chi:") === 0) return "Q";
+    if (act === "kan" || act.indexOf("ankan:") === 0 ||
+        act.indexOf("kakan:") === 0) return "E";
+    return "";
+  }
   function btn(act, cls, label, disabled){
     var marks = decision && decision.buttonMarks[act]
       ? decision.buttonMarks[act] : [];
     var rec = marks.indexOf("▼") >= 0;
+    var pick = KB.focus === "actions" && kbActs[KB.actIdx] === act;
+    var key = keyHintFor(act);
+    var ariaParts = marks.map(function(m){
+      return m === "▼" ? "最推薦" : m === "★" ? "大牌" : "可解鎖未取得成就";
+    });
+    if (key) ariaParts.push("鍵盤 " + key);
+    if (pick) ariaParts.push("鍵盤游標停在這裡，空白確認");
     return '<button class="actbtn ' + cls + (rec ? " recommended" : "") +
+           (pick ? " kb-pick" : "") +
            '" data-act="' + act + '"' + (disabled ? " disabled" : "") +
-           (marks.length ? ' aria-label="' + label + "（" +
-             marks.map(function(m){
-               return m === "▼" ? "最推薦" : m === "★" ? "大牌" : "可解鎖未取得成就";
-             }).join("、") + '）"' : "") + ">" +
-           (marks.length ? marks.join("") + " " : "") + label + "</button>";
+           (ariaParts.length ? ' aria-label="' + label + "（" +
+             ariaParts.join("、") + '）"' : "") + ">" +
+           (marks.length ? marks.join("") + " " : "") + label +
+           (key ? '<span class="key-hint">[' + key + "]</span>" : "") +
+           "</button>";
   }
+  /* v8 靠右排列：立直永遠最右（摸牌正上方），自摸/槓在它左邊往左排；
+     鳴牌窗沒有立直，榮和最右、過在它左邊，吃/槓/碰再往左 */
   if (G.phase === "myDiscard"){
-    if (G.tsumoOption)
-      html += btn("tsumo", "win", "自摸！");
-    var menzen = pl.melds.every(function(m){ return m.kind === "ankan"; });
-    if (!pl.riichi && menzen){
-      var can = canDeclareRiichi();
-      html += btn("riichi", "riichi" + (G.riichiArm ? " armed" : ""),
-                  G.riichiArm ? "取消立直" : "立直", !(can || G.riichiArm));
-    }
     if (!pl.riichi && !G.locked){
       var counts = countsOf(pl.hand);
       for (var t = 0; t < 34; t++)
@@ -4911,20 +5289,28 @@ function actionsHTML(){
         html += btn("kakan:" + kt, "call", "加槓 " + tileName(kt));
       });
     }
+    if (G.tsumoOption)
+      html += btn("tsumo", "win", "自摸！");
+    var menzen = pl.melds.every(function(m){ return m.kind === "ankan"; });
+    if (!pl.riichi && menzen){
+      var can = canDeclareRiichi();
+      html += btn("riichi", "riichi" + (G.riichiArm ? " armed" : ""),
+                  G.riichiArm ? "取消立直" : "立直", !(can || G.riichiArm));
+    }
     if (pl.riichi && !G.tsumoOption)
       html += '<span class="wait-note">立直中，自動摸打……</span>';
   } else if (G.phase === "callWindow" && G.callOptions){
     var o = G.callOptions;
-    if (o.ron) html += btn("ron", "win", "榮和！");
-    if (o.pon) html += btn("pon", "call", "碰");
-    if (o.kan) html += btn("kan", "call", "槓");
     o.chi.forEach(function(combo, i){
       var seqTypes = combo.concat([o.tile.t]).sort(function(a, b){ return a - b; });
       var label = seqTypes.map(function(x){ return NUM_KANJI[rankOf(x)-1]; }).join("") +
                   SUIT_NAMES[suitOf(o.tile.t)];
       html += btn("chi:" + i, "call", "吃 " + label);
     });
+    if (o.kan) html += btn("kan", "call", "槓");
+    if (o.pon) html += btn("pon", "call", "碰");
     html += btn("pass", "pass", "過");
+    if (o.ron) html += btn("ron", "win", "榮和！");
   } else if (G.phase === "oppTurn"){
     html += '<span class="wait-note">' + oppShortName() + '思考中……</span>';
   } else if (G.phase === "idle"){
@@ -4934,6 +5320,7 @@ function actionsHTML(){
 }
 function render(){
   if (!G || !G.players) return;
+  kbSyncState(); /* v8：決策狀態變了就清吃/槓選取、游標待重置 */
   el("roundChip").textContent = roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") + "（半莊 " + clampHandNo(G.handNo) + "/8）";
   el("wallChip").textContent = "餘牌 " + G.wall.length;
   el("myScore").textContent = fmtScore(G.scores[0]);
@@ -4974,7 +5361,8 @@ function render(){
     (G.players[0].riichi ? "　<b>你立直中</b>" : "") +
     (G.players[1].riichi ? "　<b>" + oppShortName() + "立直中</b>" : "") +
     (speedFactor() > 1 ? "　<b>⚡" + (speedFactor() === 20 ? "×20" : "五倍") + "速中</b>" : "");
-  el("hintBar").innerHTML = hintHTML();
+  setHintFull(hintHTML()); /* v7：摘要固定高度，全文存起來點開看 */
+  kbSyncActCursor(); /* v9：決策游標初始停▼推薦按鈕 */
   el("actions").innerHTML = actionsHTML();
 
   var pl = G.players[0];
@@ -4982,6 +5370,7 @@ function render(){
      立直宣言中只在綠框牌標；建議先槓時▼在槓按鈕上，手牌不重複標▼；
      食替牌標✕；吃碰槓推薦時亮出要用的手牌。 */
   var marksByType = {}, dangerByType = {}, tenpaiDiscards = [], highlightTypes = [];
+  var kbBestType = null;
   var decision = currentDecision();
   if (decision && decision.highlightTypes) highlightTypes = decision.highlightTypes;
   function addMark(t, sym, cls, label){
@@ -4997,6 +5386,7 @@ function render(){
       if (a.forbidden) addMark(a.t, "✕", "m-forbid", "食替禁止，不能打");
     });
     if (marks){
+      kbBestType = marks.best.t;
       if (!decision || !decision.suppressBestMark)
         addMark(marks.best.t, "▼", "m-best", "最推薦");
       if (marks.biggest) addMark(marks.biggest.t, "★", "m-big", "最大牌");
@@ -5007,10 +5397,13 @@ function render(){
     }
     if (G.riichiArm) tenpaiDiscards = tenpaiDiscardTypes();
   }
+  if (KB.needReset){ kbResetCursor(kbBestType); KB.needReset = false; }
+  if (KB.idx >= pl.hand.length) KB.idx = pl.hand.length - 1;
   el("myHand").className = "hand" + (speedFactor() > 1 ? " static" : "");
   el("myHand").innerHTML = pl.hand.map(function(tile, idx){
     var cls = "tile" + (tile.red ? " red5" : "");
     if (idx === G.selected) cls += " selected";
+    if (idx === KB.idx && KB.focus === "hand" && G.phase === "myDiscard" && !pl.riichi) cls += " kb-cursor";
     if (tile.id === G.drawnId) cls += " drawn";
     var tileMarks = marksByType[tile.t] || [];
     if (tileMarks.some(function(m){ return m.cls === "m-best"; })) cls += " recommended";
@@ -5029,11 +5422,14 @@ function render(){
       : "";
     var aria = tileName(tile.t) +
       (tileMarks.length ? "（" + tileMarks.map(function(m){ return m.label; }).join("、") + "）" : "") +
-      (dangerByType[tile.t] ? "（危險牌）" : "");
+      (dangerByType[tile.t] ? "（危險牌）" : "") +
+      (idx === KB.idx && KB.focus === "hand" && G.phase === "myDiscard" && !pl.riichi
+        ? (idx === G.selected ? "（鍵盤游標與選取重疊，紅框）" : "（鍵盤游標）") : "");
     return '<button type="button" class="' + cls + '" data-idx="' + idx +
            '" aria-label="' + aria + '">' + marksHTML + dot + tileFaceSVG(tile) + "</button>";
   }).join("");
   el("myMelds").innerHTML = meldHTML(pl.melds);
+  syncActionsWidth(); /* v8：立直右緣對齊手牌右緣 */
   updateCoinChip();
   if (ENG.panelOpen) updateEngLive();
   saveGame(); /* 自動存檔 */
@@ -7058,6 +7454,7 @@ function buildEngDOM(){
    ============================================================ */
 function initUI(){
   applyGameVersion();
+  fillKeyTables(); /* v8：開始畫面與 G 小卡的鍵位表 */
   muted = !!SAVE.muted;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
   updateAchChip();
@@ -7429,12 +7826,12 @@ function initUI(){
     }
   });
 
-  el("myHand").addEventListener("click", function(e){
-    ensureAudio();
+  /* 選牌/打牌（滑鼠點兩下與鍵盤空白/Enter 共用同一邏輯） */
+  function pressTile(idx){
     if (!G || G.phase !== "myDiscard" || G.locked || G.players[0].riichi) return;
-    var btn = e.target.closest("button[data-idx]");
-    if (!btn) return;
-    var idx = +btn.getAttribute("data-idx");
+    if (idx < 0 || idx >= G.players[0].hand.length) return;
+    KB.idx = idx; /* 滑鼠點哪張，鍵盤游標跟到哪張 */
+    KB.pick = null;
     var tileType = G.players[0].hand[idx].t;
     /* 食替牌／立直宣言的灰牌：點了只預覽原因，永遠不會誤打出去 */
     var previewOnly = (G.kuikae && G.kuikae.indexOf(tileType) >= 0) ||
@@ -7452,13 +7849,18 @@ function initUI(){
       sndClick();
       render();
     }
+  }
+  el("myHand").addEventListener("click", function(e){
+    ensureAudio();
+    var btn = e.target.closest("button[data-idx]");
+    if (!btn) return;
+    pressTile(+btn.getAttribute("data-idx"));
   });
 
-  el("actions").addEventListener("click", function(e){
-    ensureAudio();
-    var btn = e.target.closest("button[data-act]");
-    if (!btn || btn.disabled || !G) return;
-    var act = btn.getAttribute("data-act");
+  /* 動作按鈕（滑鼠與鍵盤共用） */
+  function doAction(act){
+    if (!G) return;
+    KB.pick = null;
     if (act === "riichi"){
       G.riichiArm = !G.riichiArm;
       G.selected = -1;
@@ -7472,6 +7874,225 @@ function initUI(){
     else if (act.indexOf("ankan:") === 0) doAnkan(+act.slice(6));
     else if (act.indexOf("kakan:") === 0) doKakan(+act.slice(6));
     else if (act === "pass") doPass();
+  }
+  el("actions").addEventListener("click", function(e){
+    ensureAudio();
+    var btn = e.target.closest("button[data-act]");
+    if (!btn || btn.disabled || !G) return;
+    doAction(btn.getAttribute("data-act"));
+  });
+
+  /* v7 說明欄：點欄位開全文浮層；v8 加 F 開關、G 鍵盤說明小卡。
+     關閉鈕、點浮層外面、Esc 都可關。浮層是 fixed 蓋版，
+     開關不推擠版面，也不會誤觸打牌。 */
+  function openHint(){
+    applyHint();
+    el("keyOverlay").classList.remove("show");
+    el("hintOverlay").classList.add("show");
+  }
+  function closeHint(){
+    el("hintOverlay").classList.remove("show");
+  }
+  function openKeyHelp(){
+    el("hintOverlay").classList.remove("show");
+    el("keyOverlay").classList.add("show");
+  }
+  function closeKeyHelp(){
+    el("keyOverlay").classList.remove("show");
+  }
+  el("hintBar").addEventListener("click", function(){
+    ensureAudio(); sndClick(); openHint();
+  });
+  el("hintCloseBtn").addEventListener("click", function(){
+    sndClick(); closeHint();
+  });
+  el("hintOverlay").addEventListener("click", function(e){
+    if (e.target === el("hintOverlay")) closeHint();
+  });
+  el("keyCloseBtn").addEventListener("click", function(){
+    sndClick(); closeKeyHelp();
+  });
+  el("keyOverlay").addEventListener("click", function(e){
+    if (e.target === el("keyOverlay")) closeKeyHelp();
+  });
+  var hintResizeTimer = null;
+  window.addEventListener("resize", function(){
+    syncActionsWidth(); /* v8：視窗寬變了，立直右緣重新對齊手牌 */
+    clearTimeout(hintResizeTimer);
+    hintResizeTimer = setTimeout(applyHint, 150);
+  });
+
+  /* ============================================================
+     v8/v9 左手鍵盤
+     A/D 左右（牌面或按鈕間）、W/S 上下切換牌面/按鈕列、
+     空白/Enter 確認、X 立直、S 胡牌（能胡優先、不能胡=下移）、
+     Q 吃、W 碰（只在對手打牌決策，自己回合=上移）、E 槓、
+     R 跳過/取消、F 全文、G 鍵盤說明。
+     不能用的動作鍵按了安靜沒反應（不跳提醒、不出聲）；
+     打字輸入/浮層/工程模式時停用；立直自動摸打時動作鍵無效。
+     ============================================================ */
+  function kbEnabledActs(){
+    var btns = el("actions").querySelectorAll("button[data-act]:not([disabled])");
+    var acts = [];
+    for (var i = 0; i < btns.length; i++) acts.push(btns[i].getAttribute("data-act"));
+    return acts;
+  }
+  function kbPickOrDo(acts){
+    if (!acts.length) return; /* 不能用：安靜沒反應 */
+    ensureAudio();
+    if (acts.length === 1){ doAction(acts[0]); return; }
+    /* v9 多種吃法/多槓：游標跳到該類按鈕，A/D 選、空白確認；
+       再按一次 Q/E 往下一個同類按鈕 */
+    var all = kbActionActs();
+    var pos = acts.map(function(a){ return all.indexOf(a); })
+                  .filter(function(i){ return i >= 0; });
+    if (!pos.length) return;
+    var cur = KB.focus === "actions" ? pos.indexOf(KB.actIdx) : -1;
+    KB.focus = "actions";
+    KB.actIdx = cur >= 0 ? pos[(cur + 1) % pos.length] : pos[0];
+    sndClick();
+    render();
+  }
+  document.addEventListener("keydown", function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return; /* Ctrl+Shift+E 工程模式不干擾 */
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
+              t.tagName === "SELECT" || t.isContentEditable)) return;
+    if (t && t.closest && t.closest(".eng-panel, .eng-gate")) return;
+    var key = e.key;
+    var k = key && key.length === 1 ? key.toLowerCase() : "";
+    var hintOpen = el("hintOverlay").classList.contains("show");
+    var keyOpen = el("keyOverlay").classList.contains("show");
+    var otherOverlay = document.querySelector(
+      ".overlay.show:not(#hintOverlay):not(#keyOverlay)") ||
+      document.querySelector(".eng-gate.show");
+    if (key === "Escape"){
+      if (keyOpen) closeKeyHelp();
+      else if (hintOpen) closeHint();
+      else if (KB.focus === "actions" && G && G.phase === "myDiscard"){
+        KB.focus = "hand"; render(); /* Esc：游標回牌面 */
+      }
+      return;
+    }
+    if (k === "f"){
+      if (otherOverlay) return;
+      e.preventDefault();
+      ensureAudio(); sndClick();
+      if (hintOpen) closeHint(); else openHint();
+      return;
+    }
+    if (k === "g"){
+      if (otherOverlay) return;
+      e.preventDefault();
+      ensureAudio(); sndClick();
+      if (keyOpen) closeKeyHelp(); else openKeyHelp();
+      return;
+    }
+    if (hintOpen || keyOpen || otherOverlay) return;
+    if (!G || !G.players || G.locked) return;
+    /* 立直自動摸打：動作鍵無效（空白只防捲頁） */
+    if (G.players[0].riichi && G.phase === "myDiscard" && !G.tsumoOption){
+      if (key === " ") e.preventDefault();
+      return;
+    }
+    var isConfirm = key === " " || key === "Enter";
+    if (k === "a" || k === "d"){
+      var dir = k === "a" ? -1 : 1;
+      if (KB.focus === "actions"){
+        /* v9：決策按鈕間左右移動（吃/碰/槓/胡/過都涵蓋） */
+        var btnActs = kbActionActs();
+        if (btnActs.length){
+          e.preventDefault();
+          KB.actIdx = KB.actIdx < 0 ? (dir > 0 ? 0 : btnActs.length - 1)
+            : (KB.actIdx + dir + btnActs.length) % btnActs.length;
+          render();
+        }
+      } else if (G.phase === "myDiscard" && !G.players[0].riichi){
+        e.preventDefault();
+        var n = G.players[0].hand.length;
+        if (!n) return;
+        KB.idx = KB.idx < 0 ? (dir > 0 ? 0 : n - 1)
+                             : (KB.idx + dir + n) % n;
+        render();
+      }
+      return;
+    }
+    if (e.repeat) return; /* 按住不放不連發動作（A/D 移動除外） */
+    if (isConfirm){
+      if (KB.focus === "actions"){
+        /* v9：空白確認游標停的按鈕（初始▼，只按空白照教練走） */
+        var confirmActs = kbActionActs();
+        e.preventDefault();
+        if (confirmActs[KB.actIdx]){
+          ensureAudio();
+          doAction(confirmActs[KB.actIdx]);
+        }
+      } else if (G.phase === "myDiscard" && !G.players[0].riichi){
+        e.preventDefault(); /* 空白防捲頁，也防焦點按鈕被誤觸 */
+        ensureAudio();
+        if (KB.idx >= 0) pressTile(KB.idx);
+      } else if (key === " "){
+        e.preventDefault();
+      }
+      return;
+    }
+    if (k === "s"){
+      /* v9：能自摸/榮和時 S 優先直接胡；不能胡時 S=游標下移回牌面 */
+      var acts = kbEnabledActs();
+      if (acts.indexOf("tsumo") >= 0){ ensureAudio(); doAction("tsumo"); }
+      else if (acts.indexOf("ron") >= 0){ ensureAudio(); doAction("ron"); }
+      else if (KB.focus === "actions" && G.phase === "myDiscard"){
+        ensureAudio(); sndClick();
+        KB.focus = "hand";
+        render();
+      }
+      return;
+    }
+    if (k === "x"){
+      if (kbEnabledActs().indexOf("riichi") >= 0){
+        ensureAudio(); doAction("riichi");
+      }
+      return;
+    }
+    if (k === "q"){
+      kbPickOrDo(kbEnabledActs().filter(function(a){
+        return a.indexOf("chi:") === 0;
+      }));
+      return;
+    }
+    if (k === "w"){
+      /* v9：W 碰只在對手打牌決策；自己回合 W=游標上移到按鈕列
+         （立直/槓等，初始停▼推薦、沒有▼停立直），不衝突 */
+      if (kbEnabledActs().indexOf("pon") >= 0){
+        ensureAudio(); doAction("pon");
+      } else if (G.phase === "myDiscard" && !G.players[0].riichi &&
+                 KB.focus === "hand"){
+        var upActs = kbActionActs();
+        if (upActs.length){
+          ensureAudio(); sndClick();
+          KB.focus = "actions";
+          KB.actIdx = kbInitActCursor(upActs);
+          render();
+        }
+      }
+      return;
+    }
+    if (k === "e"){
+      kbPickOrDo(kbEnabledActs().filter(function(a){
+        return a === "kan" || a.indexOf("ankan:") === 0 ||
+               a.indexOf("kakan:") === 0;
+      }));
+      return;
+    }
+    if (k === "r"){
+      var actsR = kbEnabledActs();
+      if (G.riichiArm && actsR.indexOf("riichi") >= 0){
+        ensureAudio(); doAction("riichi"); /* 取消立直，手動打 */
+      } else if (actsR.indexOf("pass") >= 0){
+        ensureAudio(); doAction("pass");
+      }
+      return;
+    }
   });
 
   el("resultOverlay").addEventListener("click", function(e){
@@ -7519,7 +8140,10 @@ if (typeof module !== "undefined" && module.exports){
     winDecision: winDecision, riichiDecisionFor: riichiDecisionFor,
     kanOptionEval: kanOptionEval, callOptionEval: callOptionEval,
     kuikaeTypes: kuikaeTypes, kakanTypes: kakanTypes, hintHTML: hintHTML,
-    actionsHTML: actionsHTML
+    hintSummaryHTML: hintSummaryHTML,
+    actionsHTML: actionsHTML,
+    KB: KB, KEY_TABLE_HTML: KEY_TABLE_HTML, speedFactor: speedFactor,
+    kbActionActs: kbActionActs, kbInitActCursor: kbInitActCursor
   };
 }
 </script>
