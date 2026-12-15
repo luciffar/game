@@ -272,8 +272,22 @@
 
   /* ---------- player zone ---------- */
   .myzone { margin-top: 10px; }
-  .my-head { display: flex; gap: 10px; align-items: center; }
+  .my-head { display: flex; gap: 10px; align-items: flex-start; }
   .my-head .avatar svg { width: 56px; height: 56px; }
+  .my-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  /* 星盤少女的碎碎念泡泡（跟對手一樣整場輪播台詞） */
+  .my-bubble {
+    position: relative; align-self: flex-start; max-width: 100%;
+    background: #e0ecff; color: #1e3a6e; border-radius: 12px;
+    padding: 5px 11px; font-size: 13px; font-weight: 700; line-height: 1.45;
+    box-shadow: 0 3px 10px rgba(0,0,0,.3); min-height: 29px;
+    display: flex; align-items: center;
+  }
+  .my-bubble::before {
+    content: ""; position: absolute; left: -7px; top: 12px;
+    border: 5px solid transparent; border-right-color: #e0ecff; border-left: 0;
+  }
+  .shop-quote { color: #f9a8d4; font-weight: 700; }
   .hintbar {
     flex: 1; min-width: 0; background: rgba(16,28,68,.88); border: 1px solid rgba(120,180,255,.45);
     border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #e6efff;
@@ -311,6 +325,12 @@
     border: 1px solid #c9b98d; font-family: inherit; appearance: none;
   }
   .hand .tile:hover { transform: translateY(-6px); }
+  /* 聽牌／立直五倍速自動摸打期間：手牌完全靜止，
+     滑鼠指過去不要抬起、位移或有任何動畫（未聽牌選牌時才有 hover 提示） */
+  .hand.static .tile { cursor: default; transition: none; }
+  .hand.static .tile:hover { transform: none; }
+  .hand.static .tile.selected { transform: none; }
+  .hand.static .tile.recommended::before { animation: none; }
   .hand .tile.selected { transform: translateY(-14px); outline: 3px solid #ffd970; outline-offset: 1px; }
   .hand .tile.drawn { margin-left: 10px; }
   .hand .tile.recommended::before {
@@ -514,6 +534,31 @@
   }
   .savebtn:active { transform: scale(.97); }
   .savebtn.armed { background: #b91c1c; color: #fff; border-color: #fca5a5; }
+  /* 手動存檔 .json：特別用紅框標起來，旁邊箭頭字，一眼看到按哪裡 */
+  .manual-save-highlight {
+    display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 8px; max-width: 100%; padding: 7px 9px; border-radius: 18px;
+    border: 3px solid #ef4444; background: rgba(127,29,29,.5);
+    box-shadow: 0 0 0 2px rgba(239,68,68,.3), 0 0 18px rgba(239,68,68,.45);
+    animation: manualSavePulse 1.6s ease-in-out infinite alternate;
+    vertical-align: middle;
+  }
+  @keyframes manualSavePulse {
+    from { box-shadow: 0 0 0 2px rgba(239,68,68,.25), 0 0 10px rgba(239,68,68,.35); }
+    to { box-shadow: 0 0 0 3px rgba(239,68,68,.5), 0 0 24px rgba(239,68,68,.65); }
+  }
+  .manual-save-highlight .iconbtn, .manual-save-highlight .savebtn { margin-top: 0; }
+  .savebtn.json-save {
+    background: linear-gradient(180deg, #ef4444, #b91c1c); border: 2px solid #fecaca;
+    color: #fff; font-size: 14px; padding: 8px 10px;
+  }
+  /* 存檔碼區空間較窄：箭頭字縮一點，手機上也能跟 .json 按鈕並排不換行 */
+  .savecode-btns .manual-save-highlight { padding: 6px 7px; gap: 6px; }
+  .savecode-btns .manual-save-arrow { font-size: 14px; padding: 5px 8px; letter-spacing: 0; }
+  .manual-save-arrow {
+    color: #fff; background: #dc2626; border-radius: 999px; padding: 5px 12px;
+    font-size: 16px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+  }
   .savecode-status { margin-top: 9px; font-size: 13.5px; font-weight: 700; line-height: 1.65; color: #bcd8ff; min-height: 22px; }
   .savecode-status.ok { color: #86efac; }
   .savecode-status.err { color: #fca5a5; }
@@ -602,8 +647,146 @@
     .panel h1 { font-size: 25px; }
     .actbtn { padding: 8px 14px; font-size: 15px; }
   }
+
+  /* ---------- 工程模式（Ctrl+Shift+E，密碼門） ---------- */
+  .eng-panel {
+    position: fixed; z-index: 90; display: none; flex-direction: column;
+    left: 12px;
+    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: min(430px, calc(100vw - 24px));
+    height: min(540px, calc(100dvh - 24px));
+    min-width: min(300px, calc(100vw - 24px)); min-height: 240px;
+    max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+    resize: both; overflow: hidden;
+    background: linear-gradient(170deg, #14235a, #081233);
+    border: 2px solid rgba(255,217,112,.75); border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.65);
+    color: #e6efff; font-size: 13px;
+  }
+  .eng-panel.show { display: flex; }
+  .eng-panel.eng-min { height: auto !important; min-height: 0; resize: none; }
+  .eng-panel.eng-min .eng-body { display: none; }
+  .eng-head {
+    display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+    cursor: move; touch-action: none; user-select: none; flex: 0 0 auto;
+    background: rgba(4,14,36,.65); border-bottom: 1px solid rgba(255,217,112,.45);
+  }
+  .eng-head .eng-title {
+    font-weight: 900; letter-spacing: 2px; color: #ffd970; margin-right: auto;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .eng-head button {
+    min-width: 34px; min-height: 34px; border-radius: 10px; cursor: pointer;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(140,175,255,.5);
+    color: #dbe8ff; font-family: inherit; font-size: 15px; font-weight: 900;
+  }
+  .eng-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .eng-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 12px 0; flex: 0 0 auto; }
+  .eng-tab {
+    min-height: 38px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 900;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(140,175,255,.45); color: #bcd8ff;
+  }
+  .eng-tab.active { background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; border-color: #fff3c4; }
+  .eng-pages { flex: 1; min-height: 0; padding: 10px 12px 12px; }
+  .eng-page { display: none; height: 100%; overflow-y: auto; }
+  .eng-page.active { display: block; }
+  .eng-page.eng-page-log.active { display: flex; flex-direction: column; overflow: hidden; }
+  .eng-note { color: #93b4e8; font-size: 12.5px; line-height: 1.65; margin: 4px 0 10px; }
+  .eng-note b { color: #ffd970; }
+  .eng-btnrow { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .eng-btn {
+    min-height: 40px; padding: 7px 13px; border-radius: 11px; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 900;
+    background: rgba(16,28,68,.95); border: 1px solid rgba(255,217,112,.55); color: #ffe9ad;
+  }
+  .eng-btn:active { transform: scale(.97); }
+  .eng-btn.on { background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; border-color: #fff3c4; }
+  .eng-btn.danger { border-color: rgba(248,113,113,.7); color: #fecaca; }
+  .eng-preset-name { font-weight: 900; color: #ffe9ad; font-size: 14.5px; margin: 2px 0 4px; }
+  .eng-effective {
+    margin-top: 10px; padding: 9px 12px; border-radius: 12px; line-height: 1.75;
+    background: rgba(10,22,58,.7); border: 1px solid rgba(120,180,255,.35); color: #c9dcff;
+  }
+  .eng-effective b { color: #ffd970; }
+  .eng-slider-row {
+    padding: 8px 10px; margin-bottom: 7px; border-radius: 12px;
+    background: rgba(10,22,58,.6); border: 1px solid rgba(120,180,255,.25);
+  }
+  .eng-slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .eng-slider-top .lbl { font-weight: 900; color: #fff3c4; font-size: 14px; }
+  .eng-slider-top .val { font-weight: 900; color: #ffd970; font-size: 15px; white-space: nowrap; }
+  .eng-slider-top .when { color: #93b4e8; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .eng-slider-row input[type="range"] { width: 100%; accent-color: #f5b301; height: 30px; margin: 2px 0 0; }
+  .eng-slider-row .desc { color: #93b4e8; font-size: 12px; line-height: 1.55; }
+  .eng-log-toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; flex: 0 0 auto; }
+  .eng-log-count { color: #93b4e8; font-weight: 700; font-size: 12.5px; margin-left: auto; }
+  .eng-log {
+    flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 10px;
+    background: rgba(3,8,30,.92); border: 1px solid rgba(120,180,255,.4); border-radius: 12px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 11.5px; line-height: 1.65; color: #c9dcff;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .eng-group { margin-bottom: 14px; }
+  .eng-group-title {
+    font-weight: 900; color: #ffd970; letter-spacing: 1px; font-size: 14px;
+    margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px dashed rgba(255,217,112,.4);
+  }
+  .eng-select, .eng-num {
+    min-height: 40px; padding: 7px 10px; border-radius: 11px;
+    background: rgba(3,8,30,.9); border: 1px solid rgba(120,180,255,.5);
+    color: #e6efff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+  }
+  .eng-num { width: 104px; }
+  .eng-live {
+    padding: 10px; border-radius: 12px; margin-top: 4px;
+    background: rgba(3,8,30,.85); border: 1px solid rgba(120,180,255,.4);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.7; color: #c9dcff;
+    white-space: pre-wrap; word-break: break-all; min-height: 44px;
+  }
+  .eng-status { color: #fde68a; font-weight: 700; line-height: 1.65; min-height: 22px; margin-top: 6px; }
+  .eng-stat-row {
+    display: flex; justify-content: space-between; gap: 12px; padding: 6px 4px;
+    border-bottom: 1px dashed rgba(147,180,232,.3); font-size: 13.5px;
+  }
+  .eng-stat-row .k { color: #bcd8ff; font-weight: 700; }
+  .eng-stat-row .v { color: #fff3c4; font-weight: 900; text-align: right; }
+  .eng-gate {
+    position: fixed; inset: 0; z-index: 95; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(3,6,24,.72); backdrop-filter: blur(3px);
+  }
+  .eng-gate.show { display: flex; }
+  .eng-gate-box {
+    width: min(340px, 92vw); padding: 22px 20px 18px; text-align: center;
+    background: linear-gradient(170deg, #16265c, #0a1436);
+    border: 2px solid rgba(255,217,112,.7); border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  .eng-gate-box.shake { animation: engShake .35s ease; }
+  @keyframes engShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  .eng-gate-box h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: 3px; color: #ffe9ad; }
+  .eng-gate-box .sub { color: #bcd8ff; font-size: 13.5px; line-height: 1.65; margin-bottom: 12px; }
+  .eng-gate-box input {
+    width: 100%; min-height: 52px; border-radius: 14px; text-align: center;
+    background: rgba(3,8,30,.9); border: 1px solid rgba(255,217,112,.6);
+    color: #fff3c4; font-family: inherit; font-size: 24px; font-weight: 900; letter-spacing: 8px;
+  }
+  .eng-gate-box input:focus { outline: 2px solid rgba(255,217,112,.8); }
+  .eng-gate-err { color: #fca5a5; font-weight: 900; min-height: 24px; margin-top: 8px; font-size: 14px; }
+  .eng-gate-btns { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+  .eng-gate-btns .bigbtn { margin-top: 0; min-height: 48px; padding: 10px 30px; font-size: 16px; }
   @media (prefers-reduced-motion: reduce) {
-    .actbtn.riichi.armed, .actbtn.win, .hand .tile.recommended::before { animation: none; }
+    .eng-gate-box.shake { animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .actbtn.riichi.armed, .actbtn.win, .hand .tile.recommended::before, .manual-save-highlight { animation: none; }
   }
 </style>
 </head>
@@ -626,7 +809,7 @@
   <section class="oppzone">
     <div class="avatar">
       <span id="oppAvatar"></span>
-      <div class="pname">星野小莓<span class="windbadge west" id="oppWind">西</span></div>
+      <div class="pname"><span id="oppName">星野小莓</span><span class="windbadge west" id="oppWind">西</span></div>
       <div class="pscore" id="oppScore">25,000</div>
     </div>
     <div class="opp-right">
@@ -638,7 +821,7 @@
 
   <section class="table" id="tableEl">
     <div class="table-mat" id="tableMat" aria-hidden="true"><span>❀</span></div>
-    <div class="pond-label">小莓的牌河</div>
+    <div class="pond-label" id="oppPondLabel">小莓的牌河</div>
     <div class="pond" id="oppPond"></div>
     <div class="center-panel">
       <div class="dora-box"><span class="lbl">寶牌<br>指示</span><span id="doraTiles" style="display:flex;gap:3px"></span></div>
@@ -655,14 +838,17 @@
         <div class="pname">你<span class="windbadge" id="myWind">東</span></div>
         <div class="pscore" id="myScore">25,000</div>
       </div>
-      <div class="hintbar" id="hintBar">按「開始對局」開打！</div>
+      <div class="my-head-main">
+        <div class="my-bubble" id="myBubble">星盤少女：我準備好了，一起胡大牌吧！</div>
+        <div class="hintbar" id="hintBar">按「開始對局」開打！</div>
+      </div>
     </div>
     <div class="actions" id="actions"></div>
     <div class="hand-wrap">
       <div class="hand" id="myHand"></div>
       <div class="my-melds" id="myMelds"></div>
     </div>
-    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲三倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、牌背、桌布和衣服（天價慢慢存），飾品和解鎖角色之後開放。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
+    <div class="foot-note">操作：點一張牌選取，再點一次打出。▼ 是推薦打的牌，牌右上角 ★ 是寶牌。聽牌或立直後遊戲五倍加速，立直後自動摸打。索子二到九每張都有一條不同顏色的索子，好認牌。想湊大牌就按上面「★ 大牌圖鑑」。胡過的牌型會在圖鑑裡點亮收集，進度看上方 🏆；對局與成就會自動存檔，下次打開接著玩，換手機用圖鑑最下面的存檔碼匯出／匯入。按上方「📅 任務」看每日任務，完成送星塵幣 🪙；比賽是<b>半莊制</b>，固定打 8 局（東1–東4、南1–南4，有人被飛提前結束），打完半莊最終點數 ÷ 10,000 換星塵幣（100,000 點換 10，不設每日上限）；按「🛍 收集冊」用星塵幣買入門小物（100 起，第一天就買得起）、新角色對手（小櫻 10,000／凜 30,000／愛麗絲 50,000／莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不一樣，整場碎碎念輪播）、牌背、桌布和衣服（天價慢慢存）。<b>⚠ 清除瀏覽資料會把存檔全部洗掉</b>（成就、星塵幣、對局歸零），自動存檔不算備份，一定要手動匯出存檔碼，複製保存或下載 .json 自己留著！</div>
   </section>
 </div>
 
@@ -672,17 +858,19 @@
     <div class="sub">雙人日本麻將 ・ 超低難度 ・ 容易胡大牌</div>
     <div class="girls-row">
       <div class="g"><span id="startMyGirl"></span><div class="nm">你</div><div class="ds">星盤少女</div></div>
-      <div class="g"><span id="startOppGirl"></span><div class="nm">星野小莓</div><div class="ds">對手・打牌很隨便</div></div>
+      <div class="g"><span id="startOppGirl"></span><div class="nm" id="startOppName">星野小莓</div><div class="ds" id="startOppDesc">對手・打牌很隨便</div></div>
     </div>
     <div class="sub">
       你的起手牌會配得很好、摸牌偏向你要的牌、寶牌也多，<br>
-      聽牌時還會提示打哪張，聽牌後三倍加速。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
+      聽牌時還會提示打哪張，聽牌後五倍加速。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
       東北新幹線、路西法降臨、奶茶全糖……大牌超多種，<br>
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
-      不過亂打還是可能被小莓榮和喔。<br>
+      不過亂打還是可能被對手榮和喔。<br>
+      星盤少女和對手整場都會<b>碎碎念輪播台詞</b>，<br>開局、立直、放槍、胡牌、輸贏都有專屬台詞。<br>
       <b>每日任務完成送星塵幣 🪙</b>，先慢慢存起來，<br>
+      比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000</b><br>（例如 100,000 點換 10，無條件捨去，不設每日上限），<br>
       去<b>收集冊商店</b>買入門小物（100 起，第一天就買得起）、<br>牌背、桌布和衣服（天價，慢慢存）！<br>
-      飾品和解鎖新角色之後也會開放。
+      <b>新角色對手開放解鎖</b>：櫻花巫女・小櫻 10,000、<br>冰藍騎士・凜 30,000、金髮大小姐・愛麗絲 50,000、<br>路西法女王・莉莉絲 100,000（鎮店之寶）。<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同！
     </div>
     <div class="save-warning" role="alert">
       <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
@@ -691,11 +879,11 @@
     </div>
     <div class="save-info" id="saveInfo" style="display:none"></div>
     <button class="bigbtn" id="startBtn">開始對局</button>
-    <br><button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新比賽（成就保留）</button>
+    <br><button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新半莊（成就保留）</button>
     <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
     <br><button class="iconbtn" id="startQuestBtn" style="margin-top:12px">📅 每日任務（完成送星塵幣）</button>
-    <br><button class="iconbtn shop-btn" id="startShopBtn" style="margin-top:12px">🛍 收集冊商店（入門小物 100 起・牌背・桌布・衣服）</button>
-    <br><button class="iconbtn" id="startSaveBtn" style="margin-top:12px">💾 手動匯出／匯入存檔（備份）</button>
+    <br><button class="iconbtn shop-btn" id="startShopBtn" style="margin-top:12px">🛍 收集冊商店（入門小物 100 起・角色・牌背・桌布・衣服）</button>
+    <br><span class="manual-save-highlight" style="margin-top:12px"><button class="iconbtn" id="startSaveBtn">💾 手動匯出／匯入存檔（備份）</button><span class="manual-save-arrow">← 手動存檔按這裡</span></span>
   </div>
 </div>
 
@@ -705,8 +893,8 @@
   <div class="panel">
     <h2>規則說明</h2>
     <div class="rules-text">
-      <b>基本</b>：雙人日本麻將（立直麻將），每人 13 張，輪流摸打，湊齊 4 組面子＋1 對雀頭（或七對子、國士無雙）並有役才能胡牌。莊家輪替，東風戰無限打下去，分數歸零以下就結束比賽。<br>
-      <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張）。小莓不會吃碰槓，她打牌很隨便。<br>
+      <b>基本（半莊制）</b>：雙人日本麻將（立直麻將），每人 13 張，輪流摸打，湊齊 4 組面子＋1 對雀頭（或七對子、國士無雙）並有役才能胡牌。一場比賽固定打 <b>8 局：東1–東4、南1–南4</b>，上方和牌桌中央會顯示目前第幾局（例如南2局）。莊家輪替：莊家胡牌或流局莊家聽牌就<b>連莊</b>（不換局、本場 +1，胡牌多 300 點×本場數），莊家換人才進下一局；南4連莊也照常續打，直到莊家換人才結算。場風前半是東、後半是南，所以<b>南場時南刻子是役牌・場風</b>。立直棒沒被胡走就帶到下一局。<b>有人點數變負（被飛）就提前結束</b>，不然打完南4結算最終點數換星塵幣。中途關掉也沒關係，自動存檔會記住半莊打到第幾局，下次接著打。<br>
+      <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張）。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
       <b>立直</b>：門前清聽牌時可宣言（付 1000 點），之後自動摸打；胡牌多 1 番，另有機會一發、裏寶牌。兩立直（第一巡立直）2 番。<br>
       <b>寶牌</b>：指示牌的下一張就是寶牌，每張 +1 番（寶牌本身不是役）。赤五萬／五筒／五索也是寶牌。<br>
       <b>振聽</b>：自己打過的牌不能榮和（只能自摸），畫面會提醒。放過榮和機會也會暫時振聽。<br>
@@ -714,12 +902,14 @@
       <b>地方役</b>：東北新幹線、大車輪、大竹林、大數鄰、人和、燕返、槓振、十二落抬、五門齊、三連刻、一色三順、金門橋、紅孔雀、黑一色，全部都有。<br>
       <b>自創大牌</b>：星盤大三元、路西法降臨、小莓的告白、奶茶全糖、月下美人、四季少女、星芒連珠、金銀滿堂、少女的祈禱、破曉晨星，都是能實際湊的牌型。風（字）牌就是東南西北，字牌還包含中、發、白。<br>
       按上面「<b>★ 大牌圖鑑</b>」可以看每一種大牌怎麼湊、幾番，還有範例牌型。<br>
-      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、小莓很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲三倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
+      <b>超低難度</b>：你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。聽牌或立直後遊戲五倍加速。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
-      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／小莓的衣服（巫女、女僕、旗袍、泳裝、星芒／莓果禮服）價格天價，每日任務一天最多賺 150，傳說級要存好幾個月。買了自動裝備，也可以隨時換回買過的；收集進度看商店上方。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效、解鎖新角色之後再開放。<br>
+      <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但難度依然超低。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
+      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
       <b>自動存檔（不算備份！）</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。但只要<b>清除瀏覽資料（網站資料／Cookie），存檔就會全部被洗掉</b>，成就、星塵幣、每日任務、對局全部歸零，無法復原；換手機、換瀏覽器、無痕模式也讀不到。想全部重來，在圖鑑最下面按「清除存檔」。<br>
       <b>存檔碼（一定要手動保存）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋收集冊＋對局會加密成一串文字。<b>產生出來還不算保存完成</b>，一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔到本地自己留著。之後拿到星塵幣或解鎖新成就，記得重新匯出一次，舊存檔碼不會自己更新。換手機或清完資料後，貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
-      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場比賽），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、牌背、桌布和星盤少女／小莓的衣服，後面價格天價（傳說級要存好幾個月），慢慢存；飾品和解鎖新角色之後也會開放。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
+      <b>點數換星塵幣</b>：一場半莊結束（打完南4，或有人被飛提前結束）時，用你的<b>最終點數 ÷ 10,000（無條件捨去）</b>換星塵幣，直接入錢包並進存檔。例如最終 100,000 點換 10、123,456 點換 12、十幾萬點一場大約換十幾枚。最終點數低於起始 25,000 點或被飛（負分）換 0，<b>不扣錢</b>。<b>不設每日上限</b>，打越多場賺越多（一場半莊約一兩分鐘，認真玩一小時大約能換好幾百枚），結算畫面會顯示換到多少。換到的錢一樣要手動匯出存檔碼保存，清除瀏覽資料會洗掉。<br>
+      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場半莊），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、新角色對手（小櫻 10,000 起，莉莉絲 100,000 鎮店之寶）、牌背、桌布和衣服，後面價格天價（傳說級要存好幾個月），慢慢存。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
   </div>
@@ -743,7 +933,7 @@
       <div class="savecode-btns">
         <button class="savebtn" id="exportSaveBtn">📤 產生匯出碼</button>
         <button class="savebtn" id="copySaveBtn">📋 複製存檔碼</button>
-        <button class="savebtn" id="downloadSaveBtn">⬇ 下載 .json</button>
+        <span class="manual-save-highlight"><button class="savebtn json-save" id="downloadSaveBtn">⬇ 下載 .json</button><span class="manual-save-arrow">← 手動存檔按這裡</span></span>
         <button class="savebtn" id="importSaveBtn">📥 匯入存檔</button>
         <button class="savebtn" id="importFileBtn">📂 選 .json 檔匯入</button>
         <input type="file" id="importFileInput" accept=".json,application/json,text/plain" style="display:none">
@@ -764,7 +954,7 @@
     <div class="wallet-box">🪙 星塵幣錢包　<span id="walletCoins">0</span></div>
     <div id="questList"></div>
     <div class="quest-remind">⚠ <b>把錢手動存檔起來！</b>星塵幣只存在這台裝置的瀏覽器裡，<b>清除瀏覽資料會把星塵幣連同成就、對局全部洗掉，歸零救不回來</b>。自動存檔不算備份：拿到錢後一定要按下面按鈕<b>匯出存檔碼</b>，複製到備忘錄或下載 .json 自己保存，錢才存得住。</div>
-    <div class="quest-preview">🛍 <b>收集冊商店開張了！</b>入門小物只要 <b>100–150</b>（星塵髮夾、櫻花小桌墊），今天做完任務就買得起第一件！<b>牌背、桌布、星盤少女和小莓的衣服</b>價格天價、慢慢存才買得起傳說級。<b>飾品和解鎖新角色</b>之後也會開放，先存越多越好。</div>
+    <div class="quest-preview">🏁 <b>打半莊也能賺星塵幣！</b>一場半莊（東1–南4共 8 局，有人被飛提前結束）打完時，<b>最終點數 ÷ 10,000</b>（無條件捨去）換星塵幣，例如 100,000 點換 10；低於起始 25,000 點或被飛換 0、不扣錢。<b>不設每日上限</b>，打越多賺越多！<br>🛍 <b>收集冊商店開張了！</b>入門小物只要 <b>100–150</b>（星塵髮夾、櫻花小桌墊），今天做完任務就買得起第一件！<b>牌背、桌布和衣服</b>價格天價、慢慢存才買得起傳說級。👧 <b>新角色對手開放解鎖</b>：小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000，解鎖後選她當對手，每人個性台詞都不同！</div>
     <div style="text-align:center">
       <button class="bigbtn" id="questSaveBtn">💾 手動匯出存檔碼把錢存起來</button>
       <br><button class="iconbtn shop-btn" id="questShopBtn" style="margin-top:12px">🛍 去收集冊商店逛逛</button>
@@ -776,14 +966,14 @@
 <div class="overlay" id="shopOverlay">
   <div class="panel shop-panel">
     <h2>🛍 收集冊商店</h2>
-    <div class="sub" style="text-align:center">用星塵幣買入門小物、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>傳說級是天價（每日任務一天最多賺 150）——慢慢存，存到就是你的！</div>
+    <div class="sub" style="text-align:center">用星塵幣買入門小物、角色、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>👧 角色對手：小櫻 10,000・凜 30,000・愛麗絲 50,000・莉莉絲 100,000，<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同，整場碎碎念！<br>傳說級是天價（每日任務一天最多賺 150，比賽最終點數 ÷ 10,000 換幣不設上限）——慢慢存，存到就是你的！</div>
     <div class="wallet-box">🪙 星塵幣錢包　<span id="shopCoins">0</span></div>
     <div class="ach-progress" id="shopProgress"></div>
     <div class="shop-tabs" id="shopTabs"></div>
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-status" id="shopStatus" aria-live="polite"></div>
     <div class="quest-remind">⚠ <b>買到的東西也要手動存檔！</b>收集冊和星塵幣只存在這台裝置的瀏覽器裡，<b>清除瀏覽資料會全部洗掉</b>。買完記得去「★ 大牌圖鑑」最下面<b>匯出存檔碼</b>複製保存或下載 .json，收集才存得住。</div>
-    <div class="quest-preview">👗✨ <b>之後還會開放</b>：飾品、頭像框、胡牌特效、解鎖新角色，價格一樣天價。先把牌背、桌布、衣服集滿吧！</div>
+    <div class="quest-preview">👗✨ <b>之後還會開放</b>：飾品、頭像框、胡牌特效，價格一樣天價。先把角色、牌背、桌布、衣服集滿吧！</div>
     <div style="text-align:center"><button class="bigbtn" id="shopCloseBtn">回去打牌賺錢</button></div>
   </div>
 </div>
@@ -1413,6 +1603,174 @@ function tileHTML(tile, opts){
 function tileBackHTML(){ return '<span class="tile back ' + equippedBackClass() + '"></span>'; }
 
 /* ============================================================
+   角色：星盤少女（你）＋五位對手女孩（小莓免費預設，
+   小櫻／凜／愛麗絲／莉莉絲在收集冊「角色」分頁用星塵幣解鎖）
+   - 每人不同髮色、髮型、招牌服裝、個性與整套台詞
+   - 台詞分類：開局／莊家開局／碎碎念輪播／玩家立直／自己立直／
+     被吃碰／被槓／放槍（玩家榮和）／玩家自摸／自己榮和／自己自摸／
+     流局／流局聽牌／半莊輸／半莊贏／半莊平手
+   - ai：越貴的女孩越會打一點（少放槍、多立直），但難度依然超低
+   ============================================================ */
+var CHARACTERS = [
+  { id: "ichigo", shopId: "char-ichigo", kind: "pink", price: 0,
+    name: "星野小莓", short: "小莓", title: "莓果少女",
+    desc: "免費預設對手。粉紅雙馬尾、元氣滿滿，打牌很隨便，常常放槍給你。",
+    quote: "「來打麻將吧！我手氣超好的喔～」",
+    ai: { gift: 0.34, riichi: 0.40, random: 0.18, tsumo: 0.22, tsumoRiichi: 0.30 },
+    lines: {
+      start: ["來打麻將吧！我手氣超好的喔～", "哼哼，今天我一定要胡大牌！", "星盤少女對決，開始！", "這局我不會再放槍了……大概！"],
+      startDealer: ["我是莊家，先摸牌囉～", "莊家是我，你要小心喔！", "莊家開局，氣勢先贏一半！"],
+      idle: ["嗯……這張留著還是打掉呢？", "寶牌寶牌，快來我手上～", "你那邊是不是快聽牌了？", "嘿嘿，我的牌型越來越漂亮了。", "打麻將配草莓牛奶最棒了。", "這張……應該安全吧？", "不要榮和我不要榮和我……", "我數到三就打，真的！一、二……", "星星在閃，今天運氣不錯。", "你打牌的樣子好認真喔。", "快摸到我要的牌吧，拜託拜託。", "哼哼，我在偷偷湊大牌喔。"],
+      playerRiichi: ["欸？立直了！？好快……", "嗚哇，立直！我、我不怕！", "這麼快就聽牌了嗎……", "立直棒好閃……我不敢打牌了啦。"],
+      oppRiichi: ["立直！這次換我了！", "哼哼，立直！準備放槍吧～", "我聽牌了！這次是真的！"],
+      playerCall: ["被你吃／碰走了……", "嗚，那張我本來想留的說。", "你吃得好順喔……"],
+      playerKan: ["槓！？寶牌要變多了啦！", "哇，槓！好有氣勢……", "槓完又摸一張，太犯規了啦。"],
+      playerRon: ["啊……又打給你了……", "嗚嗚，被你胡了啦～", "我明明覺得這張很安全的說……", "放槍了……下局我會小心的！"],
+      playerTsumo: ["自摸！？怎麼每次都這麼大牌啦！", "嗚嗚……又被你胡了……", "好厲害……下局我會贏回來的！", "你的摸牌運也太好了吧！"],
+      oppRon: ["胡啦！我贏了～♪", "嘿嘿，這局是我的！", "榮和！你打給我的喔～"],
+      oppTsumo: ["自摸！我摸到了！", "嘿嘿，這局是我的！", "自摸成功，今天手氣超好！"],
+      ryuukyoku: ["流局了……好可惜。", "沒人胡牌，下一局！", "牌都摸完了，我的大牌呢……"],
+      oppTenpaiDraw: ["我明明聽牌了的說……", "就差一張！好可惜喔……"],
+      matchPlayerWin: ["半莊結束，你贏了……好厲害！", "嗚嗚，我輸了，但打得很開心！", "下次我一定要贏回來，等我喔！"],
+      matchOppWin: ["半莊是我贏了！耶～♪", "嘿嘿，今天的小莓超強的！", "贏了贏了，草莓牛奶慶祝一下！"],
+      matchDraw: ["平手！我們一樣厲害～", "打平了，下一場分勝負！"]
+    } },
+  { id: "sakura", shopId: "char-sakura", kind: "sakura", price: 10000,
+    name: "櫻花巫女・小櫻", short: "小櫻", title: "櫻花巫女",
+    desc: "溫柔系巫女。淡粉長髮、白衣緋袴，說話輕聲細語，輸了也替你開心，常不小心放槍。",
+    quote: "「櫻花開了，一起來打牌吧。」",
+    ai: { gift: 0.42, riichi: 0.25, random: 0.22, tsumo: 0.18, tsumoRiichi: 0.25 },
+    lines: {
+      start: ["櫻花開了，一起來打牌吧。", "請多指教，願星盤保佑我們。", "今天的神社很安靜，適合打牌呢。", "慢慢來，不用急喔。"],
+      startDealer: ["我是莊家，先為你祈福再摸牌。", "莊家是我，請小心我的櫻花運。", "由我先開始，請多指教。"],
+      idle: ["櫻花瓣落在牌桌上了呢。", "這張牌……好像在發光。", "你的牌型一定很漂亮吧。", "神明大人，請讓我摸到好牌。", "風吹過來了，好舒服。", "打這張應該不會傷到你吧？", "慢慢湊，總會湊齊的。", "我泡了櫻花茶，打完一起喝。", "聽牌的感覺……像花苞一樣。", "你認真的樣子很好看喔。", "這局的星星很溫柔呢。", "不要緊張，我陪你慢慢打。"],
+      playerRiichi: ["立直了呢，好厲害。", "這麼快聽牌，你果然很強。", "我會小心打牌的……大概。", "立直棒像櫻花一樣閃亮。"],
+      oppRiichi: ["我立直了，請小心喔。", "聽牌了，願櫻花保佑我。", "難得立直，希望不要放槍。"],
+      playerCall: ["被你吃走了，沒關係的。", "那張牌跟你比較有緣呢。", "你湊得好順，我替你開心。"],
+      playerKan: ["槓呢，寶牌要增加了。", "好有氣勢，像祭典的鼓聲。", "槓完摸牌，要小心喔。"],
+      playerRon: ["啊，打給你了……對不起，我是說恭喜。", "你好厲害，我輸得心服口服。", "放槍了呢，不過你胡得很漂亮。", "這張原來是你要的呀。"],
+      playerTsumo: ["自摸了，好漂亮的大牌。", "你好厲害，我輸得心服口服。", "星盤果然站在你那邊呢。", "恭喜你，櫻花都為你開了。"],
+      oppRon: ["榮和了，不好意思呢。", "我胡了，謝謝你的牌。", "櫻花的保佑生效了。"],
+      oppTsumo: ["自摸了，神明大人謝謝你。", "我摸到了，好開心。", "這局是櫻花運贏了呢。"],
+      ryuukyoku: ["流局了，像花瓣落下一樣安靜。", "沒人胡牌，也是一種緣分。", "下一局，櫻花還會再開的。"],
+      oppTenpaiDraw: ["我聽牌了，可惜沒等到。", "就差一點點呢。"],
+      matchPlayerWin: ["半莊結束，你贏了，恭喜你。", "輸給你，我一點都不難過喔。", "下次再一起在櫻花下打牌吧。"],
+      matchOppWin: ["我贏了呢，謝謝你陪我打。", "半莊勝利，櫻花茶我請客。", "今天的神明大人站在我這邊。"],
+      matchDraw: ["平手呢，像櫻花一樣剛剛好。", "我們一樣厲害，下一場再見。"]
+    } },
+  { id: "rin", shopId: "char-rin", kind: "rin", price: 30000,
+    name: "冰藍騎士・凜", short: "凜", title: "冰藍騎士",
+    desc: "冷酷系騎士。銀藍馬尾、冰藍鎧甲，話很少，偶爾立直嚇你——但還是會放槍。",
+    quote: "「……不錯。」",
+    ai: { gift: 0.26, riichi: 0.55, random: 0.10, tsumo: 0.28, tsumoRiichi: 0.36 },
+    lines: {
+      start: ["……來吧。", "拔劍。……我是說，摸牌。", "別讓我失望。", "冰藍騎士，參上。"],
+      startDealer: ["莊家是我。先攻。", "我先摸。跟上。", "莊家。小心了。"],
+      idle: ["……", "這張。", "你在等什麼牌，我大概知道。", "冷靜。", "劍與牌，都一樣。", "……手氣不錯。", "別分心。", "計算中。", "雪要下了。", "你的牌河，很誠實。", "快了。", "……嗯。"],
+      playerRiichi: ["立直。……不錯。", "哼，來得好。", "我不會怕的。", "……有意思。"],
+      oppRiichi: ["立直。", "聽牌了。小心。", "這是警告。"],
+      playerCall: ["……被拿走了。", "哼。", "動作很快。"],
+      playerKan: ["槓。膽量不小。", "……寶牌增加了。", "有氣勢。"],
+      playerRon: ["……放槍了。", "下次不會放過你。", "是我大意。", "……不錯的一胡。"],
+      playerTsumo: ["自摸。……認輸。", "下次不會放過你。", "你的運氣，贏過我的劍。", "……漂亮。"],
+      oppRon: ["榮和。", "結束了。", "你太大意了。"],
+      oppTsumo: ["自摸。", "這局，我的。", "理所當然。"],
+      ryuukyoku: ["流局。", "沒分出勝負。", "下一局。"],
+      oppTenpaiDraw: ["聽牌了。可惜。", "就差一張。"],
+      matchPlayerWin: ["半莊，你贏了。……不錯。", "我輸了。但下次不會。", "騎士認輸，心服口服。"],
+      matchOppWin: ["半莊，我贏了。", "理所當然的結果。", "……打得不錯，你也是。"],
+      matchDraw: ["平手。", "勢均力敵。"]
+    } },
+  { id: "alice", shopId: "char-alice", kind: "alice", price: 50000,
+    name: "金髮大小姐・愛麗絲", short: "愛麗絲", title: "金髮大小姐",
+    desc: "傲嬌系大小姐。金色鑽頭捲髮、翠綠洋裝，輸了嘴硬，胡大牌有專屬演出感台詞。",
+    quote: "「哼，本小姐只是讓你的！」",
+    ai: { gift: 0.30, riichi: 0.50, random: 0.14, tsumo: 0.25, tsumoRiichi: 0.33 },
+    lines: {
+      start: ["哼，本小姐只是讓你的，先說好喔！", "能跟本小姐打牌，是你的榮幸。", "紅茶泡好了，開始吧。", "今天本小姐要胡個大的給你看！"],
+      startDealer: ["莊家是本小姐，理所當然。", "本小姐先摸，你乖乖等著。", "莊家開局，氣勢就是不一樣。"],
+      idle: ["哼，這張牌還算配得上本小姐。", "管家，紅茶再一杯。", "你那邊該不會快聽牌了吧？", "本小姐的牌型，華麗得很。", "這張打掉……才不是怕你喔。", "鑽頭捲髮今天也完美無缺。", "寶牌快來，這是命令。", "你盯著本小姐看幹嘛？打牌啦。", "哼哼，我在湊超大的牌喔。", "這局的運氣，站在大小姐這邊。", "慢慢來，本小姐等你。", "不要小看愛麗絲家的家教。"],
+      playerRiichi: ["立、立直！？哼，本小姐才不怕。", "這麼快聽牌……有兩下子嘛。", "我、我才沒有緊張！", "立直棒而已，本小姐見多了。"],
+      oppRiichi: ["立直！看本小姐的華麗一擊！", "哼哼，聽牌了，準備放槍吧。", "這就是大小姐的實力！"],
+      playerCall: ["被、被你吃走了！？", "哼，那張本小姐不要了啦。", "你動作倒是挺快的嘛。"],
+      playerKan: ["槓！？寶牌變多對本小姐也有利喔。", "哼，有氣勢，但還差本小姐一點。", "槓完摸牌……你運氣不錯嘛。"],
+      playerRon: ["才、才不是故意放槍的！", "哼，本小姐只是讓你的！", "這、這張明明應該很安全的……", "嗚……下局本小姐會討回來的！"],
+      playerTsumo: ["自、自摸！？本小姐只是讓你的！", "哼，運氣好而已，別得意。", "這麼大的牌……算你厲害啦。", "下局換本小姐胡給你看！"],
+      oppRon: ["榮和！哼哼，看到大小姐的實力了吧。", "胡啦！這就是愛麗絲家的榮耀。", "你打給本小姐的喔，謝謝啦。"],
+      oppTsumo: ["自摸！華麗的大牌，配得上本小姐。", "哼哼，這局是本小姐的。", "摸到了！紅茶慶祝一下。"],
+      ryuukyoku: ["流局？哼，本小姐的大牌就差一點。", "沒人胡牌，下一局見真章。", "牌摸完了，真掃興。"],
+      oppTenpaiDraw: ["本小姐明明聽牌了的說……", "就差一張，氣死我了。"],
+      matchPlayerWin: ["半、半莊輸了……本小姐只是讓你的！", "哼，算你贏，下次可沒這麼好運。", "……打得不錯啦，承認你了。"],
+      matchOppWin: ["半莊勝利！哼哼，大小姐最強。", "贏了贏了，管家，開香檳……我是說紅茶。", "看到沒，這就是愛麗絲的實力。"],
+      matchDraw: ["平手？哼，本小姐勉強接受。", "打平了，下一場分勝負。"]
+    } },
+  { id: "lilith", shopId: "char-lilith", kind: "lilith", price: 100000,
+    name: "路西法女王・莉莉絲", short: "莉莉絲", title: "路西法女王",
+    desc: "鎮店之寶。黑長髮、黑金禮服、惡魔角與翅膀，路西法遊戲廳的女王親自下場陪你打牌。",
+    quote: "「呵呵，敢挑戰女王，勇氣可嘉。」",
+    ai: { gift: 0.22, riichi: 0.60, random: 0.08, tsumo: 0.30, tsumoRiichi: 0.38 },
+    lines: {
+      start: ["呵呵，敢挑戰女王，勇氣可嘉。", "坐下吧，今晚的牌桌屬於我。", "晨星升起，遊戲開始。", "讓我看看，你能撐幾局。"],
+      startDealer: ["莊家是女王，先攻是特權。", "我先摸牌，你慢慢祈禱吧。", "王座之上，由我開局。"],
+      idle: ["呵呵，你的牌河很誠實呢。", "這張……你想要嗎？", "星塵的味道，真香。", "女王的耐心，可是有限的。", "你在等哪張，我都知道喔。", "黑與金，今晚的主色調。", "打這張，會發生有趣的事。", "路西法遊戲廳，歡迎你。", "你的運氣，是我給的喔。", "慢慢湊，我等你胡大牌。", "這局的星星，站在我這邊。", "呵呵，緊張了嗎？"],
+      playerRiichi: ["立直？呵呵，有膽識。", "這麼快聽牌，不愧是我的客人。", "來吧，讓我看看你的大牌。", "立直棒的金光，很配你。"],
+      oppRiichi: ["立直。女王的宣告。", "聽牌了，準備獻上點數吧。", "呵呵，逃不掉的。"],
+      playerCall: ["被你拿走了呢，呵呵。", "動作很快，我喜歡。", "那張牌，跟你走吧。"],
+      playerKan: ["槓？寶牌越多，越有趣。", "呵呵，氣勢不錯。", "槓完摸牌，運氣也是實力。"],
+      playerRon: ["呵呵，居然讓你胡到了。", "放槍給你，是女王的賞賜。", "這份星塵，獻給我吧……開玩笑的，你的了。", "不錯，我越來越欣賞你了。"],
+      playerTsumo: ["自摸？呵呵，晨星眷顧你呢。", "這麼大的牌，女王都驚訝了。", "這份星塵，獻給我吧……好啦，你贏了。", "漂亮，今晚你才是主角。"],
+      oppRon: ["榮和。呵呵，獻上點數吧。", "女王胡牌，理所當然。", "你打給我的，謝謝招待。"],
+      oppTsumo: ["自摸。黑金禮服的勝利。", "呵呵，這局歸女王所有。", "晨星升起，我贏了。"],
+      ryuukyoku: ["流局？呵呵，夜還很長。", "沒人胡牌，下一局繼續。", "牌摸完了，真可惜呢。"],
+      oppTenpaiDraw: ["我聽牌了呢，就差一張。", "呵呵，差一點就胡了。"],
+      matchPlayerWin: ["半莊，你贏了。呵呵，女王認輸。", "能贏過莉莉絲，你是第一個。", "這份榮耀，獻給你吧。"],
+      matchOppWin: ["半莊，女王勝利。呵呵。", "這份星塵，獻給我吧。", "下次再來挑戰我，勇者。"],
+      matchDraw: ["平手？呵呵，有意思。", "與女王打平，值得驕傲了。"]
+    } }
+];
+function charByShopId(shopId){
+  for (var i = 0; i < CHARACTERS.length; i++)
+    if (CHARACTERS[i].shopId === shopId) return CHARACTERS[i];
+  return CHARACTERS[0];
+}
+function charById(id){
+  for (var i = 0; i < CHARACTERS.length; i++)
+    if (CHARACTERS[i].id === id) return CHARACTERS[i];
+  return CHARACTERS[0];
+}
+/* 星盤少女（你）的台詞：跟對手一樣整場碎碎念輪播 */
+var MY_LINES = {
+  start: ["我準備好了，一起胡大牌吧！", "星盤轉動，今天運氣超好！", "這局我要湊個大的！", "來吧，我不會輸的！"],
+  startDealer: ["我是莊家，先摸牌囉！", "莊家開局，氣勢先贏一半！"],
+  idle: ["嗯……這張留著，還是打掉呢？", "寶牌快來我手上～", "星星在閃，好牌要來了。", "對手那邊是不是快聽牌了？", "慢慢湊，大牌在路上。", "這張打掉應該安全吧？", "我數到三就打牌，一、二……", "聽牌提示說打這張，相信它！", "奶茶喝一口，冷靜冷靜。", "這局的牌型越來越漂亮了。", "不要放槍不要放槍……", "星盤少女，絕不認輸！"],
+  riichi: ["立直！這次胡個大的！", "聽牌了，立直宣言！", "五倍加速，衝呀！"],
+  oppRiichi: ["對手立直了，小心打牌……", "嗚哇，立直！我不怕！", "冷靜，找安全牌。"],
+  call: ["吃／碰！這張我要了。", "拿走囉，謝謝～", "湊齊一組，離大牌更近了。"],
+  kan: ["槓！寶牌變多囉！", "槓完補摸，好運來！", "有氣勢吧，嘿嘿。"],
+  win: ["胡啦！大牌成功！", "耶！這局是我的！", "星盤少女大勝利！", "胡到了，超開心！"],
+  lose: ["嗚……被胡了，下局討回來。", "大意了大意了……", "沒關係，下一局我會贏。"],
+  ryuukyoku: ["流局了，好可惜。", "沒人胡牌，下一局！", "就差一點點呢。"],
+  matchWin: ["半莊贏了！星塵幣入帳囉！", "大獲全勝，星盤少女最強！", "打完半莊，收穫滿滿！"],
+  matchLose: ["半莊輸了……下次討回來！", "嗚嗚，下一場我會贏的。", "輸了也沒關係，再來一場！"],
+  matchDraw: ["平手！下一場分勝負。", "打平了，我們一樣厲害。"]
+};
+/* 每位女孩的外觀：髮色／髮型／招牌服裝配色／眼睛／頭飾 */
+var GIRL_VISUALS = {
+  blue:   { hair: "#93c5fd", hairDark: "#3b82f6", dress: "#1d4ed8", dressDark: "#1e3a8a",
+            accent: "#2563eb", accentDark: "#1e40af", eye: "#1d4ed8", style: "long", ornament: "starL", blush: .75 },
+  pink:   { hair: "#f9a8d4", hairDark: "#ec4899", dress: "#e11d48", dressDark: "#9f1239",
+            accent: "#e11d48", accentDark: "#9f1239", eye: "#be185d", style: "twin", ornament: "starR", blush: .75 },
+  sakura: { hair: "#fbcfe8", hairDark: "#f472b6", dress: "#fff7ed", dressDark: "#dc2626",
+            accent: "#ec4899", accentDark: "#be185d", eye: "#db2777", style: "hime", ornament: "sakura", blush: .85 },
+  rin:    { hair: "#bae6fd", hairDark: "#38bdf8", dress: "#e0f2fe", dressDark: "#0369a1",
+            accent: "#0284c7", accentDark: "#075985", eye: "#0369a1", style: "ponytail", ornament: "snow", blush: .35 },
+  alice:  { hair: "#fde68a", hairDark: "#f59e0b", dress: "#047857", dressDark: "#064e3b",
+            accent: "#059669", accentDark: "#065f46", eye: "#047857", style: "drill", ornament: "bigbow", blush: .7 },
+  lilith: { hair: "#3f3f46", hairDark: "#09090b", dress: "#18181b", dressDark: "#000000",
+            accent: "#b91c1c", accentDark: "#7f1d1d", eye: "#dc2626", style: "wavy", ornament: "horns", blush: .45 }
+};
+
+/* ============================================================
    Q版女孩 (code-drawn SVG) + 收集冊衣服
    ============================================================ */
 function bowSVG(cx, cy, color, s){
@@ -1425,13 +1783,66 @@ function bowSVG(cx, cy, color, s){
 }
 /* 衣服：回傳 { body: 身體 SVG, head: 頭飾 SVG（畫在瀏海之上） } */
 function outfitSVG(kind, outfitId, dress, dressDark){
-  var pink = kind === "pink";
-  var accent = pink ? "#e11d48" : "#2563eb";
-  var accentDark = pink ? "#9f1239" : "#1e40af";
+  var vis = GIRL_VISUALS[kind] || GIRL_VISUALS.blue;
+  var pink = kind !== "blue";
+  var accent = vis.accent;
+  var accentDark = vis.accentDark;
   var skin = "#ffe4d6";
   var torso = "M38 118 Q42 92 60 90 Q78 92 82 118Z";
   var shade = "M38 118 Q42 92 60 90 Q78 92 82 118 L74 118 Q72 100 60 98 Q48 100 46 118Z";
   var key = outfitId ? String(outfitId).split("-")[1] : "";
+  /* 新角色招牌服裝（收集冊「對手衣服」裝備初始款時回到招牌服裝） */
+  if (key === "sakura"){ /* 櫻花巫女：白衣緋袴＋粉色大蝴蝶結 */
+    return {
+      body: '<path d="' + torso + '" fill="#fff7ed"/>' +
+        '<path d="M48 90 L60 103 L72 90 L66 87 L60 96 L54 87Z" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>' +
+        '<path d="M40 118 Q44 105 60 104 Q76 105 80 118Z" fill="#dc2626"/>' +
+        '<path d="M50 106 L49 118 M60 105 L60 118 M70 106 L71 118" stroke="#991b1b" stroke-width="1.8"/>' +
+        bowSVG(60, 101, "#ec4899", 1.15) +
+        '<text x="44" y="114" font-size="9" fill="#fbcfe8">❀</text>' +
+        '<text x="68" y="112" font-size="8" fill="#fbcfe8">❀</text>',
+      head: ""
+    };
+  }
+  if (key === "rin"){ /* 冰藍騎士：銀白鎧甲＋冰藍披風領＋雪花徽章 */
+    return {
+      body: '<path d="M34 118 Q36 94 48 88 L60 94 L72 88 Q84 94 86 118Z" fill="#0369a1"/>' +
+        '<path d="' + torso + '" fill="#e0f2fe"/>' +
+        '<path d="' + shade + '" fill="#7dd3fc" opacity=".55"/>' +
+        '<path d="M46 92 Q60 100 74 92 L74 100 Q60 107 46 100Z" fill="#0284c7"/>' +
+        '<path d="M60 100 L60 118 M44 108 Q60 113 76 108" stroke="#0369a1" stroke-width="2" fill="none"/>' +
+        '<circle cx="60" cy="106" r="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>' +
+        '<text x="54.5" y="111" font-size="11" fill="#0284c7">❄</text>' +
+        '<path d="M40 118 Q60 111 80 118 L80 118 L40 118Z" fill="#075985"/>',
+      head: ""
+    };
+  }
+  if (key === "alice"){ /* 金髮大小姐：翠綠洋裝＋白蕾絲＋金色飾邊 */
+    return {
+      body: '<path d="' + torso + '" fill="#047857"/>' +
+        '<path d="' + shade + '" fill="#064e3b" opacity=".55"/>' +
+        '<path d="M46 92 Q60 102 74 92 Q72 104 60 106 Q48 104 46 92Z" fill="#ffffff"/>' +
+        '<path d="M42 112 Q60 106 78 112" stroke="#ffd970" stroke-width="2.4" fill="none"/>' +
+        '<path d="M40 118 Q60 110 80 118" stroke="#ffffff" stroke-width="3" fill="none"/>' +
+        bowSVG(60, 100, "#dc2626", 0.95) +
+        '<circle cx="60" cy="100" r="2.4" fill="#ffd970"/>',
+      head: ""
+    };
+  }
+  if (key === "lilith"){ /* 路西法女王：黑金禮服＋紅寶石＋金色晨星 */
+    return {
+      body: '<path d="' + torso + '" fill="#18181b"/>' +
+        '<path d="' + shade + '" fill="#000000" opacity=".6"/>' +
+        '<path d="M44 92 Q60 104 76 92 L73 100 Q60 108 47 100Z" fill="#7f1d1d"/>' +
+        '<path d="M42 110 Q60 103 78 110" stroke="#f5b301" stroke-width="2.4" fill="none"/>' +
+        '<path d="M40 118 Q60 109 80 118" stroke="#f5b301" stroke-width="2" fill="none"/>' +
+        '<text x="53" y="108" font-size="13" fill="#ffd970">✦</text>' +
+        '<circle cx="60" cy="97" r="3.6" fill="#dc2626" stroke="#ffd970" stroke-width="1.4"/>' +
+        '<text x="43" y="116" font-size="8" fill="#fca5a5">✦</text>' +
+        '<text x="70" y="115" font-size="8" fill="#fca5a5">✦</text>',
+      head: ""
+    };
+  }
   if (key === "miko"){
     return {
       body: '<path d="' + torso + '" fill="#fff7ed"/>' +
@@ -1506,12 +1917,21 @@ function outfitSVG(kind, outfitId, dress, dressDark){
 }
 function girlSVG(kind, mood, size, outfitId, forceHairpin){
   size = size || 96;
-  var pink = kind === "pink";
-  var hair = pink ? "#f9a8d4" : "#93c5fd";
-  var hairDark = pink ? "#ec4899" : "#3b82f6";
-  var dress = pink ? "#e11d48" : "#1d4ed8";
-  var dressDark = pink ? "#9f1239" : "#1e3a8a";
-  var outfit = outfitSVG(kind, outfitId || equippedItemId(pink ? "opp" : "my"), dress, dressDark);
+  var vis = GIRL_VISUALS[kind] || GIRL_VISUALS.blue;
+  var isMe = kind === "blue";
+  var hair = vis.hair, hairDark = vis.hairDark;
+  /* 沒指定衣服：星盤少女穿已裝備的「星盤少女衣服」；對手穿已裝備的「對手衣服」，
+     裝備初始款（莓果洋裝）時新角色回到各自的招牌服裝 */
+  var wearId = outfitId;
+  if (!wearId){
+    if (isMe) wearId = equippedItemId("my");
+    else {
+      var oppWear = equippedItemId("opp");
+      wearId = (oppWear === "opp-berry" && kind !== "pink")
+        ? "char-" + kind : oppWear;
+    }
+  }
+  var outfit = outfitSVG(kind, wearId, vis.dress, vis.dressDark);
   var skin = "#ffe4d6";
   var eyes, mouth, brows = "";
   if (mood === "happy"){
@@ -1519,12 +1939,12 @@ function girlSVG(kind, mood, size, outfitId, forceHairpin){
            '<path d="M70 58 Q77 50 84 58" stroke="#4a2c2a" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
     mouth = '<path d="M52 72 Q60 82 68 72 Q60 76 52 72Z" fill="#b91c1c"/>';
   } else if (mood === "sad"){
-    eyes = '<ellipse cx="43" cy="59" rx="4.6" ry="6" fill="#4a2c2a"/><ellipse cx="77" cy="59" rx="4.6" ry="6" fill="#4a2c2a"/>' +
+    eyes = '<ellipse cx="43" cy="59" rx="4.6" ry="6" fill="' + vis.eye + '"/><ellipse cx="77" cy="59" rx="4.6" ry="6" fill="' + vis.eye + '"/>' +
            '<circle cx="44.6" cy="56.5" r="1.7" fill="#fff"/><circle cx="78.6" cy="56.5" r="1.7" fill="#fff"/>';
     brows = '<path d="M35 48 L50 52 M85 48 L70 52" stroke="#8a5a44" stroke-width="2.6" stroke-linecap="round"/>';
     mouth = '<path d="M54 78 Q60 73 66 78" stroke="#b91c1c" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
   } else if (mood === "wow"){
-    eyes = '<ellipse cx="43" cy="58" rx="5.4" ry="7.4" fill="#4a2c2a"/><ellipse cx="77" cy="58" rx="5.4" ry="7.4" fill="#4a2c2a"/>' +
+    eyes = '<ellipse cx="43" cy="58" rx="5.4" ry="7.4" fill="' + vis.eye + '"/><ellipse cx="77" cy="58" rx="5.4" ry="7.4" fill="' + vis.eye + '"/>' +
            '<circle cx="45" cy="55" r="2" fill="#fff"/><circle cx="79" cy="55" r="2" fill="#fff"/>';
     brows = '<path d="M35 47 Q43 43 51 47 M69 47 Q77 43 85 47" stroke="#8a5a44" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
     mouth = '<ellipse cx="60" cy="75" rx="5" ry="6.4" fill="#9f1239"/>';
@@ -1533,40 +1953,84 @@ function girlSVG(kind, mood, size, outfitId, forceHairpin){
            '<path d="M70 57 Q77 61 84 57" stroke="#4a2c2a" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
     mouth = '<path d="M53 74 Q62 79 69 72" stroke="#b91c1c" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
   } else {
-    eyes = '<ellipse cx="43" cy="58" rx="5" ry="7" fill="#4a2c2a"/><ellipse cx="77" cy="58" rx="5" ry="7" fill="#4a2c2a"/>' +
+    eyes = '<ellipse cx="43" cy="58" rx="5" ry="7" fill="' + vis.eye + '"/><ellipse cx="77" cy="58" rx="5" ry="7" fill="' + vis.eye + '"/>' +
            '<circle cx="44.8" cy="55" r="1.9" fill="#fff"/><circle cx="78.8" cy="55" r="1.9" fill="#fff"/>' +
            '<path d="M37 51 Q43 47 49 51 M71 51 Q77 47 83 51" stroke="#4a2c2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
     mouth = '<path d="M54 73 Q60 78 66 73" stroke="#b91c1c" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
   }
-  var hairBack = pink
-    ? '<ellipse cx="17" cy="66" rx="13" ry="34" fill="'+hair+'"/><ellipse cx="103" cy="66" rx="13" ry="34" fill="'+hair+'"/>' +
-      '<circle cx="24" cy="34" r="8" fill="'+hairDark+'"/><circle cx="96" cy="34" r="8" fill="'+hairDark+'"/>'
-    : '<path d="M24 30 Q14 78 22 112 L40 112 Q32 70 34 40Z" fill="'+hair+'"/>' +
+  /* 髮型：每位女孩不一樣 */
+  var hairBack = "";
+  if (vis.style === "twin"){ /* 小莓：粉紅雙馬尾 */
+    hairBack = '<ellipse cx="17" cy="66" rx="13" ry="34" fill="'+hair+'"/><ellipse cx="103" cy="66" rx="13" ry="34" fill="'+hair+'"/>' +
+      '<circle cx="24" cy="34" r="8" fill="'+hairDark+'"/><circle cx="96" cy="34" r="8" fill="'+hairDark+'"/>';
+  } else if (vis.style === "hime"){ /* 小櫻：淡粉姬髮式長髮＋兩側垂髮 */
+    hairBack = '<path d="M22 28 Q12 80 20 114 L42 114 Q32 72 34 38Z" fill="'+hair+'"/>' +
+      '<path d="M98 28 Q108 80 100 114 L78 114 Q88 72 86 38Z" fill="'+hair+'"/>' +
+      '<rect x="25" y="62" width="11" height="34" rx="5" fill="'+hair+'"/>' +
+      '<rect x="84" y="62" width="11" height="34" rx="5" fill="'+hair+'"/>';
+  } else if (vis.style === "ponytail"){ /* 凜：銀藍側馬尾 */
+    hairBack = '<path d="M84 26 Q112 40 106 96 Q104 112 94 116 Q98 66 80 40Z" fill="'+hair+'"/>' +
+      '<path d="M24 30 Q16 74 22 108 L38 108 Q31 68 34 40Z" fill="'+hair+'"/>' +
+      '<circle cx="86" cy="28" r="7" fill="'+hairDark+'"/>';
+  } else if (vis.style === "drill"){ /* 愛麗絲：金色鑽頭捲髮 */
+    hairBack = "";
+    [16, 104].forEach(function(cx){
+      hairBack += '<circle cx="'+cx+'" cy="44" r="13" fill="'+hair+'"/>' +
+        '<circle cx="'+cx+'" cy="64" r="11" fill="'+hair+'"/>' +
+        '<circle cx="'+cx+'" cy="82" r="9" fill="'+hair+'"/>' +
+        '<circle cx="'+cx+'" cy="97" r="6.5" fill="'+hairDark+'"/>';
+    });
+  } else if (vis.style === "wavy"){ /* 莉莉絲：黑長捲髮＋惡魔翅膀 */
+    hairBack = '<path d="M30 78 Q6 66 8 44 Q22 56 30 50 Q20 72 34 88Z" fill="#27272a" stroke="#7f1d1d" stroke-width="1.6"/>' +
+      '<path d="M90 78 Q114 66 112 44 Q98 56 90 50 Q100 72 86 88Z" fill="#27272a" stroke="#7f1d1d" stroke-width="1.6"/>' +
+      '<path d="M24 28 Q12 82 22 114 Q30 104 28 92 Q36 104 40 112 Q32 70 34 38Z" fill="'+hair+'"/>' +
+      '<path d="M96 28 Q108 82 98 114 Q90 104 92 92 Q84 104 80 112 Q88 70 86 38Z" fill="'+hair+'"/>';
+  } else { /* 星盤少女：藍色長髮 */
+    hairBack = '<path d="M24 30 Q14 78 22 112 L40 112 Q32 70 34 40Z" fill="'+hair+'"/>' +
       '<path d="M96 30 Q106 78 98 112 L80 112 Q88 70 86 40Z" fill="'+hair+'"/>';
-  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" class="'+(pink?"opp-svg":"")+'" aria-hidden="true">' +
+  }
+  /* 頭飾：每位女孩不一樣（星盤少女的星塵髮夾裝備後變大顆） */
+  var ornament = "";
+  if (isMe && (forceHairpin ||
+      (typeof SAVE !== "undefined" && SAVE && isItemEquipped("item-hairpin")))){
+    ornament = '<circle cx="33" cy="30" r="13" fill="#ffd970" opacity=".35"/>' +
+      '<text x="19" y="42" font-size="29" fill="#ffd970" stroke="#b45309" stroke-width="1">★</text>' +
+      '<circle cx="33" cy="31" r="3.4" fill="#ec4899" stroke="#fff" stroke-width="1"/>' +
+      '<text x="40" y="24" font-size="13" fill="#f9a8d4">✦</text>' +
+      '<text x="12" y="22" font-size="10" fill="#fff3c4">✧</text>';
+  } else if (vis.ornament === "starL"){
+    ornament = '<text x="26" y="36" font-size="17" fill="#ffd970" stroke="#b45309" stroke-width=".6">★</text>';
+  } else if (vis.ornament === "starR"){
+    ornament = '<text x="84" y="36" font-size="17" fill="#ffd970" stroke="#b45309" stroke-width=".6">★</text>';
+  } else if (vis.ornament === "sakura"){
+    ornament = '<text x="80" y="38" font-size="21" fill="#f472b6" stroke="#be185d" stroke-width=".6">❀</text>' +
+      '<text x="24" y="34" font-size="13" fill="#f9a8d4">❀</text>';
+  } else if (vis.ornament === "snow"){
+    ornament = '<text x="22" y="36" font-size="18" fill="#e0f2fe" stroke="#0284c7" stroke-width=".6">❄</text>';
+  } else if (vis.ornament === "bigbow"){
+    ornament = bowSVG(60, 20, "#dc2626", 1.5) +
+      '<circle cx="60" cy="20" r="3.6" fill="#ffd970"/>';
+  } else if (vis.ornament === "horns"){
+    ornament = '<path d="M36 30 Q28 12 38 6 Q42 18 46 26Z" fill="#18181b" stroke="#b91c1c" stroke-width="1.6"/>' +
+      '<path d="M84 30 Q92 12 82 6 Q78 18 74 26Z" fill="#18181b" stroke="#b91c1c" stroke-width="1.6"/>' +
+      '<path d="M47 26 L53 16 L60 22 L67 16 L73 26 Q60 20 47 26Z" fill="#f5b301" stroke="#b45309" stroke-width="1"/>' +
+      '<circle cx="60" cy="21" r="2.6" fill="#dc2626"/>';
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" class="'+(isMe?"":"opp-svg")+'" aria-hidden="true">' +
     hairBack +
     outfit.body +
     /* face */
     '<ellipse cx="60" cy="56" rx="31" ry="30" fill="'+skin+'"/>' +
-    '<ellipse cx="34" cy="68" rx="6.4" ry="3.8" fill="#fda4af" opacity=".75"/>' +
-    '<ellipse cx="86" cy="68" rx="6.4" ry="3.8" fill="#fda4af" opacity=".75"/>' +
+    '<ellipse cx="34" cy="68" rx="6.4" ry="3.8" fill="#fda4af" opacity="'+vis.blush+'"/>' +
+    '<ellipse cx="86" cy="68" rx="6.4" ry="3.8" fill="#fda4af" opacity="'+vis.blush+'"/>' +
     brows + eyes + mouth +
     /* bangs */
     '<path d="M28 54 Q26 22 60 20 Q94 22 92 54 Q84 38 74 46 Q68 34 60 44 Q52 34 46 46 Q36 38 28 54Z" fill="'+hair+'"/>' +
     '<path d="M28 54 Q26 22 60 20 Q94 22 92 54 Q88 42 80 40 Q90 30 78 24 Q60 16 42 24 Q30 30 40 40 Q32 42 28 54Z" fill="'+hairDark+'" opacity=".35"/>' +
-    /* star hairpin（裝備入門小物「星塵髮夾」後變大顆＋粉色寶石星芒） */
-    (!pink && (forceHairpin ||
-        (typeof SAVE !== "undefined" && SAVE && isItemEquipped("item-hairpin")))
-      ? '<circle cx="33" cy="30" r="13" fill="#ffd970" opacity=".35"/>' +
-        '<text x="19" y="42" font-size="29" fill="#ffd970" stroke="#b45309" stroke-width="1">★</text>' +
-        '<circle cx="33" cy="31" r="3.4" fill="#ec4899" stroke="#fff" stroke-width="1"/>' +
-        '<text x="40" y="24" font-size="13" fill="#f9a8d4">✦</text>' +
-        '<text x="12" y="22" font-size="10" fill="#fff3c4">✧</text>'
-      : '<text x="'+(pink?84:26)+'" y="36" font-size="17" fill="#ffd970" stroke="#b45309" stroke-width=".6">★</text>') +
+    ornament +
     outfit.head +
     '</svg>';
 }
-
 /* ============================================================
    Synthesized sound
    ============================================================ */
@@ -1601,6 +2065,226 @@ function sndLose(){ [392, 330, 262].forEach(function(f, i){ tone(f, 0.32, "sine"
 var tileIdSeq = 1;
 function mkTile(t, red){ return { t: t, red: !!red, id: tileIdSeq++ }; }
 
+
+/* ============================================================
+   工程模式（Ctrl+Shift+E，密碼門）＋ 難度參數
+   - DIFF 是全域難度參數，工程模式的滑桿即時改這裡
+   - 設定與視窗位置存在瀏覽器另外的 key，不進存檔碼，
+     玩家存檔（成就／星塵幣／收集冊／對局）不受影響
+   - 正式預設「簡單」：使用者在工程模式實測調校後貼回的數字
+     （起手聽牌 10%／一向聽 30%／天胡 1%／大牌主題 80%／
+     摸牌偏向 45%／寶牌指示 1 張／放槍倍率 60%／立直倍率 140%／
+     防守 35%），開頁面就用這組；其他預設依此重新校準階梯，
+     超簡單比它容易、普通／困難／真實日麻逐級比它難
+   ============================================================ */
+var DIFF_DEFAULT = { tenpaiStart: 10, iishantenStart: 30, tenho: 1, theme: 80,
+                     drawBias: 45, doraCount: 1, giftRate: 60,
+                     oppRiichiRate: 140, oppDefense: 35 };
+var DIFF = { tenpaiStart: 10, iishantenStart: 30, tenho: 1, theme: 80,
+             drawBias: 45, doraCount: 1, giftRate: 60,
+             oppRiichiRate: 140, oppDefense: 35 };
+/* 上一版正式預設：瀏覽器裡若存的正是這組（沒自己調過），
+   載入時不套用，改用上面的新正式預設；自己調過的自訂值照舊保留 */
+var DIFF_PREV_DEFAULT = { tenpaiStart: 35, iishantenStart: 55, tenho: 2, theme: 85,
+                          drawBias: 65, doraCount: 1, giftRate: 90,
+                          oppRiichiRate: 110, oppDefense: 10 };
+var DIFF_FIELDS = [
+  { key: "tenpaiStart",    label: "起手聽牌率",       min: 0, max: 100, unit: "%",  when: "下一局生效",
+    desc: "起手直接聽牌的機率（舊版約 85%）" },
+  { key: "iishantenStart", label: "起手一向聽率",     min: 0, max: 100, unit: "%",  when: "下一局生效",
+    desc: "沒聽牌時一向聽的機率，剩下的是二向聽普通起手" },
+  { key: "tenho",          label: "天胡機率",         min: 0, max: 50,  unit: "%",  when: "下一局生效",
+    desc: "聽牌起手時，第一摸就胡牌（天和／地和）的機率（舊版 20%）" },
+  { key: "theme",          label: "大牌主題率",       min: 0, max: 100, unit: "%",  when: "下一局生效",
+    desc: "起手是大牌主題（清一色、東北新幹線…）的機率，剩下普通牌型" },
+  { key: "drawBias",       label: "摸牌偏向強度",     min: 0, max: 100, unit: "%",  when: "即時生效",
+    desc: "摸到進張的偏向機率（舊版 74%）；聽牌摸胡率約為此值×0.3，立直約×0.6" },
+  { key: "doraCount",      label: "寶牌指示牌數量",   min: 0, max: 4,   unit: "張", when: "下一局生效",
+    desc: "開局翻幾張寶牌指示牌（槓寶牌另外再加）" },
+  { key: "giftRate",       label: "對手放槍率倍率",   min: 0, max: 200, unit: "%",  when: "即時生效",
+    desc: "角色原始放槍率的倍率，100%＝角色原本的放槍率" },
+  { key: "oppRiichiRate",  label: "對手立直率倍率",   min: 0, max: 300, unit: "%",  when: "即時生效",
+    desc: "角色原始立直率的倍率，100%＝角色原本的立直率" },
+  { key: "oppDefense",     label: "對手防守率",       min: 0, max: 100, unit: "%",  when: "即時生效",
+    desc: "你聽牌時，對手改打安全牌（避開你的等待牌）的機率" }
+];
+var DIFF_PRESETS = [
+  { id: "superEasy", name: "超簡單（舊手感）",
+    diff: { tenpaiStart: 85, iishantenStart: 15, tenho: 20, theme: 100, drawBias: 80,
+            doraCount: 2, giftRate: 120, oppRiichiRate: 80, oppDefense: 0 } },
+  { id: "easy", name: "簡單（正式預設）",
+    diff: { tenpaiStart: 10, iishantenStart: 30, tenho: 1, theme: 80, drawBias: 45,
+            doraCount: 1, giftRate: 60, oppRiichiRate: 140, oppDefense: 35 } },
+  { id: "normal", name: "普通",
+    diff: { tenpaiStart: 5, iishantenStart: 20, tenho: 0, theme: 60, drawBias: 30,
+            doraCount: 1, giftRate: 40, oppRiichiRate: 170, oppDefense: 50 } },
+  { id: "hard", name: "困難",
+    diff: { tenpaiStart: 2, iishantenStart: 12, tenho: 0, theme: 35, drawBias: 18,
+            doraCount: 1, giftRate: 25, oppRiichiRate: 200, oppDefense: 65 } },
+  { id: "real", name: "真實日麻",
+    diff: { tenpaiStart: 0, iishantenStart: 5, tenho: 0, theme: 10, drawBias: 5,
+            doraCount: 1, giftRate: 10, oppRiichiRate: 230, oppDefense: 85 } }
+];
+var ENG_THEME_NAMES = {
+  chinitsu: "清一色", honitsu: "混一色", tanyao: "斷么九", sanshoku: "三色同順",
+  ittsu: "一氣通貫", toitoi: "對對和", chiitoi: "七對子", kokushi: "國士無雙",
+  tohoku: "東北新幹線", daisharin: "大車輪系", goumon: "五門齊", sanrenkou: "三連刻",
+  isshokuSanshun: "一色三順", kinmon: "金門橋", benikujaku: "紅孔雀", kuro: "黑一色",
+  ryuuiisou: "綠一色", chuuren: "九蓮寶燈", seibanDaisangen: "星盤大三元",
+  lucifer: "路西法降臨", ichigo: "小莓的告白", milkTea: "奶茶全糖", tsukiyo: "月下美人",
+  shiki: "四季少女", seimou: "星芒連珠", kingin: "金銀滿堂", shoujo: "少女的祈禱",
+  akebono: "破曉晨星", plain: "普通牌型"
+};
+function freshEngStats(){
+  return { startAt: Date.now(), hands: 0, tenho: 0, wins: 0, ron: 0, tsumo: 0,
+           oppWins: 0, ryuukyoku: 0, riichi: 0, oppRiichi: 0,
+           giftChances: 0, giftHits: 0, giftForced: 0,
+           winTurns: [], hanList: [], pointsList: [], coinsEarned: 0 };
+}
+var ENG = {
+  authed: false,        /* 本次開頁面密碼驗證過了沒（重新整理要重輸） */
+  panelOpen: false, minimized: false, tab: "diff",
+  logPaused: false, logLines: [], logTotal: 0,
+  pending: null,        /* 指定下一局 { theme, start }，用一次就清掉 */
+  forceTenho: false, forceGift: false,
+  showOppHand: false, showWall: false, speed20: false,
+  lastDrawReason: "", panelPos: null, lastStatsRender: 0,
+  stats: freshEngStats()
+};
+var ENG_KEY = "luciffar-mahjong-eng-v1"; /* 工程設定專用 key，不進存檔碼 */
+function setDiffValues(raw){
+  DIFF_FIELDS.forEach(function(f){
+    var n = raw ? Math.floor(+raw[f.key]) : NaN;
+    DIFF[f.key] = isFinite(n) ? Math.min(f.max, Math.max(f.min, n)) : DIFF_DEFAULT[f.key];
+  });
+}
+function loadEngSettings(){
+  try {
+    if (typeof localStorage === "undefined") return;
+    var raw = localStorage.getItem(ENG_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return;
+    if (data.diff){
+      /* 存的若正是上一版正式預設（沒自己調過，只是工程視窗
+         存檔時順便寫下的），不套用，改用新正式預設；
+         自己調過的自訂值（包括跟新預設相同那組）照舊套用 */
+      var isPrevDefault = DIFF_FIELDS.every(function(f){
+        return Math.floor(+data.diff[f.key]) === DIFF_PREV_DEFAULT[f.key];
+      });
+      if (!isPrevDefault) setDiffValues(data.diff);
+    }
+    if (data.panel && typeof data.panel === "object") ENG.panelPos = data.panel;
+    if (["diff", "log", "tools", "stats"].indexOf(data.tab) >= 0) ENG.tab = data.tab;
+  } catch (e) { /* 工程設定讀不到就用預設，不影響遊戲 */ }
+}
+function saveEngSettings(){
+  try {
+    if (typeof localStorage !== "undefined")
+      localStorage.setItem(ENG_KEY, JSON.stringify(
+        { diff: DIFF, panel: ENG.panelPos, tab: ENG.tab }));
+  } catch (e) { /* 存不了就算了 */ }
+}
+loadEngSettings();
+function diffPresetName(){
+  for (var i = 0; i < DIFF_PRESETS.length; i++){
+    var d = DIFF_PRESETS[i].diff, same = true;
+    for (var j = 0; j < DIFF_FIELDS.length; j++)
+      if (DIFF[DIFF_FIELDS[j].key] !== d[DIFF_FIELDS[j].key]) { same = false; break; }
+    if (same) return DIFF_PRESETS[i].name;
+  }
+  return "自訂";
+}
+function engPct(x){ return (Math.round(x * 1000) / 10) + "%"; }
+function engTilesText(tiles){
+  return tiles.map(function(x){ return tileName(typeof x === "number" ? x : x.t); }).join(" ");
+}
+function diffShortText(){
+  return "聽牌起手 " + DIFF.tenpaiStart + "%／一向聽 " + DIFF.iishantenStart +
+    "%／天胡 " + DIFF.tenho + "%／大牌主題 " + DIFF.theme + "%／摸牌偏向 " +
+    DIFF.drawBias + "%／寶牌指示 " + DIFF.doraCount + " 張／放槍倍率 " +
+    DIFF.giftRate + "%／立直倍率 " + DIFF.oppRiichiRate + "%／防守 " + DIFF.oppDefense + "%";
+}
+function diffSummaryText(){
+  var lines = ["星盤立直麻將 難度設定（預設：" + diffPresetName() + "）"];
+  DIFF_FIELDS.forEach(function(f){
+    lines.push(f.label + "：" + DIFF[f.key] + f.unit + "（" + f.when + "）");
+  });
+  var eff = engEffective();
+  lines.push("目前對手 " + oppName() + " 實際放槍率 " + engPct(eff.gift) +
+             "、實際立直率 " + engPct(eff.riichi));
+  lines.push("聽牌摸胡率 " + engPct(eff.winDraw) + "（立直 " + engPct(eff.winDrawRiichi) + "）");
+  return lines.join("\n");
+}
+/* 目前對手在目前難度下的實際機率 */
+function engEffective(){
+  var ai = opponentChar().ai;
+  return {
+    gift: Math.min(0.95, ai.gift * DIFF.giftRate / 100),
+    riichi: Math.min(0.95, ai.riichi * DIFF.oppRiichiRate / 100),
+    winDraw: DIFF.drawBias * 0.003,
+    winDrawRiichi: Math.min(0.95, DIFF.drawBias * 0.006)
+  };
+}
+/* 工程訊息 log：從開頁面就記錄，開面板就看得到之前的過程 */
+function engLog(tag, msg){
+  if (ENG.logPaused && tag !== "工程") return;
+  var d = new Date();
+  function pad(n){ return ("0" + n).slice(-2); }
+  ENG.logLines.push("[" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" +
+                    pad(d.getSeconds()) + "] [" + tag + "] " + msg);
+  ENG.logTotal++;
+  if (ENG.logLines.length > 600)
+    ENG.logLines.splice(0, ENG.logLines.length - 600);
+  if (typeof document !== "undefined" && ENG.panelOpen && ENG.tab === "log")
+    renderEngLog(false);
+}
+if (typeof window !== "undefined" && window.addEventListener){
+  window.addEventListener("error", function(e){
+    engLog("錯誤", (e.message || "未知錯誤") +
+      (e.filename ? "（" + e.filename.split("/").pop() + ":" + (e.lineno || "?") + "）" : ""));
+  });
+  window.addEventListener("unhandledrejection", function(e){
+    engLog("錯誤", "Promise 失敗：" +
+      (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+  });
+}
+/* 把聽牌形狀拆成一向聽／二向聽：換掉一張牌成孤張，驗證向聽數真的退 */
+function degradeHand(hand, target){
+  var cur = hand.slice();
+  for (var step = 1; step <= target; step++){
+    var found = null;
+    var idxOrder = shuffle(cur.map(function(_, i){ return i; }));
+    for (var ii = 0; ii < idxOrder.length && !found; ii++){
+      var idx = idxOrder[ii];
+      var counts = countsOf(cur);
+      var cands = [];
+      for (var t = 0; t < 34; t++){
+        if (t === cur[idx] || counts[t] >= 4) continue;
+        var score = Math.random() * 2 + (counts[t] === 0 ? 3 : 0) + (isYaochu(t) ? 2 : 0);
+        if (t < 27){
+          if (rankOf(t) > 1 && counts[t - 1]) score -= 2;
+          if (rankOf(t) < 9 && counts[t + 1]) score -= 2;
+          if (rankOf(t) > 2 && counts[t - 2]) score -= 1;
+          if (rankOf(t) < 8 && counts[t + 2]) score -= 1;
+        }
+        cands.push([t, score]);
+      }
+      cands.sort(function(a, b){ return b[1] - a[1]; });
+      for (var ci = 0; ci < Math.min(cands.length, 16) && !found; ci++){
+        var trial = cur.slice();
+        trial[idx] = cands[ci][0];
+        var sh = shanten(countsOf(trial), 0);
+        var ok = target === 1 ? sh === 1 : (sh >= step && sh <= step + 1);
+        if (ok) found = trial;
+      }
+    }
+    if (!found) return null;
+    cur = found;
+  }
+  return cur;
+}
+
 function genPlayerHand(){
   function seq(s, start){ return [s*9+start, s*9+start+1, s*9+start+2]; }
   function trip(t){ return [t, t, t]; }
@@ -1627,12 +2311,38 @@ function genPlayerHand(){
     for (var i = 0; i < themes.length; i++){ r -= themes[i][1]; if (r < 0) return themes[i][0]; }
     return "honitsu";
   }
+  /* 難度參數（或工程模式指定）決定這一局的起手；指定只用一次 */
+  var force = ENG.pending; ENG.pending = null;
+  var targetShanten;
+  if (force && force.start === "tenpai") targetShanten = 0;
+  else if (force && force.start === "iishanten") targetShanten = 1;
+  else if (force && force.start === "normal") targetShanten = 2;
+  else if (force && force.start === "tenho"){ targetShanten = 0; ENG.forceTenho = true; }
+  else {
+    var rollStart = Math.random() * 100;
+    targetShanten = rollStart < DIFF.tenpaiStart ? 0
+      : rollStart < DIFF.tenpaiStart + DIFF.iishantenStart ? 1 : 2;
+  }
+  var forcedTheme = force && force.theme && force.theme !== "random" ? force.theme : null;
+  var useTheme = forcedTheme ? forcedTheme !== "plain"
+                             : Math.random() * 100 < DIFF.theme;
   for (var attempt = 0; attempt < 300; attempt++){
-    var theme = pickTheme();
-    var tenpai = Math.random() < 0.5;
+    var theme = forcedTheme || (useTheme ? pickTheme() : "plain");
+    var tenpai = true; /* 先配聽牌形狀，再依目標向聽數拆牌（見 degradeHand） */
     var hand = null;
     var s = rand(3);
-    if (theme === "chinitsu" || theme === "honitsu"){
+    if (theme === "plain"){
+      /* 普通牌型：三組面子（不同花色為主）＋對子＋搭子的聽牌形狀 */
+      var suitOrder = shuffle([0, 1, 2]);
+      var setsP = [];
+      for (var pi = 0; pi < 3; pi++){
+        var ps = suitOrder[pi % 3];
+        setsP.push(Math.random() < 0.7 ? seq(ps, rand(7)) : trip(ps * 9 + rand(9)));
+      }
+      var pairP = Math.random() < 0.25 ? pair(choice([31, 32, 33, 27, 28]))
+                                       : pair(rndSimple());
+      hand = flatten(setsP.concat([pairP, taatsu(rand(3), 1 + rand(6))]));
+    } else if (theme === "chinitsu" || theme === "honitsu"){
       var sets = [];
       var nSets = tenpai ? 3 : 2;
       for (var i = 0; i < nSets; i++)
@@ -1769,12 +2479,22 @@ function genPlayerHand(){
     if (!hand || hand.length !== 13) continue;
     var counts = countsOf(hand);
     if (counts.some(function(c){ return c > 4; })) continue;
-    var sh = shanten(counts, 0);
-    if (sh < 0 || sh > 1) continue;
+    if (shanten(counts, 0) !== 0) continue; /* 先要是聽牌形狀 */
+    if (targetShanten > 0){
+      hand = degradeHand(hand, targetShanten);
+      if (!hand) continue;
+    }
+    hand._theme = theme;
+    hand._themeName = ENG_THEME_NAMES[theme] || theme;
+    hand._targetShanten = targetShanten;
+    hand._actualShanten = shanten(countsOf(hand), 0);
     return hand;
   }
   /* fallback: simple tenpai */
-  return parseNotation("234m345p456s55p67s");
+  var fb = parseNotation("234m345p456s55p67s");
+  fb._theme = "plain"; fb._themeName = "普通牌型";
+  fb._targetShanten = targetShanten; fb._actualShanten = 0;
+  return fb;
 }
 
 function sampleFromPool(pool, weightFn){
@@ -1800,14 +2520,20 @@ function dealHand(){
     var sb = pCounts[b] * 10 + (isDragon(b) ? 4 : 0) + (isSimple(b) ? 2 : 0) + Math.random() * 6;
     return sb - sa;
   });
-  var doraType = doraCandidates[0], indType = indicatorForDora(doraType);
-  for (var ci = 0; ci < doraCandidates.length; ci++){
-    if (pool[indicatorForDora(doraCandidates[ci])] > 0){
-      doraType = doraCandidates[ci]; indType = indicatorForDora(doraType); break;
+  /* 寶牌指示牌數量由難度參數決定（0-4 張），優先翻玩家手上有的牌 */
+  var wantDora = Math.max(0, Math.min(4, Math.floor(DIFF.doraCount) || 0));
+  var doraIndList = [], uraIndList = [], doraTypeList = [];
+  for (var ci = 0; ci < doraCandidates.length && doraIndList.length < wantDora; ci++){
+    var candDora = doraCandidates[ci], candInd = indicatorForDora(candDora);
+    if (pool[candInd] > 0 && doraTypeList.indexOf(candDora) < 0){
+      pool[candInd]--;
+      doraIndList.push(candInd);
+      doraTypeList.push(candDora);
+      var ura = sampleFromPool(pool, function(){ return 1; });
+      if (ura >= 0) uraIndList.push(ura);
     }
   }
-  pool[indType]--;
-  var uraType = sampleFromPool(pool, function(){ return 1; });
+  var doraType = doraTypeList.length ? doraTypeList[0] : -1;
   var kanPairs = [];
   for (var k = 0; k < 3; k++){
     kanPairs.push({
@@ -1838,12 +2564,17 @@ function dealHand(){
   /* live wall: seed player's improving / winning tiles + dora, fill to 36 */
   var wallTypes = [];
   var improving = improvingTypes(pCounts, 0);
+  var seedBase = shanten(pCounts, 0) === 0 ? 3 : 2;
+  if (DIFF.drawBias < 30) seedBase = Math.max(0, seedBase - 1);
+  if (DIFF.drawBias < 10) seedBase = 0; /* 偏向很低時牌山不特別種牌 */
   improving.forEach(function(t){
-    var n = Math.min(pCounts && shanten(pCounts, 0) === 0 ? 3 : 2, pool[t]);
+    var n = Math.min(seedBase, pool[t], Math.max(0, 30 - wallTypes.length));
     for (var j = 0; j < n; j++){ wallTypes.push(t); pool[t]--; }
   });
-  var doraInWall = Math.min(2, pool[doraType]);
-  for (var dj = 0; dj < doraInWall; dj++){ wallTypes.push(doraType); pool[doraType]--; }
+  doraTypeList.forEach(function(dt, di){
+    var dn = Math.min(di === 0 ? 2 : 1, pool[dt]);
+    for (var dj = 0; dj < dn; dj++){ wallTypes.push(dt); pool[dt]--; }
+  });
   while (wallTypes.length < 36){
     var ft = sampleFromPool(pool, function(){ return 1; });
     if (ft < 0) break;
@@ -1876,7 +2607,11 @@ function dealHand(){
   return {
     players: [freshPlayer(playerTiles), freshPlayer(oppTiles)],
     wall: wall,
-    doraInd: [indType], uraInd: [uraType], kanPairs: kanPairs,
+    doraInd: doraIndList, uraInd: uraIndList, kanPairs: kanPairs,
+    _theme: playerTypes._theme, _themeName: playerTypes._themeName,
+    _targetShanten: playerTypes._targetShanten,
+    _actualShanten: playerTypes._actualShanten,
+    _oppShanten: shanten(countsOf(oppTypes), 0),
     phase: "idle", drawnId: null, selected: -1, riichiArm: false,
     callOptions: null, lastDiscard: null, anyCall: false,
     rinshanDraw: false, tsumoOption: null, hintCache: null, locked: false
@@ -1887,24 +2622,94 @@ function dealHand(){
    Game state & flow
    ============================================================ */
 var G = null;
-var OPP_LINES = {
-  start: ["來打麻將吧！我手氣超好的喔～", "哼哼，今天我一定要胡大牌！", "星盤少女對決，開始！"],
-  startDealer: ["我是莊家，先摸牌囉～", "莊家是我，你要小心喔！"],
-  playerRiichi: ["欸？立直了！？好快……", "嗚哇，立直！我、我不怕！", "這麼快就聽牌了嗎……"],
-  oppRiichi: ["立直！這次換我了！", "哼哼，立直！準備放槍吧～"],
-  playerCall: ["被你吃／碰走了……", "嗚，那張我本來想留的說。"],
-  playerKan: ["槓！？寶牌要變多了啦！", "哇，槓！好有氣勢……"],
-  oppWin: ["胡啦！我贏了～♪", "嘿嘿，這局是我的！"],
-  playerWin: ["嗚嗚……又被你胡了……", "好厲害……下局我會贏回來的！", "怎麼每次都這麼大牌啦！"],
-  ryuukyoku: ["流局了……好可惜。", "沒人胡牌，下一局！"],
-  oppTenpaiDraw: ["我明明聽牌了的說……"]
-};
+/* 目前選的對手（收集冊「角色」分頁裝備誰就是誰；沒買過自動退回小莓） */
+function opponentChar(){
+  return charByShopId(equippedItemId("char"));
+}
+function oppName(){ return opponentChar().name; }
+function oppShortName(){ return opponentChar().short; }
+var OPP_LINES = CHARACTERS[0].lines; /* 相容舊引用：小莓台詞 */
+var lastSayAt = 0, lastMySayAt = 0, lastChatterAt = 0;
+var lastOppChatter = "", lastMyChatter = "", chatterFlip = false;
 function say(text, mood){
   if (!G) return;
   G.bubble = text;
+  lastSayAt = Date.now();
   if (mood) G.oppMood = mood;
 }
+function mySay(text, mood){
+  if (!G) return;
+  G.myBubble = text;
+  lastMySayAt = Date.now();
+  if (mood) G.myMood = mood;
+}
+function pickLine(list, avoid){
+  if (!list || !list.length) return "";
+  var text = choice(list);
+  if (list.length > 1 && text === avoid) text = choice(list);
+  return text;
+}
+/* 對手專屬台詞：依目前對手的個性講 */
+function sayLine(key, mood){
+  var lines = opponentChar().lines;
+  var list = lines[key] || lines.idle;
+  say(pickLine(list, G ? G.bubble : ""), mood);
+}
+function mySayLine(key, mood){
+  var list = MY_LINES[key] || MY_LINES.idle;
+  mySay(pickLine(list, G ? G.myBubble : ""), mood);
+}
+/* 碎碎念輪播：整場隨機講（摸牌／打牌／等待時），
+   不蓋掉剛講的事件台詞（立直／胡牌等），兩邊輪流講 */
+function maybeChatter(force){
+  if (!G || !G.players || G.phase === "over") return;
+  if (typeof document !== "undefined" &&
+      document.querySelector(".overlay.show")) return;
+  var now = Date.now();
+  if (!force && now - lastChatterAt < 4200) return;
+  chatterFlip = !chatterFlip;
+  var oppSpeaks = chatterFlip;
+  /* 剛講過事件台詞的那邊先休息，換另一邊講 */
+  if (oppSpeaks && now - lastSayAt < 2800) oppSpeaks = false;
+  if (!oppSpeaks && now - lastMySayAt < 2800) oppSpeaks = true;
+  if (oppSpeaks && now - lastSayAt < 2800) return;
+  if (!oppSpeaks && now - lastMySayAt < 2800) return;
+  lastChatterAt = now;
+  if (oppSpeaks){
+    var text = pickLine(opponentChar().lines.idle, lastOppChatter);
+    lastOppChatter = text;
+    say(text);
+  } else {
+    var myText = pickLine(MY_LINES.idle, lastMyChatter);
+    lastMyChatter = myText;
+    mySay(myText);
+  }
+  if (typeof document !== "undefined") render();
+}
 function seatWind(p){ return G.dealer === p ? 27 : 29; } /* 東 / 西 */
+/* 半莊制：固定 8 局（東1-4、南1-4），handNo = 第幾局（1-8）。
+   連莊（莊家胡牌／流局莊家聽牌）不換局、本場 +1；莊家換人才進下一局。
+   場風：東場 = 東(27)、南場 = 南(28)，南場的南刻子是役牌・場風。 */
+function clampHandNo(n){ n = Math.floor(+n); return isFinite(n) ? Math.min(8, Math.max(1, n)) : 1; }
+function roundLabel(handNo){
+  var n = clampHandNo(handNo);
+  return (n > 4 ? "南" : "東") + (((n - 1) % 4) + 1) + "局";
+}
+function roundWindTile(){ return clampHandNo(G.handNo) > 4 ? 28 : 27; }
+function dealerPasses(){
+  return !!G && (G.nextDealer === 0 || G.nextDealer === 1) && G.nextDealer !== G.dealer;
+}
+/* 半莊結束：有人被飛（點數負）提前結束，或南4局打完且莊家換人
+   （南4連莊照常續打本場，直到莊家換人才結算） */
+function isMatchOver(){
+  if (!G || !G.scores) return false;
+  if (G.scores[0] < 0 || G.scores[1] < 0) return true;
+  return G.phase === "over" && clampHandNo(G.handNo) >= 8 && dealerPasses();
+}
+function nextRoundLabel(){
+  var n = clampHandNo(G.handNo) + (dealerPasses() ? 1 : 0);
+  return roundLabel(Math.min(8, n));
+}
 function doraTypesNow(){ return G.doraInd.map(doraFromIndicator); }
 function isDoraTile(t){ return doraTypesNow().indexOf(t) >= 0; }
 function visibleCount(t){
@@ -1928,26 +2733,30 @@ function takeFromWall(type){
   var idx = -1;
   for (var i = 0; i < G.wall.length; i++) if (G.wall[i].t === type){ idx = i; break; }
   if (idx >= 0) return G.wall.splice(idx, 1)[0];
-  /* cheat-code advantage: the tile you need finds its way into the wall */
-  if (G.wall.length && copiesInPlay(type) < 4){
+  /* cheat-code advantage: the tile you need finds its way into the wall
+     （成功率受工程模式「摸牌偏向強度」控制） */
+  if (G.wall.length && copiesInPlay(type) < 4 && Math.random() * 100 < DIFF.drawBias){
     G.wall.splice(rand(G.wall.length), 1);
+    engLog("摸牌", "牌山裡沒有" + tileName(type) + "，摸牌偏向把它生出來了");
     return mkTile(type, false);
   }
   return G.wall.length ? G.wall.splice(rand(G.wall.length), 1)[0] : null;
 }
-function winEvalFor(pIdx, winType, tsumo, winTileObj){
+function winEvalFor(pIdx, winType, tsumo, winTileObj, previewDraw){
   var pl = G.players[pIdx];
   var counts = countsOf(pl.hand);
-  if (!tsumo) counts[winType]++;
+  /* previewDraw：摸牌前預覽胡牌，手牌還沒摸進那張，要先把胡牌那張算進去
+     （少了這步，摸牌偏向的胡牌判定永遠不成立，偏向等於沒作用） */
+  if (!tsumo || previewDraw) counts[winType]++;
   var allTiles = pl.hand.slice();
   pl.melds.forEach(function(m){ allTiles = allTiles.concat(m.tiles); });
-  if (!tsumo && winTileObj) allTiles.push(winTileObj);
+  if ((!tsumo || previewDraw) && winTileObj) allTiles.push(winTileObj);
   var isFirst = pl.firstDraw && !G.anyCall;
   return evaluateWin({
     counts: counts, melds: pl.melds, allTiles: allTiles,
     winTile: winType, tsumo: tsumo,
     riichi: pl.riichi, doubleRiichi: pl.doubleRiichi, ippatsu: pl.ippatsu,
-    seatWind: seatWind(pIdx), roundWind: 27,
+    seatWind: seatWind(pIdx), roundWind: roundWindTile(),
     doraIndicators: G.doraInd, uraIndicators: G.uraInd,
     lastTile: G.wall.length === 0,
     rinshan: tsumo && G.rinshanDraw,
@@ -1980,11 +2789,12 @@ function oppFuriten(){
 }
 
 function speedFactor(){
-  /* 聽牌或立直後三倍加速 */
+  if (ENG.speed20) return 20; /* 工程模式測試加速 */
+  /* 聽牌或立直後五倍加速 */
   if (!G || !G.players) return 1;
   var pl = G.players[0];
-  if (pl.riichi) return 3;
-  if (pl.hand.length % 3 === 1 && shanten(countsOf(pl.hand), pl.melds.length) === 0) return 3;
+  if (pl.riichi) return 5;
+  if (pl.hand.length % 3 === 1 && shanten(countsOf(pl.hand), pl.melds.length) === 0) return 5;
   return 1;
 }
 function later(fn, ms){
@@ -1993,9 +2803,11 @@ function later(fn, ms){
 }
 function newMatch(){
   SAVE_CLEARED = false;
+  engLog("對局", "開始新半莊（難度：" + diffPresetName() + "）");
   var gen = (G && G.gen ? G.gen : 0) + 1;
   G = { scores: [25000, 25000], dealer: 0, honba: 0, handNo: 1, sticks: 0,
-        wins: 0, bubble: "", oppMood: "normal", myMood: "normal", gen: gen };
+        wins: 0, bubble: "", myBubble: "", oppMood: "normal", myMood: "normal", gen: gen,
+        matchRewardSettled: false, matchRewardCoins: 0 };
   startHand();
 }
 function startHand(){
@@ -2005,7 +2817,22 @@ function startHand(){
    "riichiArm","callOptions","lastDiscard","anyCall","rinshanDraw","tsumoOption",
    "hintCache","locked"].forEach(function(k){ G[k] = dealt[k]; });
   G.myMood = "normal"; G.oppMood = "normal";
-  say(choice(G.dealer === 1 ? OPP_LINES.startDealer : OPP_LINES.start), "normal");
+  ENG.stats.hands++;
+  if (ENG.forceGift){
+    ENG.forceGift = false;
+    engLog("工程", "強制放槍指定已過期清除（新局開始）");
+  }
+  engLog("發牌", roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") +
+    " 莊家=" + (G.dealer === 0 ? "你" : oppShortName()) +
+    " 主題=" + (dealt._themeName || "?") +
+    " 起手=" + shantenName(dealt._actualShanten) +
+    "（目標" + shantenName(dealt._targetShanten) + "）" +
+    " 對手起手=" + shantenName(dealt._oppShanten) +
+    " 寶牌=" + (doraTypesNow().map(tileName).join("・") || "無") +
+    (dealt._actualShanten === 0 ? " 等待=" + waitsText(playerWaits()) : "") +
+    " 難度=" + diffPresetName());
+  sayLine(G.dealer === 1 ? "startDealer" : "start", "normal");
+  mySayLine(G.dealer === 0 ? "startDealer" : "start", "normal");
   render();
   later(function(){
     if (G.dealer === 0) playerDraw(false);
@@ -2019,34 +2846,60 @@ function biasedPlayerDraw(){
   var meldCount = pl.melds.length;
   var s = shanten(counts, meldCount);
   var dora = doraTypesNow();
+  ENG.lastDrawReason = "隨機摸牌";
   if (s === 0){
     var waits = waitsOf(counts, meldCount).filter(function(t){
-      return !!winEvalFor(0, t, true, null);
+      return !!winEvalFor(0, t, true, { t: t, red: false, id: 0 }, true);
     });
     if (waits.length){
-      var pWin = pl.riichi ? 0.78 : 0.55;
-      if (pl.firstDraw) pWin = Math.min(pWin, 0.2);
-      if (Math.random() < pWin){
+      /* 聽牌摸胡率：摸牌偏向×0.3，立直×0.6（正式預設 13.5%／27%；
+         偏向沒命中時隨機摸牌還可能摸到牌山種好的等待牌） */
+      var pWin = pl.riichi ? Math.min(0.95, DIFF.drawBias * 0.006)
+                           : DIFF.drawBias * 0.003;
+      var firstNote = "";
+      if (pl.firstDraw){
+        /* 第一摸胡牌（天和／地和）改由「天胡機率」控制，正式預設 1% 稀有彩蛋 */
+        pWin = ENG.forceTenho ? 1 : DIFF.tenho / 100;
+        firstNote = ENG.forceTenho ? "（工程強制天胡）"
+                                   : "（天胡機率 " + DIFF.tenho + "%）";
+        if (ENG.forceTenho) ENG.forceTenho = false;
+      }
+      var dice = Math.random();
+      engLog("摸牌判定", "聽牌等待 " + waits.map(tileName).join("・") +
+        " 胡牌機率 " + engPct(pWin) + firstNote + " 骰 " + engPct(dice) +
+        " → " + (dice < pWin ? "偏向胡牌" : "不偏向"));
+      if (dice < pWin){
         waits.sort(function(a, b){ return (dora.indexOf(b) >= 0) - (dora.indexOf(a) >= 0); });
+        ENG.lastDrawReason = "偏向胡牌";
         return takeFromWall(waits[0]);
       }
     }
   } else if (s >= 1){
     var improving = improvingTypes(counts, meldCount);
-    if (improving.length && Math.random() < 0.74){
-      improving.sort(function(a, b){
-        function score(t){
-          return (dora.indexOf(t) >= 0 ? 3 : 0) + (counts[t] === 2 ? 2 : counts[t] === 1 ? 1 : 0) + Math.random() * 1.6;
-        }
-        return score(b) - score(a);
-      });
-      return takeFromWall(improving[0]);
+    if (improving.length){
+      var pImp = DIFF.drawBias / 100, dice2 = Math.random();
+      engLog("摸牌判定", shantenName(s) + " 進張 " + improving.length +
+        " 種 偏向機率 " + engPct(pImp) + " 骰 " + engPct(dice2) +
+        " → " + (dice2 < pImp ? "偏向進張" : "不偏向"));
+      if (dice2 < pImp){
+        improving.sort(function(a, b){
+          function score(t){
+            return (dora.indexOf(t) >= 0 ? 3 : 0) + (counts[t] === 2 ? 2 : counts[t] === 1 ? 1 : 0) + Math.random() * 1.6;
+          }
+          return score(b) - score(a);
+        });
+        ENG.lastDrawReason = "偏向進張";
+        return takeFromWall(improving[0]);
+      }
     }
   }
-  if (Math.random() < 0.22 && dora.length){
+  var pDora = 0.22 * (DIFF.drawBias / 74);
+  if (dora.length && Math.random() < pDora){
     var dt = choice(dora);
-    if (copiesInPlay(dt) < 4 || G.wall.some(function(x){ return x.t === dt; }))
+    if (copiesInPlay(dt) < 4 || G.wall.some(function(x){ return x.t === dt; })){
+      ENG.lastDrawReason = "偏向寶牌";
       return takeFromWall(dt);
+    }
   }
   return G.wall.splice(rand(G.wall.length), 1)[0];
 }
@@ -2065,6 +2918,11 @@ function playerDraw(rinshan){
   G.hintCache = null;
   G.tsumoOption = shanten(countsOf(pl.hand), pl.melds.length) === -1
     ? winEvalFor(0, tile.t, true, null) : null;
+  engLog("摸牌", "你摸到 " + tileName(tile.t) + (tile.red ? "（赤）" : "") +
+    "（" + ENG.lastDrawReason + "）" +
+    (G.tsumoOption
+      ? " ★自摸機會：" + G.tsumoOption.yaku.map(function(y){ return y.name; }).join("・")
+      : " 目前" + shantenName(shanten(countsOf(pl.hand), pl.melds.length))));
   sndDraw();
   if (pl.riichi && !G.tsumoOption){
     G.locked = true;
@@ -2078,6 +2936,7 @@ function playerDraw(rinshan){
     return;
   }
   render();
+  if (!G.tsumoOption && Math.random() < 0.35) maybeChatter(); /* 摸牌時碎碎念 */
 }
 
 function discardTile(idx, declareRiichi){
@@ -2092,7 +2951,8 @@ function discardTile(idx, declareRiichi){
     G.scores[0] -= 1000; G.sticks++;
     justDeclared = true;
     G.myMood = "smug";
-    say(choice(OPP_LINES.playerRiichi), "wow");
+    sayLine("playerRiichi", "wow");
+    mySayLine("riichi", "smug");
     sndRiichi();
   } else {
     sndDiscard();
@@ -2105,9 +2965,13 @@ function discardTile(idx, declareRiichi){
   G.drawnId = null; G.selected = -1; G.riichiArm = false;
   G.tsumoOption = null; G.rinshanDraw = false; G.hintCache = null;
   G.phase = "oppTurn";
+  if (justDeclared) ENG.stats.riichi++;
+  engLog("打牌", "你打出 " + tileName(tile.t) +
+    (justDeclared ? " ★立直宣言" : "") + "（第" + pl.pond.length + "巡）");
   var questRewards = justDeclared ? recordDailyProgress("riichi", 1) : [];
   render();
   if (questRewards.length) showQuestToast(questRewards);
+  if (!justDeclared && Math.random() < 0.35) maybeChatter(); /* 打牌時碎碎念 */
 
   /* opponent ron? */
   var opp = G.players[1];
@@ -2126,15 +2990,60 @@ function discardTile(idx, declareRiichi){
 function oppDiscardChoice(){
   var opp = G.players[1];
   var counts = countsOf(opp.hand);
-  /* careless: sometimes throws the player's winning tile */
+  /* careless: sometimes throws the player's winning tile
+     （小櫻最常放槍、莉莉絲最少；實際機率再乘工程模式放槍倍率） */
+  var ai = opponentChar().ai;
   var waits = playerWaits();
-  if (waits.length && !playerFuriten() && Math.random() < 0.34){
-    var gift = opp.hand.filter(function(x){ return waits.indexOf(x.t) >= 0; })[0];
-    if (gift) return { tile: gift, riichi: false };
+  var giftTile = waits.length
+    ? opp.hand.filter(function(x){ return waits.indexOf(x.t) >= 0; })[0] : null;
+  if (waits.length && giftTile && !playerFuriten()){
+    ENG.stats.giftChances++;
+    var pGift = Math.min(0.95, ai.gift * DIFF.giftRate / 100);
+    var giftDice = Math.random();
+    var forced = ENG.forceGift;
+    var willGift = forced || giftDice < pGift;
+    engLog("放槍判定", oppShortName() + "手上有你的等待牌" + tileName(giftTile.t) +
+      " 放槍率 " + engPct(pGift) + "（角色" + engPct(ai.gift) + "×倍率" +
+      DIFF.giftRate + "%）骰 " + engPct(giftDice) + " → " +
+      (forced ? "工程強制放槍" : willGift ? "放槍！" : "不放槍"));
+    if (willGift){
+      ENG.stats.giftHits++;
+      if (forced){ ENG.stats.giftForced++; ENG.forceGift = false; }
+      return { tile: giftTile, riichi: false,
+               reason: forced ? "工程強制放槍" : "放槍給你" };
+    }
+  } else if (ENG.forceGift && waits.length && !giftTile){
+    engLog("放槍判定", "工程強制放槍指定中，但" + oppShortName() +
+      "手上沒有你的等待牌，這打放不了");
   }
-  /* rare riichi */
+  /* 防守：你聽牌時，對手有機會改打安全牌（避開你的等待牌） */
+  if (waits.length && DIFF.oppDefense > 0){
+    var defDice = Math.random();
+    if (defDice * 100 < DIFF.oppDefense){
+      var safe = opp.hand.filter(function(x){ return waits.indexOf(x.t) < 0; });
+      if (safe.length){
+        var genbutsu = G.players[0].pond.map(function(d){ return d.tile.t; });
+        var scored = safe.map(function(x){
+          var sc = Math.random();
+          if (genbutsu.indexOf(x.t) >= 0) sc += 10;   /* 現物最安全 */
+          if (isYaochu(x.t)) sc += 3;
+          if (isDoraTile(x.t)) sc -= 4;
+          if (counts[x.t] >= 2) sc -= 2;
+          return { tile: x, score: sc };
+        });
+        scored.sort(function(a, b){ return b.score - a.score; });
+        engLog("防守判定", oppShortName() + "防守成功（防守率" + DIFF.oppDefense +
+          "% 骰" + engPct(defDice) + "）改打安全牌" + tileName(scored[0].tile.t));
+        return { tile: scored[0].tile, riichi: false, reason: "防守打安全牌" };
+      }
+    } else {
+      engLog("防守判定", oppShortName() + "沒防守（防守率" + DIFF.oppDefense +
+        "% 骰" + engPct(defDice) + "）");
+    }
+  }
+  /* riichi（實際機率乘工程模式立直倍率） */
   var canRiichi = !opp.riichi && G.scores[1] >= 1000 && G.wall.length >= 2;
-  if (canRiichi && Math.random() < 0.4){
+  if (canRiichi){
     var tenpaiDiscards = [];
     var seen = {};
     opp.hand.forEach(function(x){
@@ -2142,10 +3051,19 @@ function oppDiscardChoice(){
       var c = counts.slice(); c[x.t]--;
       if (shanten(c, 0) === 0) tenpaiDiscards.push(x);
     });
-    if (tenpaiDiscards.length) return { tile: choice(tenpaiDiscards), riichi: true };
+    if (tenpaiDiscards.length){
+      var pRiichi = Math.min(0.95, ai.riichi * DIFF.oppRiichiRate / 100);
+      var riichiDice = Math.random();
+      engLog("立直判定", oppShortName() + "可立直 立直率 " + engPct(pRiichi) +
+        "（角色" + engPct(ai.riichi) + "×倍率" + DIFF.oppRiichiRate + "%）骰 " +
+        engPct(riichiDice) + " → " + (riichiDice < pRiichi ? "立直！" : "不立直"));
+      if (riichiDice < pRiichi)
+        return { tile: choice(tenpaiDiscards), riichi: true, reason: "立直" };
+    }
   }
   /* weak heuristic: discard least-connected tile, prefer yaochu */
-  if (Math.random() < 0.18) return { tile: choice(opp.hand), riichi: false };
+  if (Math.random() < ai.random)
+    return { tile: choice(opp.hand), riichi: false, reason: "隨機打牌" };
   var best = null, bestScore = 1e9;
   var seen2 = {};
   opp.hand.forEach(function(x){
@@ -2165,7 +3083,7 @@ function oppDiscardChoice(){
     score += shanten(c2, 0) * 0.35;
     if (score < bestScore){ bestScore = score; best = x; }
   });
-  return { tile: best, riichi: false };
+  return { tile: best, riichi: false, reason: "打最不連張的牌" };
 }
 
 function oppTurn(){
@@ -2183,7 +3101,13 @@ function oppTurn(){
     if (s === 0){
       var waits = waitsOf(counts, opp.melds.length);
       var winInWall = G.wall.filter(function(x){ return waits.indexOf(x.t) >= 0; });
-      if (winInWall.length && Math.random() < (opp.riichi ? 0.3 : 0.22)){
+      var pOppTsumo = opp.riichi ? opponentChar().ai.tsumoRiichi : opponentChar().ai.tsumo;
+      var oppTsumoDice = Math.random();
+      if (winInWall.length)
+        engLog("對手判定", oppShortName() + "聽牌等待 " + waits.map(tileName).join("・") +
+          " 自摸機率 " + engPct(pOppTsumo) + " 骰 " + engPct(oppTsumoDice) +
+          " → " + (oppTsumoDice < pOppTsumo ? "摸到胡牌" : "沒摸到"));
+      if (winInWall.length && oppTsumoDice < pOppTsumo){
         tile = winInWall[0];
         G.wall.splice(G.wall.indexOf(tile), 1);
       } else {
@@ -2202,18 +3126,21 @@ function oppTurn(){
     }
     opp.hand.push(tile);
     sndDraw();
+    engLog("摸牌", oppShortName() + "摸到 " + tileName(tile.t) +
+      "（目前" + shantenName(shanten(countsOf(opp.hand), opp.melds.length)) + "）");
     /* tsumo? */
     if (shanten(countsOf(opp.hand), opp.melds.length) === -1){
       var ev = winEvalFor(1, tile.t, true, null);
       if (ev){ render(); later(function(){ endHandWin(1, true, ev, tile); }, 600); return; }
     }
     /* discard */
-    var decision, declareRiichi = false;
+    var decision, declareRiichi = false, decisionReason = "立直後摸切";
     if (opp.riichi){
       decision = tile; /* tsumogiri */
     } else {
       var choiceRes = oppDiscardChoice();
       decision = choiceRes.tile; declareRiichi = choiceRes.riichi;
+      decisionReason = choiceRes.reason || "";
     }
     var idx = opp.hand.indexOf(decision);
     opp.hand.splice(idx, 1);
@@ -2224,15 +3151,20 @@ function oppTurn(){
       opp.doubleRiichi = opp.pond.length === 0 && !G.anyCall;
       G.scores[1] -= 1000; G.sticks++;
       justDeclared = true;
-      say(choice(OPP_LINES.oppRiichi), "smug");
+      sayLine("oppRiichi", "smug");
+      mySayLine("oppRiichi", "wow");
       sndRiichi();
     } else sndDiscard();
     if (!justDeclared) opp.ippatsu = false;
     opp.firstDraw = false;
     opp.pond.push({ tile: decision, riichi: justDeclared });
+    if (justDeclared) ENG.stats.oppRiichi++;
+    engLog("打牌", oppShortName() + "打出 " + tileName(decision.t) +
+      (justDeclared ? " ★立直宣言" : "") + "（" + decisionReason + "）");
     G.lastDiscard = { player: 1, tile: decision };
     G.hintCache = null;
     render();
+    if (!justDeclared && Math.random() < 0.35) maybeChatter(); /* 對手打牌時碎碎念 */
     later(afterOppDiscard, 620);
   }, 680);
 }
@@ -2260,6 +3192,9 @@ function afterOppDiscard(){
     }
   }
   if (opts.ron || opts.pon || opts.kan || opts.chi.length){
+    engLog("行動", "你可以" + [opts.ron ? "榮和" : "", opts.pon ? "碰" : "",
+      opts.kan ? "槓" : "", opts.chi.length ? "吃" : ""].filter(Boolean).join("／") +
+      "（" + oppShortName() + "打的" + tileName(tile.t) + "）");
     G.callOptions = opts;
     G.phase = "callWindow";
     if (opts.ron) sndCall();
@@ -2288,18 +3223,22 @@ function takeDiscardIntoMeld(kind, handTypes){
   pl.firstDraw = false;
   G.callOptions = null;
   G.hintCache = null;
+  engLog("吃碰槓", "你" + (kind === "chi" ? "吃" : kind === "pon" ? "碰" : "槓") +
+    "了" + tileName(tile.t));
   sndCall();
 }
 function doPon(){
   var t = G.lastDiscard.tile.t;
   takeDiscardIntoMeld("pon", [t, t]);
-  say(choice(OPP_LINES.playerCall), "sad");
+  sayLine("playerCall", "sad");
+  mySayLine("call", "happy");
   G.phase = "myDiscard"; G.drawnId = null; G.tsumoOption = null; G.selected = -1;
   render();
 }
 function doChi(combo){
   takeDiscardIntoMeld("chi", combo);
-  say(choice(OPP_LINES.playerCall), "sad");
+  sayLine("playerCall", "sad");
+  mySayLine("call", "happy");
   G.phase = "myDiscard"; G.drawnId = null; G.tsumoOption = null; G.selected = -1;
   render();
 }
@@ -2315,7 +3254,8 @@ function doKanFromDiscard(){
   takeDiscardIntoMeld("kan", [t, t, t]);
   G.players[0].kanburi = true;
   addKanDora();
-  say(choice(OPP_LINES.playerKan), "wow");
+  sayLine("playerKan", "wow");
+  mySayLine("kan", "happy");
   render();
   later(function(){ playerDraw(true); }, 550);
 }
@@ -2330,13 +3270,17 @@ function doAnkan(t){
   G.anyCall = true;
   G.players[1].ippatsu = false;
   addKanDora();
-  say(choice(OPP_LINES.playerKan), "wow");
+  sayLine("playerKan", "wow");
+  mySayLine("kan", "happy");
+  engLog("吃碰槓", "你暗槓了" + tileName(t) + "，翻新寶牌");
   sndCall();
   render();
   later(function(){ playerDraw(true); }, 550);
 }
 function doPass(){
   var pl = G.players[0];
+  engLog("行動", "你選擇過" +
+    (G.callOptions && G.callOptions.ron ? "（放過榮和，暫時振聽）" : ""));
   if (G.callOptions && G.callOptions.ron){
     pl.tempFuriten = true;
     if (pl.riichi) pl.riichiFuriten = true;
@@ -2367,7 +3311,28 @@ function endHandWin(winner, tsumo, ev, winTile){
   G.scores[winner] += payment + stickBonus;
   G.sticks = 0;
   if (winner === 0) G.wins++;
-  G.nextDealer = winner === G.dealer ? G.dealer : loser;
+  var isTenhoWin = ev.yaku.some(function(y){
+    return y.name === "天和" || y.name === "地和";
+  });
+  if (winner === 0){
+    ENG.stats.wins++;
+    if (tsumo) ENG.stats.tsumo++; else ENG.stats.ron++;
+    if (isTenhoWin) ENG.stats.tenho++;
+    ENG.stats.winTurns.push(G.players[0].pond.length + (tsumo ? 1 : 0));
+    ENG.stats.hanList.push(ev.han);
+    ENG.stats.pointsList.push(payment);
+  } else ENG.stats.oppWins++;
+  ENG.forceTenho = false;
+  ENG.forceGift = false;
+  engLog("胡牌", (winner === 0 ? "你" : oppShortName()) + (tsumo ? "自摸" : "榮和") +
+    "：" + ev.yaku.map(function(y){ return y.name; }).join("・") +
+    (ev.dora ? " 寶牌" + ev.dora : "") + (ev.ura ? " 裏寶" + ev.ura : "") +
+    (ev.aka ? " 赤寶" + ev.aka : "") +
+    " 合計" + (ev.yakuman ? "役滿" : ev.han + "番" + ev.fu + "符") +
+    " " + fmtScore(payment) + "點（你 " + fmtScore(G.scores[0]) + " / " +
+    oppShortName() + " " + fmtScore(G.scores[1]) + "）");
+  /* 莊家胡牌連莊；子家胡牌莊家輪替到對方（雙人就是換人），進下一局 */
+  G.nextDealer = winner === G.dealer ? G.dealer : 1 - G.dealer;
   G.nextHonba = winner === G.dealer ? G.honba + 1 : 0;
   LAST_UNLOCKS = winner === 0 ? recordAchievements(ev) : null;
   LAST_QUEST_REWARDS = [];
@@ -2375,11 +3340,22 @@ function endHandWin(winner, tsumo, ev, winTile){
     LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("wins", 1));
     if (ev.han >= 4) LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("bigwin", 1));
   }
-  if (G.scores[0] < 0 || G.scores[1] < 0)
+  if (isMatchOver())
     LAST_QUEST_REWARDS = LAST_QUEST_REWARDS.concat(recordDailyProgress("match", 1));
+  LAST_MATCH_REWARD = isMatchOver() ? settleMatchReward() : null;
   G.myMood = winner === 0 ? "happy" : "sad";
-  say(choice(winner === 0 ? OPP_LINES.playerWin : OPP_LINES.oppWin),
-      winner === 0 ? "sad" : "happy");
+  if (isMatchOver()){
+    /* 半莊輸贏專屬台詞 */
+    if (G.scores[0] > G.scores[1]){ sayLine("matchPlayerWin", "sad"); mySayLine("matchWin", "happy"); }
+    else if (G.scores[0] < G.scores[1]){ sayLine("matchOppWin", "happy"); mySayLine("matchLose", "sad"); }
+    else { sayLine("matchDraw", "normal"); mySayLine("matchDraw", "normal"); }
+  } else if (winner === 0){
+    sayLine(tsumo ? "playerTsumo" : "playerRon", "sad"); /* 放槍／玩家自摸 */
+    mySayLine("win", "happy");
+  } else {
+    sayLine(tsumo ? "oppTsumo" : "oppRon", "happy");
+    mySayLine("lose", "sad");
+  }
   if (winner === 0) sndWin(); else sndLose();
   render();
   showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus);
@@ -2395,18 +3371,33 @@ function endRyuukyoku(){
   if (tenpai[1] && !tenpai[0]){ penalty = -1000; G.scores[1] += 1000; G.scores[0] -= 1000; }
   G.nextDealer = tenpai[G.dealer] ? G.dealer : 1 - G.dealer;
   G.nextHonba = G.honba + 1;
-  LAST_QUEST_REWARDS = (G.scores[0] < 0 || G.scores[1] < 0)
-    ? recordDailyProgress("match", 1) : [];
-  say(choice(tenpai[1] && !tenpai[0] ? OPP_LINES.oppTenpaiDraw : OPP_LINES.ryuukyoku),
-      tenpai[1] ? "sad" : "normal");
+  ENG.stats.ryuukyoku++;
+  ENG.forceTenho = false;
+  ENG.forceGift = false;
+  engLog("流局", "你" + (tenpai[0] ? "聽牌" : "沒聽牌") + "、" + oppShortName() +
+    (tenpai[1] ? "聽牌" : "沒聽牌") + "（你 " + fmtScore(G.scores[0]) + " / " +
+    oppShortName() + " " + fmtScore(G.scores[1]) + "）");
+  LAST_QUEST_REWARDS = isMatchOver() ? recordDailyProgress("match", 1) : [];
+  LAST_MATCH_REWARD = isMatchOver() ? settleMatchReward() : null;
+  if (isMatchOver()){
+    if (G.scores[0] > G.scores[1]){ sayLine("matchPlayerWin", "sad"); mySayLine("matchWin", "happy"); }
+    else if (G.scores[0] < G.scores[1]){ sayLine("matchOppWin", "happy"); mySayLine("matchLose", "sad"); }
+    else { sayLine("matchDraw", "normal"); mySayLine("matchDraw", "normal"); }
+  } else {
+    sayLine(tenpai[1] && !tenpai[0] ? "oppTenpaiDraw" : "ryuukyoku",
+            tenpai[1] ? "sad" : "normal");
+    mySayLine("ryuukyoku", tenpai[0] ? "sad" : "normal");
+  }
   render();
   showRyuukyokuResult(tenpai, penalty);
 }
 function nextHand(){
-  if (G.scores[0] < 0 || G.scores[1] < 0){ newMatch(); return; }
-  G.dealer = G.nextDealer;
-  G.honba = G.nextHonba;
-  G.handNo++;
+  if (isMatchOver()){ newMatch(); return; }
+  var passes = dealerPasses();
+  if (G.nextDealer === 0 || G.nextDealer === 1) G.dealer = G.nextDealer;
+  if (isFinite(+G.nextHonba)) G.honba = Math.max(0, Math.floor(+G.nextHonba));
+  if (passes) G.handNo = Math.min(8, clampHandNo(G.handNo) + 1);
+  else G.handNo = clampHandNo(G.handNo); /* 連莊：同一局，本場照常累積 */
   startHand();
 }
 
@@ -2444,7 +3435,7 @@ function analyzeDiscards(){
         return !!evaluateWin({
           counts: cc, melds: pl.melds, allTiles: allTiles, winTile: w, tsumo: false,
           riichi: false, doubleRiichi: false, ippatsu: false,
-          seatWind: seatWind(0), roundWind: 27,
+          seatWind: seatWind(0), roundWind: roundWindTile(),
           doraIndicators: G.doraInd, uraIndicators: G.uraInd,
           lastTile: false, rinshan: false, tenhou: false, chiihou: false
         });
@@ -2498,7 +3489,7 @@ function possibleYakuText(waits, discardType){
       counts: counts, melds: pl.melds, allTiles: allTiles, winTile: w, tsumo: false,
       riichi: pl.riichi || (pl.hand.length % 3 === 2 && canDeclareRiichi()),
       doubleRiichi: false, ippatsu: false,
-      seatWind: seatWind(0), roundWind: 27,
+      seatWind: seatWind(0), roundWind: roundWindTile(),
       doraIndicators: G.doraInd, uraIndicators: G.uraInd,
       lastTile: false, rinshan: false, tenhou: false, chiihou: false
     });
@@ -2520,7 +3511,7 @@ function hintHTML(){
     text = "摸到胡牌了！按 <b>自摸</b> 結算大牌！";
   } else if (pl.riichi){
     var waits = playerWaits();
-    badge = '<span class="shanten-badge">立直・聽牌・三倍速中</span>';
+    badge = '<span class="shanten-badge">立直・聽牌・五倍速中</span>';
     if (playerFuriten()) badge += '<span class="shanten-badge furiten">振聽中</span>';
     text = "等待 <b>" + waitsText(waits) + "</b>。" + possibleYakuText(waits, null) +
            "自摸機會超高，交給星盤吧✦";
@@ -2535,7 +3526,7 @@ function hintHTML(){
     var show = sel || best;
     var resultText;
     if (show.shanten === 0){
-      resultText = '打「<b>' + tileName(show.t) + '</b>」→ <span class="tenpai">聽牌（三倍加速）</span>，等待 <b>' +
+      resultText = '打「<b>' + tileName(show.t) + '</b>」→ <span class="tenpai">聽牌（五倍加速）</span>，等待 <b>' +
                    waitsText(show.waits) + "</b>。" + possibleYakuText(show.waits, show.t);
       if (!show.hasYakuWait) resultText += "（注意：這個聽牌沒有役，胡不了，建議換一種打法）";
       else if (canDeclareRiichi() && show.t === best.t) resultText += "，可以<b>立直</b>！";
@@ -2554,20 +3545,21 @@ function hintHTML(){
   } else if (G.phase === "callWindow" && G.callOptions){
     badge = '<span class="shanten-badge' + (curShanten > 0 ? " far" : "") + '">' + shantenName(curShanten) + "</span>";
     if (G.callOptions.ron)
-      text = '小莓打出了「<b>' + tileName(G.callOptions.tile.t) + '</b>」，可以<b>榮和</b>！';
+      text = oppShortName() + '打出了「<b>' + tileName(G.callOptions.tile.t) + '</b>」，可以<b>榮和</b>！';
     else
-      text = '小莓打出了「<b>' + tileName(G.callOptions.tile.t) + "</b>」，要吃／碰／槓嗎？按「過」就摸牌。";
+      text = oppShortName() + '打出了「<b>' + tileName(G.callOptions.tile.t) + "</b>」，要吃／碰／槓嗎？按「過」就摸牌。";
   } else if (G.phase === "over"){
     badge = '<span class="shanten-badge far">本局結束</span>';
-    text = "看結算畫面，按下一局繼續。";
+    text = isMatchOver() ? "半莊結束，看結算畫面換星塵幣！"
+                         : "看結算畫面，按下一局（" + nextRoundLabel() + "）繼續。";
   } else {
     badge = '<span class="shanten-badge' + (curShanten > 0 ? " far" : "") + '">' + shantenName(curShanten) + "</span>";
     if (playerFuriten() && curShanten === 0) badge += '<span class="shanten-badge furiten">振聽中</span>';
     text = curShanten === 0
-      ? "你聽牌了（三倍加速中），等待 <b>" + waitsText(playerWaits()) + "</b>。" +
+      ? "你聽牌了（五倍加速中），等待 <b>" + waitsText(playerWaits()) + "</b>。" +
         possibleYakuText(playerWaits(), null) +
-        (playerFuriten() ? "（振聽中，只能自摸）" : "小莓打出來就能榮和！")
-      : "小莓思考中……你的牌" + shantenName(curShanten) + "，快了快了。";
+        (playerFuriten() ? "（振聽中，只能自摸）" : oppShortName() + "打出來就能榮和！")
+      : oppShortName() + "思考中……你的牌" + shantenName(curShanten) + "，快了快了。";
   }
   return badge + text;
 }
@@ -2630,7 +3622,7 @@ function actionsHTML(){
     });
     html += '<button class="actbtn pass" data-act="pass">過</button>';
   } else if (G.phase === "oppTurn"){
-    html += '<span class="wait-note">小莓思考中……</span>';
+    html += '<span class="wait-note">' + oppShortName() + '思考中……</span>';
   } else if (G.phase === "idle"){
     html += '<span class="wait-note">開局中……</span>';
   }
@@ -2638,7 +3630,7 @@ function actionsHTML(){
 }
 function render(){
   if (!G || !G.players) return;
-  el("roundChip").textContent = "東" + G.handNo + "局" + (G.honba ? "・" + G.honba + "本場" : "");
+  el("roundChip").textContent = roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") + "（半莊 " + clampHandNo(G.handNo) + "/8）";
   el("wallChip").textContent = "餘牌 " + G.wall.length;
   el("myScore").textContent = fmtScore(G.scores[0]);
   el("oppScore").textContent = fmtScore(G.scores[1]);
@@ -2647,10 +3639,18 @@ function render(){
   myW.className = "windbadge" + (G.dealer === 0 ? "" : " west");
   oppW.textContent = G.dealer === 1 ? "東" : "西";
   oppW.className = "windbadge" + (G.dealer === 1 ? "" : " west");
-  el("oppAvatar").innerHTML = girlSVG("pink", G.oppMood, 96);
+  var oppChar = opponentChar();
+  el("oppAvatar").innerHTML = girlSVG(oppChar.kind, G.oppMood, 96);
+  el("oppName").textContent = oppChar.name;
+  el("oppPondLabel").textContent = oppChar.short + "的牌河";
   el("myAvatar").innerHTML = girlSVG("blue", G.myMood, 56);
-  el("oppBubble").textContent = G.bubble;
-  el("oppHand").innerHTML = G.players[1].hand.map(tileBackHTML).join("");
+  el("oppBubble").textContent = G.bubble || oppChar.lines.start[0];
+  el("myBubble").textContent = "星盤少女：" + (G.myBubble || MY_LINES.start[0]);
+  el("oppHand").innerHTML = ENG.showOppHand
+    ? G.players[1].hand.map(function(x){
+        return tileHTML(x, { dora: isDoraTile(x.t) });
+      }).join("")
+    : G.players[1].hand.map(tileBackHTML).join("");
   el("oppMelds").innerHTML = meldHTML(G.players[1].melds);
   el("oppPond").innerHTML = pondHTML(1);
   el("myPond").innerHTML = pondHTML(0);
@@ -2660,14 +3660,16 @@ function render(){
   var turnText = G.phase === "myDiscard" ? "你的回合" :
                  G.phase === "callWindow" ? "選擇行動" :
                  G.phase === "over" ? "本局結束" :
-                 G.phase === "idle" ? "開局中" : "小莓的回合";
+                 G.phase === "idle" ? "開局中" : oppShortName() + "的回合";
   el("centerInfo").innerHTML =
-    '<span class="turn-dot' + (G.phase === "oppTurn" ? " opp" : "") + '"></span>' + turnText +
+    '<span class="turn-dot' + (G.phase === "oppTurn" ? " opp" : "") + '"></span>' +
+    "<b>" + roundLabel(G.handNo) + "</b>" + (G.honba ? "・" + G.honba + "本場" : "") +
+    "（半莊第 " + clampHandNo(G.handNo) + "/8 局）・" + turnText +
     "<br>寶牌：<b>" + doraTypesNow().map(tileName).join("・") + "</b>" +
     (G.sticks ? "　立直棒 ×" + G.sticks : "") +
     (G.players[0].riichi ? "　<b>你立直中</b>" : "") +
-    (G.players[1].riichi ? "　<b>小莓立直中</b>" : "") +
-    (speedFactor() === 3 ? "　<b>⚡三倍速中</b>" : "");
+    (G.players[1].riichi ? "　<b>" + oppShortName() + "立直中</b>" : "") +
+    (speedFactor() > 1 ? "　<b>⚡" + (speedFactor() === 20 ? "×20" : "五倍") + "速中</b>" : "");
   el("hintBar").innerHTML = hintHTML();
   el("actions").innerHTML = actionsHTML();
 
@@ -2678,6 +3680,7 @@ function render(){
     if (list.length) recommended = list[0].t;
     if (G.riichiArm) tenpaiDiscards = tenpaiDiscardTypes();
   }
+  el("myHand").className = "hand" + (speedFactor() > 1 ? " static" : "");
   el("myHand").innerHTML = pl.hand.map(function(tile, idx){
     var cls = "tile" + (tile.red ? " red5" : "");
     if (idx === G.selected) cls += " selected";
@@ -2693,6 +3696,7 @@ function render(){
   }).join("");
   el("myMelds").innerHTML = meldHTML(pl.melds);
   updateCoinChip();
+  if (ENG.panelOpen) updateEngLive();
   saveGame(); /* 自動存檔 */
 }
 
@@ -2713,11 +3717,14 @@ function winHandHTML(winner, tsumo, winTile){
   return html;
 }
 function nextButtonHTML(){
-  var over = G.scores[0] < 0 || G.scores[1] < 0;
-  return '<button class="bigbtn" data-act="next">' + (over ? "重新開始比賽" : "下一局") + "</button>";
+  if (isMatchOver())
+    return '<button class="bigbtn" data-act="next">開始新半莊</button>';
+  var label = dealerPasses() ? "下一局（" + nextRoundLabel() + "）"
+                             : "下一局（" + roundLabel(G.handNo) + "・" + G.nextHonba + "本場連莊）";
+  return '<button class="bigbtn" data-act="next">' + label + "</button>";
 }
 function scoreLineHTML(){
-  return '<div class="score-line">你 <b>' + fmtScore(G.scores[0]) + "</b> 點　・　小莓 <b>" +
+  return '<div class="score-line">你 <b>' + fmtScore(G.scores[0]) + "</b> 點　・　" + oppShortName() + " <b>" +
          fmtScore(G.scores[1]) + "</b> 點" +
          (G.wins ? "<br>你已胡牌 " + G.wins + " 次" : "") +
          "<br>🏆 成就收集 " + achievementProgress().got + "/" + achievementProgress().total +
@@ -2725,8 +3732,16 @@ function scoreLineHTML(){
          shopProgress().got + "/" + shopProgress().total +
          "<br>📅 今日任務 " +
          dailyProgressSummary().done + "/" + dailyProgressSummary().total +
-         (G.scores[1] < 0 ? "<br><b>小莓被飛了，你大獲全勝！</b>" : "") +
-         (G.scores[0] < 0 ? "<br><b>你被飛了……重新開始吧！</b>" : "") + "</div>";
+         (isMatchOver()
+           ? "<br><b>🏁 半莊結束" +
+             (G.scores[1] < 0 ? "：" + oppShortName() + "被飛了，你大獲全勝！"
+              : G.scores[0] < 0 ? "：你被飛了……下一場半莊討回來！"
+              : G.scores[0] > G.scores[1] ? "（東1–南4打完）：你贏了！"
+              : G.scores[0] < G.scores[1] ? "（東1–南4打完）：" + oppShortName() + "贏了，下一場討回來！"
+              : "（東1–南4打完）：平手！") + "</b>"
+           : "<br>半莊進度：" + roundLabel(G.handNo) + "打完（第 " + clampHandNo(G.handNo) +
+             "/8 局），下一局 " + nextRoundLabel() +
+             (dealerPasses() ? "" : "・" + G.nextHonba + "本場連莊")) + "</div>";
 }
 function questRewardsHTML(){
   if (!LAST_QUEST_REWARDS || !LAST_QUEST_REWARDS.length) return "";
@@ -2735,11 +3750,25 @@ function questRewardsHTML(){
     LAST_QUEST_REWARDS.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
     "<br>星塵幣 +" + total + " 入帳，錢包餘額 🪙 " + fmtScore(walletCoins()) +
     "<br>⚠ 清除瀏覽資料會把存檔全部洗掉！一定要手動匯出存檔碼保存，錢才不會歸零！" +
-    "<br>存起來去「🛍 收集冊」買牌背、桌布和衣服！</div>";
+    "<br>存起來去「🛍 收集冊」買角色、牌背、桌布和衣服！</div>";
+}
+function matchRewardHTML(){
+  if (!LAST_MATCH_REWARD) return "";
+  var r = LAST_MATCH_REWARD;
+  if (r.coins > 0)
+    return '<div class="quest-reward-box">🏁 半莊結束結算：你的最終點數 <b>' +
+      fmtScore(r.finalScore) + " 點</b> ÷ 10,000（無條件捨去）" +
+      "<br>🪙 星塵幣 +" + r.coins + " 入帳！錢包餘額 🪙 " + fmtScore(walletCoins()) +
+      "<br>點數換星塵幣不設每日上限，打越多場賺越多！" +
+      "<br>⚠ 清除瀏覽資料會把存檔全部洗掉！一定要手動匯出存檔碼保存，錢才不會歸零！</div>";
+  return '<div class="quest-reward-box">🏁 半莊結束結算：你的最終點數 <b>' +
+    fmtScore(r.finalScore) + " 點</b>，低於起始 25,000 點" +
+    "<br>這場換 🪙 星塵幣 +0，不扣錢。" +
+    "<br>下一場半莊多胡大牌，把最終點數衝高（例如 100,000 點換 10），不設每日上限！</div>";
 }
 function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   var title = winner === 0 ? (tsumo ? "自摸！" : "榮和！")
-                           : "小莓" + (tsumo ? "自摸" : "榮和") + "……";
+                           : oppShortName() + (tsumo ? "自摸" : "榮和") + "……";
   var rows = ev.yaku.map(function(y){
     return '<div class="row"><span>' + y.name + '</span><span class="han">' +
            (ev.yakuman ? "役滿" : y.han + " 番") + "</span></div>";
@@ -2761,8 +3790,8 @@ function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   el("resultPanel").innerHTML = bursts +
     "<h2>" + title + "</h2>" +
     '<div class="girls-row"><div class="g">' +
-      girlSVG(winner === 0 ? "blue" : "pink", "happy", 84) +
-      '<div class="nm">' + (winner === 0 ? "你" : "星野小莓") + "</div></div></div>" +
+      girlSVG(winner === 0 ? "blue" : opponentChar().kind, "happy", 84) +
+      '<div class="nm">' + (winner === 0 ? "你" : oppName()) + "</div></div></div>" +
     '<div class="win-hand">' + winHandHTML(winner, tsumo, winTile) + "</div>" +
     '<div class="yaku-list">' + rows + "</div>" +
     (scored.limit ? '<div class="limit-name">' + scored.limit + "</div>" : "") +
@@ -2775,7 +3804,7 @@ function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
           ? "<br>🎉 全部湊齊！圖鑑 " + LAST_UNLOCKS.progress.total + " 種牌型全收集，你是星盤大師！"
           : "") + "</div>"
       : "") +
-    questRewardsHTML() + scoreLineHTML() + nextButtonHTML();
+    questRewardsHTML() + matchRewardHTML() + scoreLineHTML() + nextButtonHTML();
   el("resultOverlay").classList.add("show");
 }
 function showRyuukyokuResult(tenpai, penalty){
@@ -2785,37 +3814,48 @@ function showRyuukyokuResult(tenpai, penalty){
     "<h2>流局</h2>" +
     '<div class="sub">牌摸完了，沒有人胡牌。</div>' +
     '<div class="sub">你：<b>' + (tenpai[0] ? "聽牌（等待 " + waitsText(myWaits) + "）" : "沒聽牌") +
-    "</b>　・　小莓：<b>" + (tenpai[1] ? "聽牌（等待 " + waitsText(oppWaits) + "）" : "沒聽牌") + "</b></div>" +
-    '<div class="pond-label" style="text-align:center">小莓的手牌</div>' +
+    "</b>　・　" + oppShortName() + "：<b>" + (tenpai[1] ? "聽牌（等待 " + waitsText(oppWaits) + "）" : "沒聽牌") + "</b></div>" +
+    '<div class="pond-label" style="text-align:center">' + oppShortName() + '的手牌</div>' +
     '<div class="win-hand">' +
       G.players[1].hand.slice().sort(function(a, b){ return a.t - b.t; })
         .map(function(x){ return tileHTML(x); }).join("") +
     "</div>" +
-    (penalty ? '<div class="sub">' + (penalty > 0 ? "小莓付你不聽罰符 1,000 點" : "你付小莓不聽罰符 1,000 點") + "</div>" : "") +
-    (G.sticks ? '<div class="sub">立直棒 ' + G.sticks + " 根帶到下一局</div>" : "") +
-    questRewardsHTML() + scoreLineHTML() + nextButtonHTML();
+    (penalty ? '<div class="sub">' + (penalty > 0 ? oppShortName() + "付你不聽罰符 1,000 點" : "你付" + oppShortName() + "不聽罰符 1,000 點") + "</div>" : "") +
+    (G.sticks && !isMatchOver() ? '<div class="sub">立直棒 ' + G.sticks + " 根帶到下一局</div>" : "") +
+    questRewardsHTML() + matchRewardHTML() + scoreLineHTML() + nextButtonHTML();
   el("resultOverlay").classList.add("show");
 }
 
 
 /* ============================================================
-   收集冊商店：牌背 + 桌布 + 衣服（星塵幣購買，天價慢慢存）
-   - 每日任務一天最多 150，傳說級要存好幾個月
-   - 買了自動裝備；已買與裝備都進自動存檔與存檔碼
-   - 之後再加：飾品、頭像框、胡牌特效、角色解鎖
+   收集冊商店：入門小物 + 角色 + 牌背 + 桌布 + 衣服（星塵幣購買，天價慢慢存）
+   - 每日任務一天最多 150；比賽結束最終點數 ÷ 10,000 換星塵幣（不設上限），傳說級還是要存好一陣子
+   - 買了自動裝備；角色買了自動選她當對手；已買與裝備都進自動存檔與存檔碼
+   - 之後再加：飾品、頭像框、胡牌特效
    ============================================================ */
 var SHOP_CATS = [
   { id: "item",  label: "✨ 入門小物" },
+  { id: "char",  label: "👧 角色對手" },
   { id: "back",  label: "🀄 牌背" },
   { id: "cloth", label: "🧵 桌布" },
   { id: "my",    label: "💙 星盤少女衣服" },
-  { id: "opp",   label: "💗 小莓衣服" }
+  { id: "opp",   label: "💗 對手衣服" }
 ];
 var SHOP_ITEMS = [
   { id: "item-hairpin", cat: "item", price: 100, name: "星塵髮夾",
     desc: "入門小物：大顆金色星星＋粉色寶石的髮夾，戴在星盤少女頭上。第一天做完任務就買得起！" },
   { id: "item-mat", cat: "item", price: 150, name: "櫻花小桌墊",
     desc: "入門小物：粉嫩櫻花小桌墊，鋪在牌桌中央。存一天的任務錢就能帶回家！" },
+  { id: "char-ichigo", cat: "char", charKind: "pink", price: 0, name: "星野小莓",
+    desc: "免費預設對手。粉紅雙馬尾、元氣滿滿，打牌很隨便，常常放槍給你。台詞：「來打麻將吧！我手氣超好的喔～」" },
+  { id: "char-sakura", cat: "char", charKind: "sakura", price: 10000, name: "櫻花巫女・小櫻",
+    desc: "溫柔系巫女。淡粉長髮、白衣緋袴，說話輕聲細語，輸了也替你開心，常不小心放槍。台詞：「櫻花開了，一起來打牌吧。」" },
+  { id: "char-rin", cat: "char", charKind: "rin", price: 30000, name: "冰藍騎士・凜",
+    desc: "冷酷系騎士。銀藍馬尾、冰藍鎧甲，話很少，偶爾立直嚇你——但還是會放槍。台詞：「……不錯。」" },
+  { id: "char-alice", cat: "char", charKind: "alice", price: 50000, name: "金髮大小姐・愛麗絲",
+    desc: "傲嬌系大小姐。金色鑽頭捲髮、翠綠洋裝，輸了嘴硬，胡大牌有專屬演出感台詞。台詞：「哼，本小姐只是讓你的！」" },
+  { id: "char-lilith", cat: "char", charKind: "lilith", price: 100000, name: "路西法女王・莉莉絲",
+    desc: "鎮店之寶。黑長髮、黑金禮服、惡魔角與翅膀，路西法遊戲廳的女王親自下場陪你打牌。台詞：「呵呵，敢挑戰女王，勇氣可嘉。」" },
   { id: "back-star", cat: "back", cls: "bk-star", price: 0, name: "星盤牌背",
     desc: "深藍斜紋＋金色星芒，星盤立直麻將的招牌牌背。" },
   { id: "back-sakura", cat: "back", cls: "bk-sakura", price: 600, name: "櫻花牌背",
@@ -2856,18 +3896,18 @@ var SHOP_ITEMS = [
     desc: "藍白泳裝＋星星泳圈，夏天就是要打麻將。" },
   { id: "my-gown", cat: "my", price: 20000, name: "星芒禮服",
     desc: "深藍星芒禮服＋金色皇冠，星盤公主降臨。" },
-  { id: "opp-berry", cat: "opp", price: 0, name: "莓果洋裝",
-    desc: "小莓的招牌粉紅洋裝＋金色蝴蝶結。" },
+  { id: "opp-berry", cat: "opp", price: 0, name: "莓果洋裝／招牌服裝",
+    desc: "小莓的招牌粉紅洋裝＋金色蝴蝶結。其他角色裝備這件＝回到各自的招牌服裝。" },
   { id: "opp-miko", cat: "opp", price: 2000, name: "巫女裝",
-    desc: "白衣緋袴＋紅色大蝴蝶結，小莓的神社打工裝。" },
+    desc: "白衣緋袴＋大蝴蝶結，對手的神社打工裝（小櫻本來就穿巫女裝）。" },
   { id: "opp-maid", cat: "opp", price: 3500, name: "女僕裝",
-    desc: "黑白女僕裝＋蕾絲頭飾，小莓女僕咖啡廳開張。" },
+    desc: "黑白女僕裝＋蕾絲頭飾，對手女僕咖啡廳開張。" },
   { id: "opp-qipao", cat: "opp", price: 6000, name: "緋紅旗袍",
-    desc: "緋紅旗袍＋金色盤扣，小莓的華麗中華風。" },
+    desc: "緋紅旗袍＋金色盤扣，對手的華麗中華風。" },
   { id: "opp-swim", cat: "opp", price: 10000, name: "莓果泳裝",
-    desc: "粉紅泳裝＋莓果泳圈，海邊也要胡大牌。" },
+    desc: "粉紅泳裝＋泳圈，對手海邊也要胡大牌。" },
   { id: "opp-gown", cat: "opp", price: 20000, name: "莓果禮服",
-    desc: "緋紅禮服＋金色皇冠，小莓公主殿下。" }
+    desc: "緋紅禮服＋金色皇冠，對手公主殿下。" }
 ];
 function shopItem(id){
   for (var i = 0; i < SHOP_ITEMS.length; i++)
@@ -2881,6 +3921,7 @@ function shopDefaultId(cat){
 }
 function freshShop(){
   return { owned: {}, equip: {
+    char: shopDefaultId("char"),
     back: shopDefaultId("back"), cloth: shopDefaultId("cloth"),
     my: shopDefaultId("my"), opp: shopDefaultId("opp"),
     item: {} /* 入門小物可同時裝備多件，equip.item 是 {品項id: true} */
@@ -2922,6 +3963,7 @@ function ensureShop(){
   if (!SAVE.shop.equip) SAVE.shop.equip = freshShop().equip;
   if (!SAVE.shop.equip.item || typeof SAVE.shop.equip.item !== "object")
     SAVE.shop.equip.item = {};
+  if (!SAVE.shop.equip.char) SAVE.shop.equip.char = shopDefaultId("char");
   return SAVE.shop;
 }
 function isItemEquipped(id){
@@ -2951,6 +3993,7 @@ function shopRarity(price){
   if (price <= 1500) return { label: "人氣", cls: "r1" };
   if (price <= 7000) return { label: "稀有", cls: "r2" };
   if (price <= 15000) return { label: "史詩", cls: "r3" };
+  if (price >= 100000) return { label: "鎮店之寶", cls: "r4" };
   return { label: "傳說", cls: "r4" };
 }
 /* 購買：扣星塵幣、加入收集、自動裝備，立刻存檔 */
@@ -2964,6 +4007,8 @@ function buyShopItem(id){
   ensureShop().owned[id] = true;
   if (it.cat === "item") ensureShop().equip.item[id] = true;
   else ensureShop().equip[it.cat] = id;
+  engLog("商店", "買了「" + it.name + "」花 🪙" + fmtScore(it.price) +
+    "（錢包剩 🪙" + fmtScore(walletCoins()) + "）");
   persistSave();
   updateCoinChip();
   return { ok: true, item: it };
@@ -2991,17 +4036,27 @@ function applyShopVisuals(){
   if (table) table.className = "table " + (cloth && cloth.cls ? cloth.cls : "cl-star");
   var mat = el("tableMat");
   if (mat) mat.classList.toggle("on", isItemEquipped("item-mat"));
+  var opp = opponentChar();
   el("startMyGirl").innerHTML = girlSVG("blue", "happy", 104);
-  el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
+  el("startOppGirl").innerHTML = girlSVG(opp.kind, "smug", 104);
+  el("startOppName").textContent = opp.name;
+  el("startOppDesc").textContent = "對手・" + opp.title +
+    (opp.id === "ichigo" ? "・打牌很隨便" : "");
+  el("oppName").textContent = opp.name;
+  el("oppPondLabel").textContent = opp.short + "的牌河";
   if (typeof G !== "undefined" && G && G.players) render();
   else {
     el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
-    el("oppAvatar").innerHTML = girlSVG("pink", "normal", 96);
+    el("oppAvatar").innerHTML = girlSVG(opp.kind, "normal", 96);
+    el("oppBubble").textContent = opp.lines.start[0];
+    el("myBubble").textContent = "星盤少女：" + MY_LINES.start[0];
   }
 }
 var shopTab = "item"; /* 先開入門小物，新玩家第一天就買得起 */
 var shopArmedId = null, shopArmedTimer = null;
 function shopPreviewHTML(it){
+  if (it.cat === "char")
+    return girlSVG(it.charKind, it.id === "char-rin" ? "smug" : "happy", 104, it.id);
   if (it.id === "item-hairpin")
     return girlSVG("blue", "happy", 100, null, true);
   if (it.id === "item-mat")
@@ -3016,7 +4071,7 @@ function shopPreviewHTML(it){
       '<span class="tile back ' + bk + '"></span>' +
       '<span class="tile back ' + bk + '"></span></span></div>';
   }
-  return girlSVG(it.cat === "opp" ? "pink" : "blue", "happy", 100, it.id);
+  return girlSVG(it.cat === "opp" ? opponentChar().kind : "blue", "happy", 100, it.id);
 }
 function buildShopList(){
   if (typeof document === "undefined") return;
@@ -3028,7 +4083,7 @@ function buildShopList(){
     '<div class="ach-count">🛍 收集進度 ' + p.got + " / " + p.total + "（" + pct + "%）</div>" +
     '<div class="ach-bar"><div style="width:' + pct + '%"></div></div>' +
     (p.complete
-      ? '<div class="ach-complete">🎉 全部集滿！入門小物、牌背、桌布、衣服全收集，你是星盤收藏家！</div>'
+      ? '<div class="ach-complete">🎉 全部集滿！入門小物、角色、牌背、桌布、衣服全收集，你是星盤收藏家！</div>'
       : "");
   el("shopTabs").innerHTML = SHOP_CATS.map(function(c){
     var items = SHOP_ITEMS.filter(function(it){ return it.cat === c.id; });
@@ -3045,9 +4100,11 @@ function buildShopList(){
     if (equipped && it.cat === "item")
       btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">✓ 使用中（按一下卸下）</button>';
     else if (equipped)
-      btn = '<button class="shop-buy using" disabled>✓ 使用中</button>';
+      btn = '<button class="shop-buy using" disabled>' +
+        (it.cat === "char" ? "✓ 對戰中" : "✓ 使用中") + "</button>";
     else if (owned)
-      btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">裝備</button>';
+      btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">' +
+        (it.cat === "char" ? "選她當對手" : "裝備") + "</button>";
     else if (coins >= it.price)
       btn = '<button class="shop-buy' + (shopArmedId === it.id ? " armed" : "") +
         '" data-shop-buy="' + it.id + '">' +
@@ -3076,7 +4133,7 @@ function setShopStatus(msg, kind){
    成就系統 & 存檔系統 (localStorage) & 每日任務／星塵幣
    - 成就：圖鑑裡每一種牌型胡過就點亮，記錄次數與首次時間
    - 每日任務：每天 4 個任務，完成送星塵幣入錢包，0 點重置；
-     星塵幣在收集冊商店買牌背、桌布、衣服（天價，慢慢存）
+     星塵幣在收集冊商店買角色、牌背、桌布、衣服（天價，慢慢存）
    - 存檔：成就 + 星塵幣 + 每日任務進度 + 整局對局自動保存，
      下次打開接著玩（匯出成單一 HTML 放 GitHub Pages 也能用，
      存檔綁該網域；換手機用存檔碼把錢一起帶過去）
@@ -3085,6 +4142,7 @@ var SAVE_KEY = "luciffar-mahjong-save-v1";
 var SAVE_CLEARED = false;
 var LAST_UNLOCKS = null;
 var LAST_QUEST_REWARDS = null;
+var LAST_MATCH_REWARD = null; /* 這場比賽結束時點數換到的星塵幣（結算畫面顯示用） */
 var DAILY_QUESTS = [
   { id: "wins",   icon: "🀄", name: "胡牌 3 次",               target: 3, reward: 30,
     desc: "今天胡牌 3 次（自摸、榮和都算）。" },
@@ -3092,8 +4150,8 @@ var DAILY_QUESTS = [
     desc: "門前清聽牌時宣言立直 1 次。" },
   { id: "bigwin", icon: "★",  name: "胡 4 番以上 1 次",        target: 1, reward: 30,
     desc: "胡一次 4 番以上的大牌（役滿也算）。" },
-  { id: "match",  icon: "🏁", name: "打完一場比賽",            target: 1, reward: 50,
-    desc: "打完一場比賽，打到有人被飛（分數歸零以下）為止。" }
+  { id: "match",  icon: "🏁", name: "打完一場半莊",            target: 1, reward: 50,
+    desc: "打完一場半莊（東1–南4共 8 局，有人被飛會提前結束）。半莊結束還會用最終點數 ÷ 10,000 換星塵幣（不設每日上限）。" }
 ];
 var DAILY_BONUS = 20; /* 今日任務全部完成的額外獎勵 */
 function todayKey(d){
@@ -3228,9 +4286,37 @@ function recordDailyProgress(id, amount){
     SAVE.coins = sanitizeCoins(SAVE.coins) + DAILY_BONUS;
     rewards.push({ name: "今日任務全完成獎勵", reward: DAILY_BONUS });
   }
+  if (rewards.length){
+    var rewardTotal = rewards.reduce(function(a, r){ return a + r.reward; }, 0);
+    ENG.stats.coinsEarned += rewardTotal;
+    engLog("星塵幣", "每日任務完成：" +
+      rewards.map(function(r){ return r.name + " +" + r.reward; }).join("、") +
+      " 共 +" + rewardTotal + "（錢包 🪙" + fmtScore(walletCoins()) + "）");
+  }
   persistSave();
   updateCoinChip();
   return rewards;
+}
+/* 半莊結束結算：玩家最終點數 ÷ 10,000（無條件捨去）換星塵幣，不設每日上限。
+   最終點數低於起始 25,000 或被飛（負分）換 0，不扣錢。
+   一場只結算一次：matchRewardSettled 跟著對局進存檔，
+   重新整理、匯出再匯入都不會重複入帳。 */
+function settleMatchReward(){
+  if (!isMatchOver()) return null; /* 半莊打完（南4結束）或有人被飛才結算 */
+  if (G.matchRewardSettled)
+    return { coins: G.matchRewardCoins || 0, finalScore: G.scores[0] };
+  var finalScore = G.scores[0];
+  var coins = finalScore >= 25000 ? Math.floor(finalScore / 10000) : 0;
+  G.matchRewardSettled = true;
+  G.matchRewardCoins = coins;
+  if (coins > 0 && !SAVE_CLEARED)
+    SAVE.coins = sanitizeCoins(SAVE.coins) + coins;
+  if (!SAVE_CLEARED) ENG.stats.coinsEarned += coins;
+  engLog("星塵幣", "半莊結算：最終點數 " + fmtScore(finalScore) +
+    " ÷10,000 = +" + coins + " 星塵幣（錢包 🪙" + fmtScore(walletCoins()) + "）");
+  persistSave();
+  updateCoinChip();
+  return { coins: coins, finalScore: finalScore };
 }
 function updateCoinChip(){
   if (typeof document === "undefined") return;
@@ -3296,12 +4382,17 @@ function saveGame(){
 }
 function hasSavedMatch(){
   var m = SAVE.match;
-  return !!(m && m.players && m.scores && m.scores[0] >= 0 && m.scores[1] >= 0);
+  if (!(m && m.players && m.scores && m.scores[0] >= 0 && m.scores[1] >= 0)) return false;
+  /* 已打完的半莊（南4結束、結算完成）不算進行中存檔，開始畫面直接開新半莊 */
+  if (m.phase === "over" && clampHandNo(m.handNo) >= 8 &&
+      (m.nextDealer === 0 || m.nextDealer === 1) && m.nextDealer !== m.dealer) return false;
+  return true;
 }
 function resumeSavedMatch(){
   var m = JSON.parse(JSON.stringify(SAVE.match));
   var oldGen = G && G.gen ? G.gen : 0;
   G = m;
+  G.handNo = clampHandNo(G.handNo); /* 舊版無限局數存檔：超過南4就當南4續打 */
   G.gen = oldGen + 1 + Math.floor(Math.random() * 100000);
   G.hintCache = null;
   G.locked = false;
@@ -3386,15 +4477,15 @@ function refreshStartOverlay(){
   var sum = dailyProgressSummary();
   var info = el("saveInfo");
   var walletLine = "🪙 星塵幣 " + fmtScore(walletCoins()) +
-    "（去收集冊買牌背、桌布、衣服）" +
+    "（去收集冊買角色、牌背、桌布、衣服）" +
     "<br>🛍 收集冊 " + shopProgress().got + "/" + shopProgress().total +
     "<br>📅 今日任務 " + sum.done + "/" + sum.total +
     (sum.allDone ? "　🎉 今日全完成，明天再來！" : "（完成送星塵幣）");
   info.style.display = "";
   if (hasSavedMatch()){
     var m = SAVE.match;
-    info.innerHTML = "💾 有存檔：第" + m.handNo + "局" + (m.honba ? "・" + m.honba + "本場" : "") +
-      "　你 " + fmtScore(m.scores[0]) + " 點・小莓 " + fmtScore(m.scores[1]) + " 點" +
+    info.innerHTML = "💾 有存檔：半莊" + roundLabel(m.handNo) + "（第 " + clampHandNo(m.handNo) + "/8 局）" + (m.honba ? "・" + m.honba + "本場" : "") +
+      "　你 " + fmtScore(m.scores[0]) + " 點・" + oppShortName() + " " + fmtScore(m.scores[1]) + " 點" +
       "<br>🏆 成就收集 " + p.got + "/" + p.total + "<br>" + walletLine;
     el("startBtn").textContent = "繼續對局";
     el("newMatchBtn").style.display = "";
@@ -3406,6 +4497,7 @@ function refreshStartOverlay(){
   }
 }
 function clearSave(){
+  engLog("存檔", "清除存檔（成就＋星塵幣＋每日任務＋收集冊＋對局）");
   SAVE = emptySave();
   SAVE_CLEARED = true;
   try {
@@ -3414,6 +4506,7 @@ function clearSave(){
   if (G) G.gen = (G.gen || 0) + 1; /* 取消進行中的計時器 */
   LAST_UNLOCKS = null;
   LAST_QUEST_REWARDS = null;
+  LAST_MATCH_REWARD = null;
   updateAchChip();
   updateCoinChip();
   buildQuestList();
@@ -3582,12 +4675,15 @@ function normalizeImportedSave(raw){
                num(m.scores[1], -1000000, 1000000, 25000)],
       dealer: m.dealer === 1 ? 1 : 0,
       honba: num(m.honba, 0, 99, 0),
-      handNo: num(m.handNo, 1, 999, 1),
+      handNo: num(m.handNo, 1, 8, 1), /* 半莊 1-8 局 */
       sticks: num(m.sticks, 0, 99, 0),
       wins: num(m.wins, 0, 9999, 0),
+      matchRewardSettled: !!m.matchRewardSettled,
+      matchRewardCoins: num(m.matchRewardCoins, 0, 999999, 0),
       nextDealer: m.nextDealer === 0 || m.nextDealer === 1 ? m.nextDealer : null,
       nextHonba: isFinite(+m.nextHonba) ? num(m.nextHonba, 0, 99, 0) : null,
       bubble: typeof m.bubble === "string" ? m.bubble.slice(0, 80) : "",
+      myBubble: typeof m.myBubble === "string" ? m.myBubble.slice(0, 80) : "",
       oppMood: moods.indexOf(m.oppMood) >= 0 ? m.oppMood : "normal",
       myMood: moods.indexOf(m.myMood) >= 0 ? m.myMood : "normal",
       players: players,
@@ -3664,8 +4760,8 @@ function saveSummaryText(save, exportedAt){
     s += "・📅 每日任務（舊日期，匯入後重置）";
   }
   if (save.match && save.match.scores)
-    s += "・對局第" + (save.match.handNo || 1) + "局（你 " + fmtScore(save.match.scores[0]) +
-         " 點／小莓 " + fmtScore(save.match.scores[1]) + " 點）";
+    s += "・半莊" + roundLabel(save.match.handNo) + "（你 " + fmtScore(save.match.scores[0]) +
+         " 點／" + charByShopId(sp.equip.char).short + " " + fmtScore(save.match.scores[1]) + " 點）";
   else s += "・無進行中對局";
   if (exportedAt)
     s += "・匯出於 " + new Date(exportedAt).toLocaleString("zh-TW", { hour12: false });
@@ -3676,9 +4772,11 @@ function applyImportedSave(save){
   SAVE_CLEARED = false;
   LAST_UNLOCKS = null;
   LAST_QUEST_REWARDS = null;
+  LAST_MATCH_REWARD = null;
   muted = !!SAVE.muted;
   ensureDaily(); /* 匯入的是舊日期任務就重置，星塵幣照常保留 */
   persistSave();
+  engLog("存檔", "已匯入存檔碼：" + saveSummaryText(save, null));
   G = null; /* 舊對局作廢，避免畫面重繪把舊局寫回存檔；回開始畫面接著玩 */
   if (typeof document === "undefined") return;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
@@ -3793,6 +4891,825 @@ function buildYakuList(){
   el("yakuList").innerHTML = html;
 }
 
+
+/* ============================================================
+   工程模式 UI：Ctrl+Shift+E → 密碼門 → 左下角可拖移／縮放視窗
+   分頁：難度滑桿／訊息 log／測試工具／統計
+   ============================================================ */
+var engEls = {};
+/* 密碼只存 PBKDF2 驗證碼，明文不寫進原始碼（看原始碼也拿不到密碼） */
+var ENG_PW_VERIFIER = "867379335d8e5eda9379615c7d24e5d9bf99c5400f50769fbb0efa95c3e6b59a";
+var ENG_PW_SALT = "luciffar-mahjong-eng-v1";
+var ENG_PW_ITER = 120000;
+function engPasswordOk(input){
+  if (!(window.crypto && crypto.subtle && crypto.subtle.importKey))
+    return Promise.resolve(false);
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey("raw", enc.encode(input), "PBKDF2", false, ["deriveBits"])
+    .then(function(key){
+      return crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: enc.encode(ENG_PW_SALT),
+          iterations: ENG_PW_ITER, hash: "SHA-256" }, key, 256);
+    })
+    .then(function(bits){
+      var hex = Array.prototype.map.call(new Uint8Array(bits), function(b){
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+      var diff = hex.length ^ ENG_PW_VERIFIER.length;
+      for (var i = 0; i < Math.min(hex.length, ENG_PW_VERIFIER.length); i++)
+        diff |= hex.charCodeAt(i) ^ ENG_PW_VERIFIER.charCodeAt(i);
+      return diff === 0;
+    })
+    .catch(function(){ return false; });
+}
+function engStartLabel(start){
+  return { random: "依難度機率", tenpai: "聽牌起手", iishanten: "一向聽起手",
+           normal: "普通起手（二向聽）", tenho: "天胡（第一摸胡）" }[start] || start;
+}
+function engCopyText(text, btn){
+  function done(){
+    if (!btn) return;
+    var old = btn.textContent;
+    btn.textContent = "✓ 已複製";
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done();
+    else if (btn){
+      var old = btn.textContent;
+      btn.textContent = "複製失敗，請看 log";
+      engLog("工程", "複製失敗，內容如下：\n" + text);
+      setTimeout(function(){ btn.textContent = old; }, 2000);
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+function initEng(){
+  if (typeof document === "undefined" || engEls.panel) return;
+  buildEngDOM();
+  document.addEventListener("keydown", engKeydown, true);
+  engLog("工程", "頁面載入，難度=" + diffPresetName() + "（" + diffShortText() + "）");
+  if (diffPresetName() !== "簡單（正式預設）")
+    engLog("工程", "注意：目前難度不是正式預設（工程設定有記住上次的調整），" +
+      "按 Ctrl+Shift+E 可在難度分頁恢復預設");
+}
+function engKeydown(e){
+  var isE = e.code === "KeyE" || e.key === "e" || e.key === "E";
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && isE){
+    e.preventDefault();
+    e.stopPropagation();
+    if (engEls.gate && engEls.gate.classList.contains("show")) hideEngGate();
+    else if (ENG.panelOpen) closeEngPanel();
+    else openEngGate();
+    return;
+  }
+  if (e.key === "Escape"){
+    if (engEls.gate && engEls.gate.classList.contains("show")) hideEngGate();
+    else if (ENG.panelOpen) closeEngPanel();
+  }
+}
+function openEngGate(){
+  if (ENG.authed){ openEngPanel(); return; }
+  engEls.gateErr.textContent = "";
+  engEls.gateInput.value = "";
+  engEls.gate.classList.add("show");
+  setTimeout(function(){ engEls.gateInput.focus(); }, 30);
+}
+function hideEngGate(){
+  engEls.gate.classList.remove("show");
+  engEls.gateInput.value = "";
+  engEls.gateErr.textContent = "";
+}
+function submitEngPassword(){
+  var input = engEls.gateInput.value;
+  engEls.gateErr.textContent = "驗證中…";
+  engPasswordOk(input).then(function(ok){
+    if (ok){
+      ENG.authed = true; /* 只記在本次開頁面，重新整理要重輸 */
+      hideEngGate();
+      openEngPanel();
+      engLog("工程", "密碼驗證通過，工程模式開啟");
+    } else {
+      engEls.gateErr.textContent = "密碼錯誤，工程模式不開啟";
+      engEls.gateInput.value = "";
+      engEls.gateInput.focus();
+      engEls.gateBox.classList.remove("shake");
+      void engEls.gateBox.offsetWidth; /* 重新觸發晃動動畫 */
+      engEls.gateBox.classList.add("shake");
+      engLog("工程", "密碼輸入錯誤，拒絕開啟工程模式");
+    }
+  });
+}
+function openEngPanel(){
+  applyEngPanelPos();
+  engEls.panel.classList.add("show");
+  ENG.panelOpen = true;
+  switchEngTab(ENG.tab);
+  refreshEngSliders();
+  renderEngLog(true);
+  updateEngLive();
+}
+function closeEngPanel(){
+  saveEngPanelPos();
+  engEls.panel.classList.remove("show");
+  ENG.panelOpen = false;
+  engLog("工程", "工程模式視窗關閉（再按 Ctrl+Shift+E 開啟，本次不用重輸密碼）");
+}
+function applyEngPanelPos(){
+  var panel = engEls.panel, p = ENG.panelPos || {};
+  ENG.minimized = !!p.min;
+  panel.classList.toggle("eng-min", ENG.minimized);
+  engEls.minBtn.textContent = ENG.minimized ? "▢" : "—";
+  engEls.minBtn.title = ENG.minimized ? "還原視窗" : "最小化";
+  if (p.w) panel.style.width =
+    Math.min(Math.max(p.w, 280), window.innerWidth - 16) + "px";
+  if (p.h && !ENG.minimized) panel.style.height =
+    Math.min(Math.max(p.h, 240), window.innerHeight - 16) + "px";
+  if (typeof p.x === "number" && typeof p.y === "number"){
+    panel.style.left = Math.min(Math.max(p.x, 0), window.innerWidth - 90) + "px";
+    panel.style.top = Math.min(Math.max(p.y, 0), window.innerHeight - 50) + "px";
+    panel.style.bottom = "auto";
+  } else {
+    panel.style.left = ""; panel.style.top = ""; panel.style.bottom = "";
+  }
+}
+function saveEngPanelPos(){
+  if (!engEls.panel) return;
+  var r = engEls.panel.getBoundingClientRect();
+  ENG.panelPos = {
+    x: Math.round(r.left), y: Math.round(r.top),
+    w: Math.round(r.width),
+    h: ENG.minimized ? ((ENG.panelPos && ENG.panelPos.h) || 540)
+                     : Math.round(r.height),
+    min: ENG.minimized
+  };
+  saveEngSettings();
+}
+function switchEngTab(tab){
+  ENG.tab = tab;
+  saveEngSettings();
+  ["diff", "log", "tools", "stats"].forEach(function(t){
+    engEls.tabs[t].classList.toggle("active", t === tab);
+    engEls.pages[t].classList.toggle("active", t === tab);
+  });
+  if (tab === "log") renderEngLog(false);
+  if (tab === "stats") renderEngStats();
+  if (tab === "diff"){ refreshEngSliders(); }
+  updateEngLive();
+}
+function refreshEngSliders(){
+  if (!engEls.sliders) return;
+  DIFF_FIELDS.forEach(function(f){
+    var s = engEls.sliders[f.key];
+    if (!s) return;
+    s.input.value = DIFF[f.key];
+    s.val.textContent = DIFF[f.key] + f.unit;
+  });
+  engEls.presetName.textContent = "目前預設：" + diffPresetName();
+  DIFF_PRESETS.forEach(function(p){
+    var btn = engEls.presetBtns[p.id];
+    if (btn) btn.classList.toggle("on", diffPresetName() === p.name);
+  });
+  updateEngEffective();
+}
+function updateEngEffective(){
+  if (!engEls.effective) return;
+  var eff = engEffective();
+  engEls.effective.innerHTML =
+    "目前對手 <b>" + oppName() + "</b>：實際放槍率 <b>" + engPct(eff.gift) +
+    "</b>、實際立直率 <b>" + engPct(eff.riichi) + "</b><br>" +
+    "聽牌摸胡率 <b>" + engPct(eff.winDraw) + "</b>（立直 <b>" +
+    engPct(eff.winDrawRiichi) + "</b>）<br>" +
+    "天胡整體機率約 <b>" + (Math.round(DIFF.tenpaiStart * DIFF.tenho / 100 * 10) / 10) +
+    "%</b>（聽牌起手 " + DIFF.tenpaiStart + "% × 天胡 " + DIFF.tenho + "%）";
+}
+function renderEngLog(force){
+  if (!engEls.logBox) return;
+  var rendered = engEls.logRenderedTotal || 0;
+  var missing = ENG.logTotal - rendered;
+  if (force || missing > ENG.logLines.length || missing < 0){
+    engEls.logBox.textContent = ENG.logLines.join("\n");
+  } else if (missing > 0){
+    var nearBottom = engEls.logBox.scrollHeight - engEls.logBox.scrollTop -
+                     engEls.logBox.clientHeight < 50;
+    var add = ENG.logLines.slice(ENG.logLines.length - missing).join("\n");
+    engEls.logBox.textContent += (engEls.logBox.textContent ? "\n" : "") + add;
+    if (!nearBottom) { engEls.logRenderedTotal = ENG.logTotal; updateEngLogCount(); return; }
+  }
+  engEls.logRenderedTotal = ENG.logTotal;
+  engEls.logBox.scrollTop = engEls.logBox.scrollHeight;
+  updateEngLogCount();
+}
+function updateEngLogCount(){
+  if (engEls.logCount)
+    engEls.logCount.textContent = "共 " + ENG.logLines.length + " 行" +
+      (ENG.logPaused ? "（暫停記錄中）" : "");
+  if (engEls.pauseBtn){
+    engEls.pauseBtn.textContent = ENG.logPaused ? "▶ 繼續記錄" : "⏸ 暫停記錄";
+    engEls.pauseBtn.classList.toggle("on", ENG.logPaused);
+  }
+}
+function engToolStatus(msg){
+  if (engEls.toolStatus) engEls.toolStatus.textContent = msg;
+}
+function engStatsCalc(){
+  var st = ENG.stats;
+  var elapsedMin = (Date.now() - st.startAt) / 60000;
+  function avg(arr){
+    return arr.length ? arr.reduce(function(a, b){ return a + b; }, 0) / arr.length : null;
+  }
+  function pctOf(n, d){ return d ? Math.round(n / d * 1000) / 10 + "%" : "—"; }
+  var avgTurn = avg(st.winTurns), avgHan = avg(st.hanList), avgPts = avg(st.pointsList);
+  return {
+    elapsedMin: Math.round(elapsedMin * 10) / 10,
+    hands: st.hands,
+    tenho: st.tenho, tenhoRate: pctOf(st.tenho, st.hands),
+    wins: st.wins, ron: st.ron, tsumo: st.tsumo, winRate: pctOf(st.wins, st.hands),
+    oppWins: st.oppWins, ryuukyoku: st.ryuukyoku,
+    avgTurn: avgTurn === null ? "—" : (Math.round(avgTurn * 10) / 10) + " 巡",
+    avgHan: avgHan === null ? "—" : (Math.round(avgHan * 10) / 10) + " 番",
+    avgPts: avgPts === null ? "—" : fmtScore(Math.round(avgPts)) + " 點",
+    gift: st.giftHits + " / " + st.giftChances + "（" + pctOf(st.giftHits, st.giftChances) +
+          (st.giftForced ? "，含強制 " + st.giftForced + " 次" : "") + "）",
+    riichi: st.riichi, oppRiichi: st.oppRiichi,
+    coinsEarned: st.coinsEarned,
+    coinsPerHour: elapsedMin >= 0.5
+      ? Math.round(st.coinsEarned / (elapsedMin / 60)) + " / 小時"
+      : "測試未滿 30 秒，先不推估"
+  };
+}
+function engStatsReport(){
+  var c = engStatsCalc();
+  return [
+    "星盤立直麻將 工程統計（" + new Date().toLocaleString("zh-TW", { hour12: false }) + "）",
+    "難度預設：" + diffPresetName() + "（" + diffShortText() + "）",
+    "測試時間：" + c.elapsedMin + " 分鐘",
+    "已發牌局數：" + c.hands,
+    "天胡：" + c.tenho + " 次（" + c.tenhoRate + "）",
+    "玩家胡牌：" + c.wins + " 次（榮和 " + c.ron + "／自摸 " + c.tsumo +
+      "，胡牌率 " + c.winRate + "）",
+    "對手胡牌：" + c.oppWins + " 次，流局：" + c.ryuukyoku + " 次",
+    "平均胡牌巡目：" + c.avgTurn,
+    "平均番數：" + c.avgHan + "，平均胡牌點數：" + c.avgPts,
+    "對手放槍（命中／機會）：" + c.gift,
+    "玩家立直：" + c.riichi + " 次，對手立直：" + c.oppRiichi + " 次",
+    "星塵幣賺取（每日任務＋半莊結算）：" + c.coinsEarned +
+      "，推估每小時收入：" + c.coinsPerHour
+  ].join("\n");
+}
+function renderEngStats(){
+  if (!engEls.statsBox) return;
+  ENG.lastStatsRender = Date.now();
+  var c = engStatsCalc();
+  var rows = [
+    ["測試時間", c.elapsedMin + " 分鐘"],
+    ["難度預設", diffPresetName()],
+    ["已發牌局數", c.hands],
+    ["天胡次數／機率", c.tenho + " 次（" + c.tenhoRate + "）"],
+    ["玩家胡牌（榮和／自摸）", c.wins + " 次（" + c.ron + "／" + c.tsumo + "）"],
+    ["玩家胡牌率", c.winRate],
+    ["對手胡牌／流局", c.oppWins + " 次／" + c.ryuukyoku + " 次"],
+    ["平均胡牌巡目", c.avgTurn],
+    ["平均番數", c.avgHan],
+    ["平均胡牌點數", c.avgPts],
+    ["對手放槍（命中／機會）", c.gift],
+    ["玩家立直／對手立直", c.riichi + " 次／" + c.oppRiichi + " 次"],
+    ["星塵幣賺取（任務＋結算）", "🪙 " + fmtScore(c.coinsEarned)],
+    ["推估每小時星塵幣收入", c.coinsPerHour]
+  ];
+  engEls.statsBox.innerHTML = rows.map(function(r){
+    return '<div class="eng-stat-row"><span class="k">' + r[0] +
+           '</span><span class="v">' + r[1] + "</span></div>";
+  }).join("");
+}
+function updateEngLive(){
+  if (!engEls.panel || !ENG.panelOpen) return;
+  if (ENG.tab === "stats" && Date.now() - ENG.lastStatsRender > 600)
+    renderEngStats();
+  if (ENG.tab === "diff") updateEngEffective();
+  if (!engEls.live) return;
+  var lines = [];
+  if (G && G.players){
+    lines.push("目前：" + roundLabel(G.handNo) +
+      (G.honba ? "・" + G.honba + "本場" : "") + " 階段 " + G.phase +
+      " 餘牌 " + G.wall.length +
+      " 你 " + shantenName(shanten(countsOf(G.players[0].hand), G.players[0].melds.length)) +
+      "／" + oppShortName() + " " +
+      shantenName(shanten(countsOf(G.players[1].hand), G.players[1].melds.length)) +
+      " 點數 你 " + fmtScore(G.scores[0]) + "／" + oppShortName() + " " + fmtScore(G.scores[1]));
+    var waits = playerWaits();
+    if (waits.length)
+      lines.push("你的等待：" + waits.map(tileName).join("・") +
+        (playerFuriten() ? "（振聽中）" : ""));
+    if (ENG.showOppHand)
+      lines.push(oppShortName() + "手牌：" + engTilesText(
+        G.players[1].hand.slice().sort(function(a, b){ return a.t - b.t; })));
+    if (ENG.showWall)
+      lines.push("牌山（" + G.wall.length + " 張，左邊先摸）：" + engTilesText(G.wall));
+  } else lines.push("尚未開始對局（按開始對局後這裡會顯示即時資訊）");
+  if (ENG.pending)
+    lines.push("下一局指定：主題=" +
+      (ENG.pending.theme === "random" ? "隨機"
+        : ENG_THEME_NAMES[ENG.pending.theme] || ENG.pending.theme) +
+      "、起手=" + engStartLabel(ENG.pending.start));
+  if (ENG.forceGift) lines.push("強制放槍：已指定（你聽牌時對手下一打必放）");
+  if (ENG.speed20) lines.push("速度：×20 測試加速中");
+  engEls.live.textContent = lines.join("\n");
+  if (engEls.oppHandBtn){
+    engEls.oppHandBtn.textContent = ENG.showOppHand ? "🙈 隱藏對手手牌" : "👀 顯示對手手牌";
+    engEls.oppHandBtn.classList.toggle("on", ENG.showOppHand);
+  }
+  if (engEls.wallBtn){
+    engEls.wallBtn.textContent = ENG.showWall ? "🙈 隱藏牌山" : "🀄 顯示牌山";
+    engEls.wallBtn.classList.toggle("on", ENG.showWall);
+  }
+  if (engEls.speedBtn){
+    engEls.speedBtn.textContent = ENG.speed20 ? "⏩ ×20 加速中（按一下關）" : "⏩ 速度 ×20";
+    engEls.speedBtn.classList.toggle("on", ENG.speed20);
+  }
+  if (engEls.giftBtn) engEls.giftBtn.classList.toggle("on", ENG.forceGift);
+}
+function engRefreshWalletUI(){
+  updateCoinChip();
+  buildQuestList();
+  buildShopList();
+  refreshStartOverlay();
+}
+function engNeedGame(){
+  if (G && G.players) return true;
+  engToolStatus("還沒開始對局，先按「開始對局」再用這個工具。");
+  engLog("工程", "測試工具操作失敗：尚未開始對局");
+  return false;
+}
+function engApplyPendingFromSelects(){
+  ENG.pending = { theme: engEls.themeSel.value, start: engEls.startSel.value };
+  var msg = "已指定下一局：主題=" +
+    (ENG.pending.theme === "random" ? "隨機"
+      : ENG_THEME_NAMES[ENG.pending.theme] || ENG.pending.theme) +
+    "、起手=" + engStartLabel(ENG.pending.start) + "（只用一次）";
+  engToolStatus(msg);
+  engLog("工程", msg);
+  updateEngLive();
+}
+function engToolAction(act, btn){
+  var n;
+  if (act.indexOf("preset:") === 0){
+    var preset = DIFF_PRESETS.filter(function(p){ return p.id === act.slice(7); })[0];
+    if (!preset) return;
+    setDiffValues(preset.diff);
+    saveEngSettings();
+    refreshEngSliders();
+    engLog("難度", "套用預設「" + preset.name + "」：" + diffShortText());
+    return;
+  }
+  switch (act){
+    case "copyDiff":
+      engCopyText(diffSummaryText(), btn);
+      engLog("工程", "已複製目前難度設定");
+      break;
+    case "resetDiff":
+      setDiffValues(DIFF_DEFAULT);
+      saveEngSettings();
+      refreshEngSliders();
+      engLog("難度", "恢復正式預設「簡單」：" + diffShortText());
+      break;
+    case "copyLog":
+      engCopyText(ENG.logLines.join("\n"), btn);
+      break;
+    case "clearLog":
+      ENG.logLines = [];
+      engEls.logRenderedTotal = ENG.logTotal;
+      renderEngLog(true);
+      engLog("工程", "訊息已清除");
+      break;
+    case "pauseLog":
+      ENG.logPaused = !ENG.logPaused;
+      updateEngLogCount();
+      engLog("工程", ENG.logPaused ? "暫停記錄 log" : "繼續記錄 log");
+      break;
+    case "coins1000": case "coins10000":
+      n = act === "coins1000" ? 1000 : 10000;
+      SAVE_CLEARED = false;
+      SAVE.coins = sanitizeCoins(SAVE.coins) + n;
+      persistSave();
+      engRefreshWalletUI();
+      engToolStatus("已加 🪙" + fmtScore(n) + "，錢包 🪙" + fmtScore(walletCoins()) +
+        "（會寫進存檔，匯出存檔碼也會帶著）");
+      engLog("工程", "測試加幣 +" + fmtScore(n) + "（錢包 🪙" + fmtScore(walletCoins()) + "）");
+      break;
+    case "unlockAll":
+      SAVE_CLEARED = false;
+      var unlocked = 0;
+      SHOP_ITEMS.forEach(function(it){
+        if (it.price > 0 && !ensureShop().owned[it.id]){
+          ensureShop().owned[it.id] = true; unlocked++;
+        }
+      });
+      persistSave();
+      applyShopVisuals();
+      engRefreshWalletUI();
+      engToolStatus("收集冊全解鎖（新解鎖 " + unlocked + " 件，會寫進存檔）");
+      engLog("工程", "收集冊全解鎖，新解鎖 " + unlocked + " 件");
+      break;
+    case "questReset":
+      SAVE.daily = freshDaily();
+      persistSave();
+      engRefreshWalletUI();
+      engToolStatus("今日任務已重置（已拿到的星塵幣不會扣回）");
+      engLog("工程", "重置今日每日任務");
+      break;
+    case "questComplete":
+      var d = ensureDaily();
+      DAILY_QUESTS.forEach(function(q){
+        d.progress[q.id] = q.target; d.claimed[q.id] = true;
+      });
+      d.bonus = true;
+      persistSave();
+      engRefreshWalletUI();
+      engToolStatus("今日任務已標記全完成（不發星塵幣，要錢用上面的加幣）");
+      engLog("工程", "今日每日任務標記全完成（不發幣）");
+      break;
+    case "applyPending":
+      engApplyPendingFromSelects();
+      break;
+    case "clearPending":
+      ENG.pending = null;
+      ENG.forceTenho = false;
+      engToolStatus("已清除下一局指定");
+      engLog("工程", "清除下一局指定");
+      updateEngLive();
+      break;
+    case "forceTenho": case "forceTenpai": case "forceNormal":
+      engEls.startSel.value = act === "forceTenho" ? "tenho"
+        : act === "forceTenpai" ? "tenpai" : "normal";
+      engApplyPendingFromSelects();
+      break;
+    case "redeal":
+      if (!engNeedGame()) break;
+      engApplyPendingFromSelects();
+      el("resultOverlay").classList.remove("show");
+      el("startOverlay").classList.remove("show");
+      engLog("工程", "立刻用指定重發本局（點數、莊家、局數不變）");
+      startHand();
+      break;
+    case "toggleOppHand":
+      ENG.showOppHand = !ENG.showOppHand;
+      engLog("工程", (ENG.showOppHand ? "顯示" : "隱藏") + "對手手牌");
+      if (G && G.players) render(); else updateEngLive();
+      break;
+    case "toggleWall":
+      ENG.showWall = !ENG.showWall;
+      engLog("工程", (ENG.showWall ? "顯示" : "隱藏") + "牌山");
+      updateEngLive();
+      break;
+    case "forceGift":
+      if (!engNeedGame()) break;
+      ENG.forceGift = true;
+      engToolStatus("已指定：你聽牌時，" + oppShortName() + "下一打必放槍");
+      engLog("工程", "指定對手下一打放槍（你聽牌且她手上有等待牌時生效）");
+      updateEngLive();
+      break;
+    case "jumpSouth4":
+      if (!engNeedGame()) break;
+      G.handNo = 8;
+      render();
+      engToolStatus("已跳到南4局（本局繼續打完，莊家換人就結算半莊）");
+      engLog("工程", "跳到南4局");
+      break;
+    case "applyScores":
+      if (!engNeedGame()) break;
+      var myScore = Math.floor(+engEls.myScoreInput.value);
+      var oppScore = Math.floor(+engEls.oppScoreInput.value);
+      if (!isFinite(myScore) || !isFinite(oppScore)){
+        engToolStatus("點數要填數字喔");
+        break;
+      }
+      G.scores[0] = Math.min(999999, Math.max(-100000, myScore));
+      G.scores[1] = Math.min(999999, Math.max(-100000, oppScore));
+      render();
+      engToolStatus("點數已設定：你 " + fmtScore(G.scores[0]) + "／" +
+        oppShortName() + " " + fmtScore(G.scores[1]));
+      engLog("工程", "設定點數：你 " + fmtScore(G.scores[0]) + "／" +
+        oppShortName() + " " + fmtScore(G.scores[1]));
+      break;
+    case "endMatch":
+      if (!engNeedGame()) break;
+      if (G.phase === "over" && isMatchOver()){
+        engToolStatus("半莊已經結束結算過了，按結算畫面的「開始新半莊」");
+        break;
+      }
+      G.gen = (G.gen || 0) + 1; /* 取消進行中的計時器 */
+      G.handNo = 8;
+      G.phase = "over";
+      G.nextDealer = 1 - G.dealer;
+      G.nextHonba = 0;
+      var tenpai = G.players.map(function(pl){
+        return shanten(countsOf(pl.hand), pl.melds.length) <= 0;
+      });
+      LAST_QUEST_REWARDS = recordDailyProgress("match", 1);
+      LAST_MATCH_REWARD = settleMatchReward();
+      engLog("工程", "直接結束半莊看結算（最終點數 你 " + fmtScore(G.scores[0]) +
+        "／" + oppShortName() + " " + fmtScore(G.scores[1]) + "）");
+      render();
+      showRyuukyokuResult(tenpai, 0);
+      break;
+    case "toggleSpeed":
+      ENG.speed20 = !ENG.speed20;
+      engLog("工程", "測試速度 ×20 " + (ENG.speed20 ? "開啟" : "關閉"));
+      if (G && G.players) render(); else updateEngLive();
+      break;
+    case "copyStats":
+      engCopyText(engStatsReport(), btn);
+      engLog("工程", "已複製統計報告");
+      break;
+    case "resetStats":
+      ENG.stats = freshEngStats();
+      renderEngStats();
+      engLog("工程", "統計已重置");
+      break;
+  }
+}
+function buildEngDOM(){
+  /* ---- 密碼門 ---- */
+  var gate = document.createElement("div");
+  gate.className = "eng-gate";
+  gate.innerHTML =
+    '<div class="eng-gate-box" id="engGateBox">' +
+    "<h2>🔧 工程模式</h2>" +
+    '<div class="sub">輸入密碼開啟工程模式<br>（同一次開頁面驗證過就不用重輸，重新整理要再輸一次）</div>' +
+    '<input id="engGateInput" type="password" inputmode="numeric" autocomplete="off" ' +
+    'placeholder="••••" aria-label="工程模式密碼">' +
+    '<div class="eng-gate-err" id="engGateErr" aria-live="polite"></div>' +
+    '<div class="eng-gate-btns">' +
+    '<button class="eng-btn" id="engGateCancel">取消</button>' +
+    '<button class="bigbtn" id="engGateOk">開啟</button>' +
+    "</div></div>";
+  document.body.appendChild(gate);
+  engEls.gate = gate;
+  engEls.gateBox = gate.querySelector("#engGateBox");
+  engEls.gateInput = gate.querySelector("#engGateInput");
+  engEls.gateErr = gate.querySelector("#engGateErr");
+  gate.querySelector("#engGateOk").addEventListener("click", submitEngPassword);
+  gate.querySelector("#engGateCancel").addEventListener("click", hideEngGate);
+  engEls.gateInput.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); submitEngPassword(); }
+  });
+  gate.addEventListener("click", function(e){
+    if (e.target === gate) hideEngGate();
+  });
+
+  /* ---- 工程視窗 ---- */
+  var themeOptions = '<option value="random">隨機主題</option>' +
+    '<option value="plain">普通牌型</option>' +
+    Object.keys(ENG_THEME_NAMES).filter(function(k){ return k !== "plain"; })
+      .map(function(k){
+        return '<option value="' + k + '">' + ENG_THEME_NAMES[k] + "</option>";
+      }).join("");
+  var panel = document.createElement("div");
+  panel.className = "eng-panel";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "工程模式");
+  panel.innerHTML =
+    '<div class="eng-head" id="engHead">' +
+    '<span class="eng-title">🔧 工程模式</span>' +
+    '<button id="engMinBtn" title="最小化" aria-label="最小化">—</button>' +
+    '<button id="engCloseBtn" title="關閉（Esc）" aria-label="關閉">✕</button>' +
+    "</div>" +
+    '<div class="eng-body">' +
+    '<div class="eng-tabs">' +
+    '<button class="eng-tab" data-eng-tab="diff">🎚 難度</button>' +
+    '<button class="eng-tab" data-eng-tab="log">📜 訊息 log</button>' +
+    '<button class="eng-tab" data-eng-tab="tools">🧪 測試工具</button>' +
+    '<button class="eng-tab" data-eng-tab="stats">📊 統計</button>' +
+    "</div>" +
+    '<div class="eng-pages">' +
+    /* 難度 */
+    '<div class="eng-page" data-eng-page="diff">' +
+    '<div class="eng-preset-name" id="engPresetName"></div>' +
+    '<div class="eng-btnrow" id="engPresetRow"></div>' +
+    '<div class="eng-note">滑桿即時改難度：「下一局生效」的下一局發牌才套用，' +
+    "「即時生效」的馬上影響對手行為與摸牌。設定存在瀏覽器另外的地方，<b>不進存檔碼</b>，" +
+    "玩家存檔不受影響。調到喜歡的手感後按「複製目前難度設定」貼給奶茶，就能寫成正式預設。</div>" +
+    '<div id="engSliders"></div>' +
+    '<div class="eng-effective" id="engEffective"></div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="copyDiff">📋 複製目前難度設定</button>' +
+    '<button class="eng-btn" data-eng-act="resetDiff">↩ 恢復預設（簡單）</button>' +
+    "</div></div>" +
+    /* log */
+    '<div class="eng-page eng-page-log" data-eng-page="log">' +
+    '<div class="eng-log-toolbar">' +
+    '<button class="eng-btn" data-eng-act="copyLog">📋 複製訊息</button>' +
+    '<button class="eng-btn" data-eng-act="clearLog">🗑 清除訊息</button>' +
+    '<button class="eng-btn" id="engPauseBtn" data-eng-act="pauseLog">⏸ 暫停記錄</button>' +
+    '<span class="eng-log-count" id="engLogCount"></span>' +
+    "</div>" +
+    '<pre class="eng-log" id="engLogBox"></pre>' +
+    "</div>" +
+    /* 測試工具 */
+    '<div class="eng-page" data-eng-page="tools">' +
+    '<div class="eng-note">加幣、全解鎖、任務操作<b>會寫進存檔</b>（匯出存檔碼也會帶著）；' +
+    "指定主題／起手、強制放槍、顯示手牌只影響這一局測試。</div>" +
+    '<div class="eng-group"><div class="eng-group-title">🪙 星塵幣與收集</div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="coins1000">+1,000 星塵幣</button>' +
+    '<button class="eng-btn" data-eng-act="coins10000">+10,000 星塵幣</button>' +
+    '<button class="eng-btn" data-eng-act="unlockAll">🔓 收集冊全解鎖</button>' +
+    "</div></div>" +
+    '<div class="eng-group"><div class="eng-group-title">📅 每日任務</div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="questReset">重置今日任務</button>' +
+    '<button class="eng-btn" data-eng-act="questComplete">完成今日任務（不發幣）</button>' +
+    "</div></div>" +
+    '<div class="eng-group"><div class="eng-group-title">🀄 指定下一局</div>' +
+    '<div class="eng-btnrow">' +
+    '<select class="eng-select" id="engThemeSel" aria-label="指定下一局主題役">' +
+    themeOptions + "</select>" +
+    '<select class="eng-select" id="engStartSel" aria-label="指定下一局起手">' +
+    '<option value="random">起手：依難度機率</option>' +
+    '<option value="tenpai">起手：聽牌</option>' +
+    '<option value="iishanten">起手：一向聽</option>' +
+    '<option value="normal">起手：普通（二向聽）</option>' +
+    '<option value="tenho">起手：天胡（第一摸胡）</option>' +
+    "</select></div>" +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="applyPending">套用到下一局</button>' +
+    '<button class="eng-btn" data-eng-act="redeal">立刻用指定重發本局</button>' +
+    '<button class="eng-btn" data-eng-act="clearPending">清除指定</button>' +
+    "</div>" +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="forceTenho">強制天胡（下一局）</button>' +
+    '<button class="eng-btn" data-eng-act="forceTenpai">強制聽牌起手</button>' +
+    '<button class="eng-btn" data-eng-act="forceNormal">強制普通起手</button>' +
+    "</div></div>" +
+    '<div class="eng-group"><div class="eng-group-title">👀 透視與干預</div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" id="engOppHandBtn" data-eng-act="toggleOppHand">👀 顯示對手手牌</button>' +
+    '<button class="eng-btn" id="engWallBtn" data-eng-act="toggleWall">🀄 顯示牌山</button>' +
+    '<button class="eng-btn" id="engGiftBtn" data-eng-act="forceGift">🎯 強制對手下一打放槍</button>' +
+    '<button class="eng-btn" id="engSpeedBtn" data-eng-act="toggleSpeed">⏩ 速度 ×20</button>' +
+    "</div></div>" +
+    '<div class="eng-group"><div class="eng-group-title">🏁 半莊進度與點數</div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="jumpSouth4">跳到南4局</button>' +
+    '<button class="eng-btn danger" data-eng-act="endMatch">直接結束半莊看結算</button>' +
+    "</div>" +
+    '<div class="eng-btnrow">' +
+    '<label>你的點數 <input class="eng-num" id="engMyScore" type="number" value="25000"></label>' +
+    '<label>對手點數 <input class="eng-num" id="engOppScore" type="number" value="25000"></label>' +
+    '<button class="eng-btn" data-eng-act="applyScores">套用點數</button>' +
+    "</div></div>" +
+    '<div class="eng-group"><div class="eng-group-title">📡 即時資訊</div>' +
+    '<div class="eng-live" id="engLive"></div>' +
+    '<div class="eng-status" id="engToolStatus" aria-live="polite"></div>' +
+    "</div></div>" +
+    /* 統計 */
+    '<div class="eng-page" data-eng-page="stats">' +
+    '<div class="eng-note">本次開頁面以來的測試統計。調難度前後各打幾局、' +
+    "按「複製統計報告」貼給奶茶，之後調整就有數據，不用憑感覺。</div>" +
+    '<div id="engStatsBox"></div>' +
+    '<div class="eng-btnrow">' +
+    '<button class="eng-btn" data-eng-act="copyStats">📋 複製統計報告</button>' +
+    '<button class="eng-btn" data-eng-act="resetStats">🗑 重置統計</button>' +
+    "</div></div>" +
+    "</div></div>";
+  document.body.appendChild(panel);
+  engEls.panel = panel;
+  engEls.minBtn = panel.querySelector("#engMinBtn");
+  engEls.tabs = {}; engEls.pages = {};
+  panel.querySelectorAll("[data-eng-tab]").forEach(function(btn){
+    engEls.tabs[btn.getAttribute("data-eng-tab")] = btn;
+  });
+  panel.querySelectorAll("[data-eng-page]").forEach(function(page){
+    engEls.pages[page.getAttribute("data-eng-page")] = page;
+  });
+  engEls.presetName = panel.querySelector("#engPresetName");
+  engEls.effective = panel.querySelector("#engEffective");
+  engEls.logBox = panel.querySelector("#engLogBox");
+  engEls.logCount = panel.querySelector("#engLogCount");
+  engEls.pauseBtn = panel.querySelector("#engPauseBtn");
+  engEls.live = panel.querySelector("#engLive");
+  engEls.toolStatus = panel.querySelector("#engToolStatus");
+  engEls.statsBox = panel.querySelector("#engStatsBox");
+  engEls.themeSel = panel.querySelector("#engThemeSel");
+  engEls.startSel = panel.querySelector("#engStartSel");
+  engEls.myScoreInput = panel.querySelector("#engMyScore");
+  engEls.oppScoreInput = panel.querySelector("#engOppScore");
+  engEls.oppHandBtn = panel.querySelector("#engOppHandBtn");
+  engEls.wallBtn = panel.querySelector("#engWallBtn");
+  engEls.speedBtn = panel.querySelector("#engSpeedBtn");
+  engEls.giftBtn = panel.querySelector("#engGiftBtn");
+
+  /* 預設按鈕 */
+  engEls.presetBtns = {};
+  var presetRow = panel.querySelector("#engPresetRow");
+  DIFF_PRESETS.forEach(function(p){
+    var btn = document.createElement("button");
+    btn.className = "eng-btn";
+    btn.textContent = p.name;
+    btn.setAttribute("data-eng-act", "preset:" + p.id);
+    presetRow.appendChild(btn);
+    engEls.presetBtns[p.id] = btn;
+  });
+  /* 難度滑桿 */
+  engEls.sliders = {};
+  var slidersBox = panel.querySelector("#engSliders");
+  DIFF_FIELDS.forEach(function(f){
+    var row = document.createElement("div");
+    row.className = "eng-slider-row";
+    row.innerHTML =
+      '<div class="eng-slider-top"><span class="lbl">' + f.label + "</span>" +
+      '<span class="when">' + f.when + "</span>" +
+      '<span class="val"></span></div>' +
+      '<input type="range" min="' + f.min + '" max="' + f.max + '" step="1" ' +
+      'aria-label="' + f.label + '">' +
+      '<div class="desc">' + f.desc + "</div>";
+    slidersBox.appendChild(row);
+    var input = row.querySelector("input");
+    var val = row.querySelector(".val");
+    engEls.sliders[f.key] = { input: input, val: val };
+    input.addEventListener("input", function(){
+      DIFF[f.key] = +input.value;
+      val.textContent = DIFF[f.key] + f.unit;
+      engEls.presetName.textContent = "目前預設：" + diffPresetName();
+      DIFF_PRESETS.forEach(function(p){
+        engEls.presetBtns[p.id].classList.toggle("on", diffPresetName() === p.name);
+      });
+      updateEngEffective();
+      saveEngSettings();
+    });
+    input.addEventListener("change", function(){
+      engLog("難度", f.label + " 改為 " + DIFF[f.key] + f.unit +
+        "（" + f.when + "，目前預設：" + diffPresetName() + "）");
+    });
+  });
+
+  /* 分頁與按鈕（事件委派） */
+  panel.addEventListener("click", function(e){
+    var tabBtn = e.target.closest("button[data-eng-tab]");
+    if (tabBtn){ switchEngTab(tabBtn.getAttribute("data-eng-tab")); return; }
+    var actBtn = e.target.closest("button[data-eng-act]");
+    if (actBtn) engToolAction(actBtn.getAttribute("data-eng-act"), actBtn);
+  });
+  engEls.minBtn.addEventListener("click", function(){
+    ENG.minimized = !ENG.minimized;
+    panel.classList.toggle("eng-min", ENG.minimized);
+    engEls.minBtn.textContent = ENG.minimized ? "▢" : "—";
+    engEls.minBtn.title = ENG.minimized ? "還原視窗" : "最小化";
+    if (!ENG.minimized && ENG.panelPos && ENG.panelPos.h)
+      panel.style.height = ENG.panelPos.h + "px";
+    saveEngPanelPos();
+  });
+  panel.querySelector("#engCloseBtn").addEventListener("click", closeEngPanel);
+
+  /* 拖移視窗（標題列） */
+  var head = panel.querySelector("#engHead");
+  var drag = null;
+  head.addEventListener("pointerdown", function(e){
+    if (e.target.closest("button")) return;
+    var r = panel.getBoundingClientRect();
+    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    head.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  head.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    var x = Math.min(Math.max(e.clientX - drag.dx, 0), window.innerWidth - 90);
+    var y = Math.min(Math.max(e.clientY - drag.dy, 0), window.innerHeight - 50);
+    panel.style.left = x + "px";
+    panel.style.top = y + "px";
+    panel.style.bottom = "auto";
+  });
+  head.addEventListener("pointerup", function(){
+    if (!drag) return;
+    drag = null;
+    saveEngPanelPos();
+  });
+  head.addEventListener("pointercancel", function(){ drag = null; });
+
+  /* 拉角落調整大小後記住尺寸 */
+  if (typeof ResizeObserver !== "undefined"){
+    var resizeTimer = null;
+    new ResizeObserver(function(){
+      if (!ENG.panelOpen || ENG.minimized) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(saveEngPanelPos, 350);
+    }).observe(panel);
+  }
+  refreshEngSliders();
+  updateEngLogCount();
+}
+
 /* ============================================================
    Events & init
    ============================================================ */
@@ -3807,8 +5724,10 @@ function initUI(){
   el("startOppGirl").innerHTML = girlSVG("pink", "smug", 104);
   el("myAvatar").innerHTML = girlSVG("blue", "normal", 56);
   el("oppAvatar").innerHTML = girlSVG("pink", "normal", 96);
-  applyShopVisuals(); /* 套用已裝備的桌布與衣服 */
+  applyShopVisuals(); /* 套用已裝備的角色、桌布與衣服 */
   buildShopList();
+  /* 碎碎念輪播：等待時每幾秒輪流講一句（有 overlay 開著或剛講事件台詞就跳過） */
+  setInterval(function(){ maybeChatter(); }, 3800);
 
   el("startBtn").addEventListener("click", function(){
     ensureAudio(); sndCall();
@@ -3944,11 +5863,18 @@ function initUI(){
       if (er.ok){
         sndCall();
         shopArmedId = null;
+        if (er.item.cat === "char" && G && G.players && G.phase !== "over"){
+          sayLine("start", "normal"); /* 換對手馬上生效，她先打招呼 */
+          mySayLine("start", "normal");
+        }
         applyShopVisuals();
         buildShopList();
         setShopStatus(er.equipped === false
           ? "已卸下「" + er.item.name + "」，想戴再按裝備就好。"
-          : "✓ 已裝備「" + er.item.name + "」，馬上生效！記得之後手動匯出存檔碼保存。", "ok");
+          : er.item.cat === "char"
+            ? "✓ 已選「" + er.item.name + "」當對手，馬上生效（進行中的半莊也會換她接著打）！她說：" +
+              charByShopId(er.item.id).quote + " 記得之後手動匯出存檔碼保存。"
+            : "✓ 已裝備「" + er.item.name + "」，馬上生效！記得之後手動匯出存檔碼保存。", "ok");
       }
       return;
     }
@@ -3963,7 +5889,8 @@ function initUI(){
       sndClick();
       buildShopList();
       setShopStatus("「" + it.name + "」要花 🪙 " + fmtScore(it.price) +
-        "（錢包 🪙 " + fmtScore(walletCoins()) + "）。再按一次購買按鈕確定，買了自動裝備。", "warn");
+        "（錢包 🪙 " + fmtScore(walletCoins()) + "）。再按一次購買按鈕確定，" +
+        (it.cat === "char" ? "解鎖後自動選她當對手。" : "買了自動裝備。"), "warn");
       clearTimeout(shopArmedTimer);
       shopArmedTimer = setTimeout(function(){
         shopArmedId = null;
@@ -3976,16 +5903,23 @@ function initUI(){
     var r = buyShopItem(id);
     if (r.ok){
       sndWin();
+      if (r.item.cat === "char" && G && G.players && G.phase !== "over"){
+        sayLine("start", "normal");
+        mySayLine("start", "normal");
+      }
       applyShopVisuals();
       buildShopList();
       refreshStartOverlay();
-      setShopStatus("🎉 買到了「" + r.item.name + "」並自動裝備！錢包剩 🪙 " +
-        fmtScore(walletCoins()) +
+      setShopStatus("🎉 " + (r.item.cat === "char"
+          ? "解鎖了「" + r.item.name + "」，已自動選她當對手！她說：" +
+            charByShopId(r.item.id).quote + " "
+          : "買到了「" + r.item.name + "」並自動裝備！") +
+        "錢包剩 🪙 " + fmtScore(walletCoins()) +
         "。⚠ 清除瀏覽資料會把收集冊洗掉，記得去圖鑑最下面手動匯出存檔碼保存！", "ok");
     } else {
       buildShopList();
       setShopStatus(r.reason === "poor"
-        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，慢慢存！"
+        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，打比賽最終點數 ÷ 10,000 換幣不設上限，慢慢存！"
         : "這個已經買過了。", "warn");
     }
   });
@@ -4025,6 +5959,7 @@ function initUI(){
     ensureAudio(); sndClick();
     disarmImport();
     var ex = fillExportCode();
+    engLog("存檔", "已產生匯出碼（" + saveSummaryText(SAVE, ex.exportedAt) + "）");
     setSaveCodeStatus("✅ 已產生存檔碼（" + saveSummaryText(SAVE, ex.exportedAt) +
       "），但還沒保存完成！一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔自己留著——清除瀏覽資料會把存檔全部洗掉，沒有手動保存就救不回來。", "warn");
   });
@@ -4033,6 +5968,7 @@ function initUI(){
     var box = el("saveCodeText");
     if (!box.value.replace(/\s+/g, "")) fillExportCode();
     function copied(){
+      engLog("存檔", "存檔碼已複製到剪貼簿");
       setSaveCodeStatus("📋 存檔碼已複製。記得馬上貼到備忘錄（或傳給自己）保存好，貼好才算手動存檔完成；只複製沒貼上，清除瀏覽資料一樣會洗掉。", "ok");
     }
     function manual(){
@@ -4071,6 +6007,7 @@ function initUI(){
       a.click();
       a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      engLog("存檔", "已下載存檔 .json：" + name);
       setSaveCodeStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
         "）。請確認檔案真的有存好（到下載資料夾看一眼），這就是你的手動備份；換手機或清完資料後選這個檔案匯入。如果手機沒下載成功，改複製上面的存檔碼保存也一樣。", "ok");
     } catch (e) {
@@ -4150,7 +6087,7 @@ function initUI(){
 
   el("myHand").addEventListener("click", function(e){
     ensureAudio();
-    if (!G || G.phase !== "myDiscard" || G.locked) return;
+    if (!G || G.phase !== "myDiscard" || G.locked || G.players[0].riichi) return;
     var btn = e.target.closest("button[data-idx]");
     if (!btn) return;
     var idx = +btn.getAttribute("data-idx");
@@ -4193,6 +6130,7 @@ function initUI(){
     el("resultOverlay").classList.remove("show");
     nextHand();
   });
+  initEng(); /* 工程模式：Ctrl+Shift+E → 密碼門 */
 }
 if (typeof document !== "undefined") initUI();
 if (typeof module !== "undefined" && module.exports){
@@ -4214,7 +6152,13 @@ if (typeof module !== "undefined" && module.exports){
     SHOP_ITEMS: SHOP_ITEMS, SHOP_CATS: SHOP_CATS, sanitizeShop: sanitizeShop,
     shopProgress: shopProgress, buyShopItem: buyShopItem, equipShopItem: equipShopItem,
     isOwned: isOwned, equippedItemId: equippedItemId, isItemEquipped: isItemEquipped,
-    girlSVG: girlSVG, tileBackHTML: tileBackHTML
+    girlSVG: girlSVG, tileBackHTML: tileBackHTML,
+    CHARACTERS: CHARACTERS, MY_LINES: MY_LINES, GIRL_VISUALS: GIRL_VISUALS,
+    charByShopId: charByShopId, charById: charById, opponentChar: opponentChar,
+    oppName: oppName, oppShortName: oppShortName,
+    ENG: ENG, DIFF: DIFF, DIFF_PRESETS: DIFF_PRESETS, DIFF_FIELDS: DIFF_FIELDS,
+    engLog: engLog, diffPresetName: diffPresetName, diffSummaryText: diffSummaryText,
+    setDiffValues: setDiffValues, degradeHand: degradeHand
   };
 }
 </script>
