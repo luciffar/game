@@ -93,7 +93,7 @@
   <div class="bar">
     <div class="sunbox">
       <canvas class="ico" id="sunIco" width="76" height="76"></canvas>
-      <div><small>陽光</small><span id="sunNum">150</span></div>
+      <div><small>星塵</small><span id="sunNum">150</span></div>
     </div>
     <div class="cards" id="cards"></div>
     <div class="ctrls">
@@ -114,9 +114,9 @@
     <canvas id="game" width="960" height="540"></canvas>
     <div class="toast" id="toast"></div>
     <div class="overlay" id="ovStart">
-      <h1>🌻 花園守衛戰</h1>
-      <p>殭屍正朝你的房子走來！收集陽光、種下植物，守住 5 條草地路線。<br>
-      向日葵生產陽光，豌豆射手攻擊殭屍，堅果牆擋住牠們前進。</p>
+      <h1>🌟 花園守衛戰 <small style="font-size:16px;opacity:.75">v2</small></h1>
+      <p>殭屍正朝你的房子走來！收集星塵、種下植物，守住 5 條草地路線。<br>
+      星芒花生產星塵，星光砲攻擊殭屍，星盤盾擋住牠們前進。</p>
       <button class="big" id="btnStart">開始守衛</button>
     </div>
     <div class="overlay hidden" id="ovEnd">
@@ -126,7 +126,7 @@
     </div>
   </div>
 
-  <p class="hint">玩法：點選上方植物卡片，再點草地格子種植；點擊掉落的陽光收集。撐過最後一波大舉進攻就獲勝，殭屍走進房子就失敗。</p>
+  <p class="hint">玩法：點選上方植物卡片，再點草地格子種植；點擊掉落的星塵收集。撐過最後一波大舉進攻就獲勝，殭屍走進房子就失敗。</p>
 </div>
 
 <script>
@@ -137,9 +137,9 @@ var GX=118,GY=58,CW=93,CH=90;               // 草地格子起點與大小
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 
 var PLANTS={
-  sunflower:{name:'向日葵',cost:50, cd:5, hp:140,desc:'生產陽光'},
-  peashooter:{name:'豌豆射手',cost:100,cd:5, hp:140,desc:'射擊殭屍'},
-  wallnut:  {name:'堅果牆',cost:50, cd:12,hp:900,desc:'擋住殭屍'}
+  sunflower:{name:'星芒花',cost:50, cd:5, hp:140,desc:'生產星塵'},
+  peashooter:{name:'星光砲',cost:100,cd:5, hp:140,desc:'射擊殭屍'},
+  wallnut:  {name:'星盤盾',cost:50, cd:12,hp:900,desc:'擋住殭屍'}
 };
 var ORDER=['sunflower','peashooter','wallnut'];
 
@@ -152,7 +152,7 @@ function buildSchedule(){
   s.push([t,'normal']);
   t=34; s.push([t,'normal']);
   t=52; s.push([t,'normal']);
-  // 中段：間隔逐漸縮短，路障殭屍加入
+  // 中段：間隔逐漸縮短，鐵鍋殭屍加入
   var gap=15;
   while(t<150){
     t+=gap; gap=Math.max(7,gap-0.8);
@@ -251,7 +251,7 @@ function buildCards(){
       audio();
       if(state!=='playing')return;
       if(selected===key){ selected=null; }
-      else if(sun<p.cost){ toast('陽光不足！'); sfx.bad(); return; }
+      else if(sun<p.cost){ toast('星塵不足！'); sfx.bad(); return; }
       else if(cooldowns[key]>0){ toast('還在冷卻中…'); sfx.bad(); return; }
       else selected=key;
       updateUI();
@@ -295,19 +295,19 @@ function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);}
 function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);}
 
 function drawSunIcon(c,x,y,r,rot){
+  // 星塵：金色五角星（藍色描邊），不再是太陽
   c.save();c.translate(x,y);c.rotate(rot||0);
-  c.fillStyle='rgba(255,200,40,.35)';circ(c,0,0,r*1.45);c.fill();
-  c.fillStyle='#ffb703';
-  for(var i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);
-    c.beginPath();c.moveTo(-r*0.28,-r*0.75);c.lineTo(r*0.28,-r*0.75);c.lineTo(0,-r*1.35);
-    c.closePath();c.fill();c.restore();}
-  var g=c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r);
-  g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#ffb703');
-  c.fillStyle=g;circ(c,0,0,r*0.85);c.fill();
-  c.fillStyle='#e08e00';circ(c,-r*0.28,-r*0.08,r*0.09);c.fill();
-  circ(c,r*0.28,-r*0.08,r*0.09);c.fill();
-  c.strokeStyle='#e08e00';c.lineWidth=Math.max(2,r*0.09);c.lineCap='round';
-  c.beginPath();c.arc(0,r*0.08,r*0.36,0.25,Math.PI-0.25);c.stroke();
+  c.fillStyle='rgba(90,150,255,.30)';circ(c,0,0,r*1.35);c.fill();
+  c.beginPath();
+  for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rad=(i%2===0)?r*1.15:r*0.5;
+    var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
+    if(i===0)c.moveTo(px,py);else c.lineTo(px,py);}
+  c.closePath();
+  var g=c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r*1.15);
+  g.addColorStop(0,'#ffe98a');g.addColorStop(1,'#f5b921');
+  c.fillStyle=g;c.fill();
+  c.strokeStyle='#2b5ea7';c.lineWidth=Math.max(2,r*0.12);c.lineJoin='round';c.stroke();
+  c.fillStyle='#2b5ea7';circ(c,0,0,r*0.16);c.fill();
   c.restore();
 }
 
@@ -319,57 +319,72 @@ function drawPlant(c,p,x,y,s){
   // 影子
   c.fillStyle='rgba(0,0,0,.18)';ell(c,0,34,24,7);c.fill();
   if(p.type==='wallnut'){
-    var g=c.createLinearGradient(-24,0,24,0);
-    g.addColorStop(0,'#c98d4e');g.addColorStop(.5,'#e2ac6b');g.addColorStop(1,'#b57a3c');
-    c.fillStyle=g;ell(c,0,2,25,33);c.fill();
-    c.strokeStyle='rgba(120,75,30,.5)';c.lineWidth=2;ell(c,0,2,25,33);c.stroke();
-    // 眼睛（緊張）
-    c.fillStyle='#fff';circ(c,-9,-10,6.5);c.fill();circ(c,9,-10,6.5);c.fill();
-    c.fillStyle='#33241a';circ(c,-7,-10,3);c.fill();circ(c,11,-10,3);c.fill();
-    c.strokeStyle='#7a5226';c.lineWidth=2.4;c.lineCap='round';
-    c.beginPath();c.moveTo(-14,-20);c.lineTo(-4,-16);c.moveTo(14,-20);c.lineTo(4,-16);c.stroke();
-    c.beginPath();c.arc(0,12,6,Math.PI+0.4,-0.4);c.stroke(); // 小嘴
+    // 星盤盾：藍底金邊圓形星盤，羅盤尖角＋中央星
+    var g=c.createRadialGradient(-8,-12,6,0,2,36);
+    g.addColorStop(0,'#2e5fa3');g.addColorStop(1,'#16335e');
+    c.fillStyle=g;circ(c,0,2,31);c.fill();
+    c.strokeStyle='#e8b93e';c.lineWidth=4;circ(c,0,2,29);c.stroke();
+    c.strokeStyle='rgba(232,185,62,.55)';c.lineWidth=1.6;circ(c,0,2,21);c.stroke();
+    c.fillStyle='#e8b93e';
+    for(var i=0;i<4;i++){c.save();c.translate(0,2);c.rotate(i*Math.PI/2);
+      c.beginPath();c.moveTo(-4,-14);c.lineTo(4,-14);c.lineTo(0,-27);c.closePath();c.fill();c.restore();}
+    c.beginPath();
+    for(var j=0;j<10;j++){var ang=-Math.PI/2+j*Math.PI/5,rad=(j%2===0)?11:4.6;
+      var px=Math.cos(ang)*rad,py=2+Math.sin(ang)*rad;
+      if(j===0)c.moveTo(px,py);else c.lineTo(px,py);}
+    c.closePath();c.fillStyle='#ffd94d';c.fill();
+    c.strokeStyle='#b8860b';c.lineWidth=1.4;c.stroke();
     var frac=p.hp/p.maxHp;
-    if(frac<0.66){c.strokeStyle='rgba(90,55,20,.75)';c.lineWidth=2;
-      c.beginPath();c.moveTo(-16,-26);c.lineTo(-9,-14);c.lineTo(-15,-4);c.stroke();}
-    if(frac<0.33){c.beginPath();c.moveTo(15,-22);c.lineTo(8,-8);c.lineTo(16,4);
-      c.moveTo(-4,20);c.lineTo(3,28);c.stroke();}
+    if(frac<0.66){c.strokeStyle='rgba(200,220,255,.8)';c.lineWidth=2;
+      c.beginPath();c.moveTo(-20,-18);c.lineTo(-12,-6);c.lineTo(-19,4);c.stroke();}
+    if(frac<0.33){c.beginPath();c.moveTo(19,-14);c.lineTo(11,-2);c.lineTo(20,10);
+      c.moveTo(-5,22);c.lineTo(3,29);c.stroke();}
   }else{
     // 莖與葉
-    c.strokeStyle='#3e8e2f';c.lineWidth=7;c.lineCap='round';
+    c.strokeStyle='#2b5ea7';c.lineWidth=7;c.lineCap='round';
     c.beginPath();c.moveTo(0,34);c.quadraticCurveTo(sway*0.4,12,sway,-8);c.stroke();
-    c.fillStyle='#4ca63a';
+    c.fillStyle='#3f7fc4';
     c.save();c.translate(-4,30);c.rotate(-0.5+Math.sin(p.sway)*0.06);
     ell(c,-13,0,16,7);c.fill();c.restore();
     c.save();c.translate(4,30);c.rotate(0.5-Math.sin(p.sway)*0.06);
     ell(c,13,0,16,7);c.fill();c.restore();
     c.translate(sway,-14);
     if(p.type==='sunflower'){
-      c.fillStyle='#ffb703';
-      for(var i=0;i<12;i++){c.save();c.rotate(i*Math.PI/6+Math.sin(p.sway)*0.05);
-        ell(c,0,-21,7.5,13);c.fill();c.restore();}
-      var g2=c.createRadialGradient(-6,-6,4,0,0,20);
-      g2.addColorStop(0,'#a9743a');g2.addColorStop(1,'#7d5226');
-      c.fillStyle=g2;circ(c,0,0,19);c.fill();
-      c.fillStyle='#3a2812';circ(c,-6,-3,2.6);c.fill();circ(c,6,-3,2.6);c.fill();
-      c.fillStyle='rgba(255,130,130,.55)';circ(c,-11,4,4);c.fill();circ(c,11,4,4);c.fill();
-      c.strokeStyle='#3a2812';c.lineWidth=2.4;c.lineCap='round';
-      c.beginPath();c.arc(0,2,7,0.3,Math.PI-0.3);c.stroke();
-    }else{ // peashooter
+      // 星芒花：金藍交錯的尖星花瓣＋深藍花心金星
+      for(var i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4+Math.sin(p.sway)*0.05);
+        c.fillStyle=(i%2===0)?'#f5b921':'#3f7fc4';
+        c.beginPath();c.moveTo(-6,-10);c.lineTo(6,-10);c.lineTo(0,-32);c.closePath();c.fill();
+        c.restore();}
+      var g2=c.createRadialGradient(-5,-5,3,0,0,17);
+      g2.addColorStop(0,'#2e5fa3');g2.addColorStop(1,'#16335e');
+      c.fillStyle=g2;circ(c,0,0,16);c.fill();
+      c.strokeStyle='#e8b93e';c.lineWidth=2.4;circ(c,0,0,16);c.stroke();
+      c.beginPath();
+      for(var j=0;j<10;j++){var ang=-Math.PI/2+j*Math.PI/5,rad=(j%2===0)?9:3.8;
+        var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
+        if(j===0)c.moveTo(px,py);else c.lineTo(px,py);}
+      c.closePath();c.fillStyle='#ffd94d';c.fill();
+      c.fillStyle='#16335e';circ(c,-3.4,-1,1.7);c.fill();circ(c,3.4,-1,1.7);c.fill();
+      c.strokeStyle='#16335e';c.lineWidth=1.8;c.lineCap='round';
+      c.beginPath();c.arc(0,1.5,4.6,0.3,Math.PI-0.3);c.stroke();
+    }else{ // 星光砲
       var rec=p.recoil||0;
-      c.fillStyle='#57b83e';circ(c,-rec*0.4,0,19);c.fill();
-      c.fillStyle='#6fce52';circ(c,-6,-7,10);c.fill();
-      // 炮管
-      c.fillStyle='#4ca63a';rr(c,6-rec,-8,24,15,7);c.fill();
-      c.fillStyle='#357a26';ell(c,29-rec,-0.5,4.5,7);c.fill();
-      c.fillStyle='#2c5218';ell(c,29.5-rec,-0.5,2.6,4.6);c.fill();
-      // 葉子頭飾
-      c.fillStyle='#3e8e2f';
-      c.save();c.translate(-4,-16);c.rotate(-0.6);ell(c,-8,0,11,5);c.fill();c.restore();
-      c.save();c.translate(2,-17);c.rotate(0.4);ell(c,8,0,11,5);c.fill();c.restore();
-      c.fillStyle='#1e3312';circ(c,-4,-5,3);c.fill();
-      c.fillStyle='#fff';circ(c,-5,-6,1.2);c.fill();
-      c.fillStyle='rgba(255,150,150,.5)';circ(c,-11,4,4.5);c.fill();
+      // 星光砲：深藍圓形砲座＋金邊砲管＋星徽
+      var gb=c.createRadialGradient(-7,-8,4,0,0,21);
+      gb.addColorStop(0,'#3f7fc4');gb.addColorStop(1,'#1d4476');
+      c.fillStyle=gb;circ(c,-rec*0.4,2,19);c.fill();
+      c.strokeStyle='#e8b93e';c.lineWidth=2.4;circ(c,-rec*0.4,2,19);c.stroke();
+      c.fillStyle='#16335e';rr(c,2-rec,-9,28,16,6);c.fill();
+      c.fillStyle='#2e5fa3';rr(c,2-rec,-9,28,7,3);c.fill();
+      c.fillStyle='#e8b93e';ell(c,30-rec,-1,4.6,8);c.fill();
+      c.fillStyle='#0d2242';ell(c,30.5-rec,-1,2.8,5.2);c.fill();
+      c.beginPath();
+      for(var j=0;j<10;j++){var ang=-Math.PI/2+j*Math.PI/5,rad=(j%2===0)?8:3.4;
+        var px=-8-rec*0.4+Math.cos(ang)*rad,py=2+Math.sin(ang)*rad;
+        if(j===0)c.moveTo(px,py);else c.lineTo(px,py);}
+      c.closePath();c.fillStyle='#ffd94d';c.fill();
+      c.fillStyle='#fff';circ(c,-13,-9,2.6);c.fill();
+      c.fillStyle='#16335e';circ(c,-13,-9,1.3);c.fill();
     }
   }
   if(p.hurt>0){c.globalAlpha=Math.min(0.55,p.hurt*3);c.fillStyle='#fff';
@@ -387,7 +402,7 @@ function drawZombie(c,z){
   c.fillStyle='rgba(0,0,0,.2)';ell(c,2,40+bob,24,7);c.fill();
   c.rotate(lean);
   // 腿
-  c.strokeStyle='#5b4a3a';c.lineWidth=10;c.lineCap='round';
+  c.strokeStyle='#33415e';c.lineWidth=10;c.lineCap='round';
   var l1=Math.sin(walk)*13,l2=Math.sin(walk+Math.PI)*13;
   if(z.eating){l1=6;l2=-6;}
   c.beginPath();c.moveTo(-2,8);c.lineTo(-4+l1,38);c.stroke();
@@ -397,11 +412,11 @@ function drawZombie(c,z){
   ell(c,-7+l1,40,9,4.5);c.fill();ell(c,5+l2,40,9,4.5);c.fill();
   // 身體（外套）
   var g=c.createLinearGradient(-16,0,18,0);
-  g.addColorStop(0,'#6d5b45');g.addColorStop(1,'#857052');
+  g.addColorStop(0,'#4a3a6b');g.addColorStop(1,'#5f4d87');
   c.fillStyle=g;rr(c,-15,-30,32,42,9);c.fill();
-  c.fillStyle='#e8e0cc'; // 襯衫
+  c.fillStyle='#cfe3f5'; // 襯衫
   c.beginPath();c.moveTo(-4,-30);c.lineTo(8,-30);c.lineTo(2,-6);c.closePath();c.fill();
-  c.fillStyle='#a33b3b'; // 領帶
+  c.fillStyle='#e8b93e'; // 領帶
   c.beginPath();c.moveTo(0,-29);c.lineTo(5,-29);c.lineTo(4,-12);c.lineTo(1.5,-8);c.lineTo(0,-12);
   c.closePath();c.fill();
   // 手臂向前伸
@@ -424,16 +439,17 @@ function drawZombie(c,z){
   c.strokeStyle='#4c4c42';c.lineWidth=2.4;c.lineCap='round';
   c.beginPath();c.moveTo(-8,-58);c.quadraticCurveTo(-10,-66,-15,-67);
   c.moveTo(2,-59);c.quadraticCurveTo(3,-67,7,-69);c.stroke();
-  // 路障
+  // 鐵鍋（扣在頭上）
   if(z.type==='cone'&&z.coneHp>0){
-    var cg=c.createLinearGradient(-16,0,14,0);
-    cg.addColorStop(0,'#e86f1e');cg.addColorStop(.5,'#ff8c33');cg.addColorStop(1,'#d95f10');
+    var cg=c.createLinearGradient(-18,0,14,0);
+    cg.addColorStop(0,'#5a6470');cg.addColorStop(.5,'#9aa6b2');cg.addColorStop(1,'#4a525c');
     c.fillStyle=cg;
-    c.beginPath();c.moveTo(-17,-54);c.lineTo(-3,-92);c.lineTo(11,-54);c.closePath();c.fill();
-    c.fillStyle='#fff';
-    c.beginPath();c.moveTo(-12.5,-66);c.lineTo(6.5,-66);c.lineTo(4,-74);c.lineTo(-10,-74);
-    c.closePath();c.fill();
-    c.fillStyle='#c9550d';rr(c,-20,-56,34,6,3);c.fill();
+    c.beginPath();c.arc(-3,-54,17,Math.PI,0);c.closePath();c.fill();
+    c.fillStyle='#39414a';rr(c,-22,-57,38,6,3);c.fill();
+    c.strokeStyle='#39414a';c.lineWidth=3.4;c.lineCap='round';
+    c.beginPath();c.arc(-21,-52,5,Math.PI*0.5,Math.PI*1.5);c.stroke();
+    c.beginPath();c.arc(15,-52,5,-Math.PI*0.5,Math.PI*0.5);c.stroke();
+    c.fillStyle='rgba(255,255,255,.35)';ell(c,-10,-64,6,3.4);c.fill();
   }
   if(z.flash>0){c.globalAlpha=Math.min(0.6,z.flash*4);c.fillStyle='#fff';
     rr(c,-38,-70,58,112,16);c.fill();c.globalAlpha=1;}
@@ -492,8 +508,13 @@ function drawScene(){
       if(p) drawPlant(ctx,p,p.x,p.y,1);
     }
     peas.forEach(function(pea){ if(pea.row===row){
-      ctx.fillStyle='#57b83e';circ(ctx,pea.x,pea.y,8);ctx.fill();
-      ctx.fillStyle='#8fe06e';circ(ctx,pea.x-2.5,pea.y-2.5,3.4);ctx.fill();
+      ctx.save();ctx.translate(pea.x,pea.y);ctx.rotate(pea.x*0.04);
+      ctx.beginPath();
+      for(var si=0;si<10;si++){var sang=-Math.PI/2+si*Math.PI/5,srad=(si%2===0)?9:3.8;
+        var spx=Math.cos(sang)*srad,spy=Math.sin(sang)*srad;
+        if(si===0)ctx.moveTo(spx,spy);else ctx.lineTo(spx,spy);}
+      ctx.closePath();ctx.fillStyle='#ffd94d';ctx.fill();
+      ctx.strokeStyle='#b8860b';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
     }});
     zombies.filter(function(z){return z.row===row;})
       .sort(function(a,b){return b.x-a.x;})
@@ -505,7 +526,7 @@ function drawScene(){
     ctx.fillStyle=pt.color;circ(ctx,pt.x,pt.y,pt.r);ctx.fill();
   });
   ctx.globalAlpha=1;
-  // 陽光
+  // 星塵
   suns.forEach(function(s){
     var pulse=1+Math.sin(s.t*5)*0.08;
     var fade=s.life<2?(Math.sin(s.t*14)>0?1:0.35):1;
@@ -590,7 +611,7 @@ function update(dt){
       toast('⚠ 最後一波大舉進攻！',2600);
     spawnZombie(schedule[spawnIdx][1]);spawnIdx++;
   }
-  // 天上掉陽光
+  // 天上掉星塵
   skyTimer-=dt;
   if(skyTimer<=0){skyTimer=8+Math.random()*3;
     dropSun(GX+50+Math.random()*(COLS*CW-90),-30,true);}
@@ -624,7 +645,7 @@ function update(dt){
       if(z.row===pea.row&&!z.dying&&pea.x>z.x-24&&pea.x<z.x+16){
         z.hp-=20;z.flash=0.12;
         if(z.type==='cone')z.coneHp=Math.max(0,z.coneHp-20);
-        burst(pea.x,pea.y,'#7cc24f',5,70);
+        burst(pea.x,pea.y,'#f5b921',5,70);
         sfx.splat();
         if(z.hp<=0&&!z.dying){z.dying=0.0001;kills++;sfx.die();
           burst(z.x-6,z.y-30,'#a8c294',12,110);updateUI();}
@@ -660,7 +681,7 @@ function update(dt){
     if(z.x<GX-34)lost=true;
     return true;
   });
-  // 陽光
+  // 星塵
   suns=suns.filter(function(s){
     s.t+=dt;s.life-=dt;
     if(s.fromSky){ if(s.y<s.targetY)s.y+=s.vy*dt; }
@@ -686,7 +707,7 @@ function endGame(win){
   var mins=Math.floor(gameTime/60),secs=Math.floor(gameTime%60);
   document.getElementById('endTxt').textContent=win
     ?'你擊退了全部 '+kills+' 隻殭屍，用時 '+mins+' 分 '+secs+' 秒。花園恢復了平靜！'
-    :'你擊退了 '+kills+' 隻殭屍，撐了 '+mins+' 分 '+secs+' 秒。再種多一點向日葵累積陽光試試！';
+    :'你擊退了 '+kills+' 隻殭屍，撐了 '+mins+' 分 '+secs+' 秒。再種多一點星芒花累積星塵試試！';
   ov.classList.remove('hidden');
   if(win)sfx.win();else sfx.lose();
   updateUI();
@@ -708,7 +729,7 @@ cv.addEventListener('pointerdown',function(e){
   audio();
   if(state!=='playing'||paused)return;
   var p=toGame(e);
-  // 先點陽光
+  // 先點星塵
   for(var i=suns.length-1;i>=0;i--){
     var s=suns[i],dx=p.x-s.x,dy=p.y-s.y;
     if(dx*dx+dy*dy<42*42){
@@ -723,7 +744,7 @@ cv.addEventListener('pointerdown',function(e){
   if(r<0||r>=ROWS||c<0||c>=COLS)return;
   var key=r+','+c,def=PLANTS[selected];
   if(plants[key]){toast('這格已經有植物了');sfx.bad();return;}
-  if(sun<def.cost){toast('陽光不足！');sfx.bad();selected=null;updateUI();return;}
+  if(sun<def.cost){toast('星塵不足！');sfx.bad();selected=null;updateUI();return;}
   if(cooldowns[selected]>0){toast('還在冷卻中…');sfx.bad();return;}
   sun-=def.cost;cooldowns[selected]=def.cd;
   var ctr=cellCenter(r,c);
@@ -751,7 +772,7 @@ function startGame(){
   audio();reset();state='playing';
   document.getElementById('ovStart').classList.add('hidden');
   document.getElementById('ovEnd').classList.add('hidden');
-  toast('先種向日葵累積陽光！',2400);
+  toast('先種星芒花累積星塵！',2400);
   startMusic();updateUI();
 }
 function togglePause(){
@@ -810,8 +831,6 @@ reset();
 })();
 requestAnimationFrame(loop);
 </script>
-<!-- Cloudflare Web Analytics -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script>
-<!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
