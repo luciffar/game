@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* v16 說明文字顏色：預設冰藍白（比舊版亮），玩家可在開始畫面／規則說明切換 */
+  :root { --explain: #eef6ff; }
   html, body { margin: 0; padding: 0; }
   body {
     font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -339,7 +341,7 @@
      不管全文多長高度都不變；點欄位開浮層看完整講解。 */
   .hintbar {
     flex: none; min-width: 0; /* flex:none 才不會被 flex-basis 壓縮固定高度 */ background: rgba(16,28,68,.88); border: 1px solid rgba(120,180,255,.45);
-    border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; color: #e6efff;
+    border-radius: 14px; padding: 8px 12px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--explain);
     position: relative; cursor: pointer;
     height: calc(14px * 1.5 * 2 + 18px); overflow: hidden;
   }
@@ -358,7 +360,7 @@
   .panel.hint-panel { text-align: left; width: min(560px, 100%); }
   .panel.hint-panel h2 { text-align: center; }
   .hint-full {
-    font-size: 15px; font-weight: 700; line-height: 1.85; color: #e6efff;
+    font-size: 15px; font-weight: 700; line-height: 1.85; color: var(--explain);
     max-height: min(52dvh, 460px); overflow-y: auto; padding-right: 4px;
   }
   .hint-full b { color: #ffd970; }
@@ -418,7 +420,7 @@
     box-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 14px rgba(255,217,112,.55);
   }
   @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
-  .actions .wait-note { color: #93b4e8; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .actions .wait-note { color: var(--explain); font-size: 14px; font-weight: 700; white-space: nowrap; }
   /* v8 按鈕上的鍵位標示（手機沒鍵盤，窄螢幕隱藏省寬度） */
   .key-hint {
     display: inline-block; margin-left: 7px; padding: 0 6px; vertical-align: 2px;
@@ -433,7 +435,7 @@
   /* v8 手牌下方一行鍵盤圖例：固定高度，手機隱藏不佔空間 */
   .key-legend {
     height: 22px; margin-top: 6px; overflow: hidden; white-space: nowrap;
-    font-size: 12px; font-weight: 700; line-height: 22px; color: rgba(147,180,232,.9);
+    font-size: 12px; font-weight: 700; line-height: 22px; color: var(--explain);
   }
   .key-legend b { color: #ffe9ad; }
   @media (max-width: 640px) {
@@ -452,7 +454,7 @@
   }
   .key-table {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-    gap: 7px 16px; font-size: 13px; font-weight: 700; color: #dbe8ff; line-height: 1.45;
+    gap: 7px 16px; font-size: 13px; font-weight: 700; color: var(--explain); line-height: 1.45;
   }
   .key-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
   .key-cap {
@@ -461,7 +463,7 @@
     background: rgba(0,0,0,.4); border: 1px solid rgba(255,217,112,.55);
     border-bottom-width: 3px; border-radius: 6px;
   }
-  .key-note { margin-top: 8px; font-size: 12px; color: #93b4e8; line-height: 1.6; }
+  .key-note { margin-top: 8px; font-size: 12px; color: var(--explain); line-height: 1.6; }
   .key-overlay { z-index: 60; }
 
   .hand-wrap { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
@@ -545,7 +547,7 @@
   }
   .my-melds { margin-top: 2px; }
   .my-melds .meld .tile { --tw: clamp(26px, 5vw, 40px); }
-  .foot-note { margin-top: 10px; font-size: 15.6px; /* v9：底部操作說明放大 1.3 倍（12px×1.3） */ color: rgba(147,180,232,.85); line-height: 1.6; }
+  .foot-note { margin-top: 10px; font-size: 15.6px; /* v9：底部操作說明放大 1.3 倍（12px×1.3） */ color: var(--explain); line-height: 1.6; }
 
   /* ---------- overlays ---------- */
   .overlay {
@@ -568,12 +570,12 @@
     color: #ffd970; text-shadow: 0 0 18px rgba(255,190,60,.5);
   }
   .panel h2 { margin: 2px 0 8px; font-size: 24px; letter-spacing: 2px; color: #ffe9ad; }
-  .panel .sub { color: #bcd8ff; font-size: 14px; line-height: 1.7; margin: 6px 0; }
+  .panel .sub { color: var(--explain); font-size: 14px; line-height: 1.7; margin: 6px 0; }
   .panel .sub b { color: #ffd970; }
   .girls-row { display: flex; justify-content: center; gap: 26px; margin: 8px 0 2px; }
   .girls-row .g { text-align: center; }
   .girls-row .g .nm { font-weight: 900; color: #ffd970; font-size: 14px; margin-top: 2px; }
-  .girls-row .g .ds { font-size: 12px; color: #93b4e8; }
+  .girls-row .g .ds { font-size: 12px; color: var(--explain); }
   .bigbtn {
     min-height: 54px; padding: 12px 38px; border-radius: 16px; cursor: pointer; margin-top: 14px;
     font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: 3px; color: #3a2400;
@@ -581,7 +583,7 @@
     box-shadow: 0 5px 0 #92600a, 0 10px 24px rgba(0,0,0,.45);
   }
   .bigbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #92600a; }
-  .rules-text { text-align: left; font-size: 14px; line-height: 1.85; color: #dbe8ff; }
+  .rules-text { text-align: left; font-size: 14px; line-height: 1.85; color: var(--explain); }
   .rules-text b { color: #ffd970; }
   .iconbtn.yaku-btn {
     background: linear-gradient(180deg, #7c2d12, #9a3412); border-color: rgba(255,217,112,.8);
@@ -604,7 +606,7 @@
     flex: 0 0 auto; font-size: 12px; font-weight: 900; color: #3a2400;
     background: linear-gradient(180deg, #ffe08a, #f5b301); border-radius: 999px; padding: 2px 10px;
   }
-  .yaku-item .y-desc { font-size: 13.5px; line-height: 1.65; color: #c9dcff; margin-top: 3px; }
+  .yaku-item .y-desc { font-size: 13.5px; line-height: 1.65; color: var(--explain); margin-top: 3px; }
   .yaku-item .y-ex { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 7px; }
   /* 成就收集狀態 */
   .yaku-item.unlocked { border-color: rgba(255,217,112,.85); background: rgba(58,42,8,.55); }
@@ -666,7 +668,7 @@
     flex: 0 0 auto; font-size: 13px; font-weight: 900; color: #3a2400;
     background: linear-gradient(180deg, #ffe08a, #f5b301); border-radius: 999px; padding: 2px 10px;
   }
-  .quest-item .q-desc { font-size: 13px; line-height: 1.6; color: #c9dcff; margin-top: 2px; }
+  .quest-item .q-desc { font-size: 13px; line-height: 1.6; color: var(--explain); margin-top: 2px; }
   .quest-item .q-foot { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
   .quest-bar {
     flex: 1; height: 10px; border-radius: 999px; overflow: hidden;
@@ -727,7 +729,7 @@
   }
   .diff-btn.on .dr { color: #7c4a03; }
   .diff-btn:active { transform: scale(.96); }
-  .diff-note { margin-top: 9px; font-size: 14.5px; line-height: 1.7; color: #dbe8ff; }
+  .diff-note { margin-top: 9px; font-size: 14.5px; line-height: 1.7; color: var(--explain); }
   .diff-note b { color: #ffe9ad; }
   /* v12 鎖定提示放大：進行中半莊的鎖定難度一眼看懂，不再是小字 */
   .diff-note.locked {
@@ -800,7 +802,7 @@
     color: #fff; background: #dc2626; border-radius: 999px; padding: 5px 12px;
     font-size: 16px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
   }
-  .savecode-status { margin-top: 9px; font-size: 13.5px; font-weight: 700; line-height: 1.65; color: #bcd8ff; min-height: 22px; }
+  .savecode-status { margin-top: 9px; font-size: 13.5px; font-weight: 700; line-height: 1.65; color: var(--explain); min-height: 22px; }
   .savecode-status.ok { color: #86efac; }
   .savecode-status.err { color: #fca5a5; }
   .savecode-status.warn { color: #fde68a; }
@@ -820,7 +822,7 @@
     text-shadow: 0 0 20px rgba(255,190,60,.55); margin: 8px 0 0; letter-spacing: 2px;
   }
   .limit-name { font-size: 19px; font-weight: 900; color: #fda4af; letter-spacing: 4px; }
-  .score-line { font-size: 14px; color: #bcd8ff; margin-top: 8px; line-height: 1.7; }
+  .score-line { font-size: 14px; color: var(--explain); margin-top: 8px; line-height: 1.7; }
   .score-line b { color: #fff; }
   .star-burst { position: absolute; pointer-events: none; font-size: 20px; color: #ffd970; animation: burst 1.4s ease-out forwards; }
   @keyframes burst {
@@ -866,7 +868,7 @@
   .shop-rarity.r2 { background: #1e3a8a; color: #bfdbfe; }
   .shop-rarity.r3 { background: #581c87; color: #e9d5ff; }
   .shop-rarity.r4 { background: linear-gradient(180deg, #ffe08a, #f5b301); color: #3a2400; }
-  .shop-desc { font-size: 12.5px; line-height: 1.55; color: #c9dcff; flex: 1; }
+  .shop-desc { font-size: 12.5px; line-height: 1.55; color: var(--explain); flex: 1; }
   .shop-buy {
     min-height: 44px; width: 100%; border-radius: 12px; cursor: pointer;
     font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: 1px;
@@ -876,7 +878,7 @@
   .shop-buy.equip { background: rgba(16,28,68,.95); color: #ffe9ad; border-color: rgba(255,217,112,.7); }
   .shop-buy:disabled { background: #334155; color: #94a3b8; border-color: rgba(148,163,184,.4); cursor: default; }
   .shop-buy.using:disabled { background: rgba(20,83,45,.9); color: #bbf7d0; border-color: rgba(74,222,128,.7); }
-  .shop-status { margin-top: 10px; font-size: 14px; font-weight: 700; line-height: 1.65; color: #bcd8ff; min-height: 22px; text-align: center; }
+  .shop-status { margin-top: 10px; font-size: 14px; font-weight: 700; line-height: 1.65; color: var(--explain); min-height: 22px; text-align: center; }
   .shop-status.ok { color: #86efac; }
   .shop-status.warn { color: #fde68a; }
   @media (max-width: 560px) {
@@ -890,6 +892,46 @@
     .panel h1 { font-size: 25px; }
     .actbtn { padding: 8px 12px; font-size: 15px; letter-spacing: 1px; }
   }
+
+
+  /* v16 開始畫面重排：大按鈕置頂、存檔資訊緊湊居中、難度同頁可見，說明文字放下面 */
+  #startOverlay .panel { padding: 16px 20px 18px; }
+  #startOverlay .girls-row { margin: 4px 0 0; }
+  #startOverlay .girls-row svg { width: 72px; height: 72px; }
+  #startBtn {
+    width: min(440px, 100%); min-height: 64px; margin-top: 10px;
+    font-size: 24px; letter-spacing: 4px;
+  }
+  #startBtn.long-label { font-size: 19px; letter-spacing: 1px; }
+  #newMatchBtn { margin-top: 10px; min-height: 48px; font-size: 16px; font-weight: 900; }
+  #startOverlay .save-info {
+    margin: 12px auto 0; max-width: 540px; padding: 8px 12px;
+    background: rgba(10,22,58,.65); border: 1px solid rgba(255,217,112,.4);
+    border-radius: 14px; font-size: 14px; line-height: 1.65;
+  }
+  #startOverlay .diff-box { margin-top: 10px; }
+  .start-secondary { margin-top: 4px; }
+  /* v16 說明文字顏色選擇 */
+  .text-color-box {
+    margin: 10px auto 4px; max-width: 540px; padding: 10px 12px;
+    background: rgba(10,22,58,.65); border: 1px solid rgba(120,180,255,.35);
+    border-radius: 16px;
+  }
+  .text-color-title { font-weight: 900; color: #ffd970; letter-spacing: 2px; font-size: 15px; }
+  .text-color-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 9px; }
+  .text-color-btn {
+    flex: 1 1 86px; max-width: 104px; min-height: 44px; padding: 6px 2px;
+    border-radius: 12px; cursor: pointer; font-family: inherit;
+    background: rgba(16,28,68,.9); border: 1px solid rgba(140,175,255,.45);
+    font-size: 15px; font-weight: 900;
+  }
+  .text-color-btn.on { border: 2px solid #ffd970; box-shadow: 0 0 0 1px #ffd970 inset; }
+  .text-color-btn:active { transform: scale(.96); }
+  /* v16 結算畫面主按鈕置頂 */
+  .result-next-top { margin: 6px 0 4px; }
+  .result-next-top .bigbtn { margin-top: 6px; width: min(440px, 100%); min-height: 62px; font-size: 22px; }
+  /* v16 商店全部恢復預設 */
+  .shop-reset-row { text-align: center; margin-top: 10px; }
 
   /* ---------- 工程模式（Ctrl+Shift+E，密碼門） ---------- */
   .eng-panel {
@@ -1123,6 +1165,24 @@
       <div class="g"><span id="startMyGirl"></span><div class="nm">你</div><div class="ds">星盤少女</div></div>
       <div class="g"><span id="startOppGirl"></span><div class="nm" id="startOppName">星野小莓</div><div class="ds" id="startOppDesc">對手・打牌很隨便</div></div>
     </div>
+    <button class="bigbtn" id="startBtn">開始對局</button>
+    <br>    <button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新半莊（成就保留）</button>
+    <div class="save-info" id="saveInfo" style="display:none"></div>
+    <div class="diff-box" id="diffBox">
+      <div class="diff-title">🎚 難度（半莊結算星塵幣倍率）</div>
+      <div class="diff-row" id="diffRow" role="group" aria-label="難度選擇"></div>
+      <div class="diff-note" id="diffNote"></div>
+    </div>
+    <div class="start-secondary">
+    <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
+    <br><button class="iconbtn" id="startQuestBtn" style="margin-top:12px">📅 每日任務（完成送星塵幣）</button>
+    <br><button class="iconbtn shop-btn" id="startShopBtn" style="margin-top:12px">🛍 收集冊商店（入門小物 100 起・角色・牌背・桌布・衣服）</button>
+    <br><span class="manual-save-highlight" style="margin-top:12px"><button class="iconbtn" id="startSaveBtn">💾 手動匯出／匯入存檔（備份）</button><span class="manual-save-arrow">← 手動存檔按這裡</span></span>
+    </div>
+    <div class="text-color-box">
+      <div class="text-color-title">🎨 說明文字顏色</div>
+      <div class="text-color-row" id="startTextColorRow" role="group" aria-label="說明文字顏色"></div>
+    </div>
     <div class="sub">
       難度自己選：<b>超簡單／簡單</b>起手牌配得很好、摸牌偏向你要的牌、寶牌也多，<br>越往上越接近真實日麻，但結算星塵幣倍率越高，<br><b>真實日麻是真隨機發牌</b>（起手多半三、四向聽，寶牌隨機翻、摸牌不偏心），<br>
       聽牌時還會提示打哪張，只有立直後才五倍加速自動摸打；<br>聽牌不立直就手動打牌、正常速度，可以改聽。<b>立直＋一發＋裏寶牌</b>，大牌輕鬆胡！<br>
@@ -1130,8 +1190,8 @@
       按「★ 大牌圖鑑」看怎麼湊，一種一種收集吧！<br>
       不過亂打還是可能被對手榮和喔。<br>
       星盤少女和對手整場都會<b>碎碎念輪播台詞</b>，<br>開局、立直、放槍、胡牌、輸贏都有專屬台詞。<br>
-      <b>每日任務完成送星塵幣 🪙</b>，先慢慢存起來，<br>
-      比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000 × 難度倍率</b><br>（簡單 ×1：100,000 點換 10；真實日麻 ×3 換 30，無條件捨去，不設每日上限），<br>難度在下方自己選：超簡單 ×0.5／簡單 ×1／普通 ×1.5／困難 ×2／真實日麻 ×3，<br>
+      <b>每日任務完成送星塵幣 🪙（一天最多 1,000）</b>，先慢慢存起來，<br>
+      比賽是<b>半莊制</b>：固定打 8 局（東1–東4、南1–南4），<br>莊家輪替、連莊加本場，有人被飛（點數負）提前結束。<br>打完一場半莊還能把點數換星塵幣：<b>最終點數 ÷ 10,000 × 難度倍率</b><br>（簡單 ×1：100,000 點換 10；真實日麻 ×3 換 30，無條件捨去，不設每日上限），<br>難度在上方自己選：超簡單 ×0.5／簡單 ×1／普通 ×1.5／困難 ×2／真實日麻 ×3，<br>
       去<b>收集冊商店</b>買入門小物（100 起，第一天就買得起）、<br>牌背、桌布和衣服（天價，慢慢存）！<br>
       <b>新角色對手開放解鎖</b>：櫻花巫女・小櫻 10,000、<br>冰藍騎士・凜 30,000、金髮大小姐・愛麗絲 50,000、<br>路西法女王・莉莉絲 100,000（鎮店之寶）。<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同！
     </div>
@@ -1142,20 +1202,9 @@
     <div class="save-warning" role="alert">
       <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
       自動存檔只存在<b>這台裝置的瀏覽器</b>裡。一旦清除瀏覽資料（網站資料／Cookie）、換手機，或用無痕模式，<b>成就、星塵幣、每日任務、收集冊和對局全部歸零，救不回來</b>。<br>
-      <b>一定要手動保存存檔：</b>按下方「💾 手動匯出／匯入存檔（備份）」→「產生匯出碼」→ 複製到備忘錄，或下載 .json 檔自己留著。拿到星塵幣、解鎖成就後，也要重新匯出一次，備份才是最新的。
+      <b>一定要手動保存存檔：</b>按上方「💾 手動匯出／匯入存檔（備份）」→「產生匯出碼」→ 複製到備忘錄，或下載 .json 檔自己留著。拿到星塵幣、解鎖成就後，也要重新匯出一次，備份才是最新的。
     </div>
-    <div class="diff-box" id="diffBox">
-      <div class="diff-title">🎚 難度（半莊結算星塵幣倍率）</div>
-      <div class="diff-row" id="diffRow" role="group" aria-label="難度選擇"></div>
-      <div class="diff-note" id="diffNote"></div>
-    </div>
-    <div class="save-info" id="saveInfo" style="display:none"></div>
-    <button class="bigbtn" id="startBtn">開始對局</button>
-    <br><button class="iconbtn" id="newMatchBtn" style="margin-top:12px;display:none">重新開始新半莊（成就保留）</button>
-    <br><button class="iconbtn yaku-btn" id="startYakuBtn" style="margin-top:12px">★ 先看大牌圖鑑</button>
-    <br><button class="iconbtn" id="startQuestBtn" style="margin-top:12px">📅 每日任務（完成送星塵幣）</button>
-    <br><button class="iconbtn shop-btn" id="startShopBtn" style="margin-top:12px">🛍 收集冊商店（入門小物 100 起・角色・牌背・桌布・衣服）</button>
-    <br><span class="manual-save-highlight" style="margin-top:12px"><button class="iconbtn" id="startSaveBtn">💾 手動匯出／匯入存檔（備份）</button><span class="manual-save-arrow">← 手動存檔按這裡</span></span>
+
   </div>
 </div>
 
@@ -1164,6 +1213,10 @@
 <div class="overlay" id="rulesOverlay">
   <div class="panel">
     <h2>規則說明</h2>
+    <div class="text-color-box">
+      <div class="text-color-title">🎨 說明文字顏色</div>
+      <div class="text-color-row" id="rulesTextColorRow" role="group" aria-label="說明文字顏色"></div>
+    </div>
     <div class="rules-text">
       <b>基本（半莊制）</b>：雙人日本麻將（立直麻將），每人 13 張，輪流摸打，湊齊 4 組面子＋1 對雀頭（或七對子、國士無雙）並有役才能胡牌。一場比賽固定打 <b>8 局：東1–東4、南1–南4</b>，上方和牌桌中央會顯示目前第幾局（例如南2局）。莊家輪替：莊家胡牌或流局莊家聽牌就<b>連莊</b>（不換局、本場 +1，胡牌多 300 點×本場數），莊家換人才進下一局；南4連莊也照常續打，直到莊家換人才結算。場風前半是東、後半是南，所以<b>南場時南刻子是役牌・場風</b>。立直棒沒被胡走就帶到下一局。<b>有人點數變負（被飛）就提前結束</b>，不然打完南4結算最終點數換星塵幣。中途關掉也沒關係，自動存檔會記住半莊打到第幾局，下次接著打。<br>
       <b>可以吃、碰、槓</b>對手的打牌（槓會翻新寶牌指示牌並補摸一張；碰過的刻子摸到第四張可以<b>加槓</b>，但有被搶槓榮和的風險）。吃／碰之後這一打有<b>食替禁止</b>：不能馬上打同種牌，吃在順子一端時也不能打另一端外側的筋牌，畫面會標 ✕ 並說明。對手不會吃碰槓，打牌很隨便（越貴的角色越會打一點，但還是會放槍）。<br>
@@ -1179,11 +1232,11 @@
       <b>五檔難度自己選</b>（開始畫面，預設「簡單」）：超簡單／簡單／普通／困難／真實日麻，越難起手越普通、摸牌越不偏心、對手越會防守和立直，但半莊結算星塵幣倍率越高（×0.5／×1／×1.5／×2／×3）。半莊開始時鎖定該場難度與倍率，進行中改選只對下一半莊生效，遊戲畫面頂欄與牌桌中央會常駐顯示本場鎖定難度（例如「難度：真實日麻 ×3」）；開始畫面有進行中半莊時，「繼續對局」會註明鎖定難度，想換難度要按「重新開始新半莊（用所選難度）」。成就圖鑑各難度照常解鎖，每日任務獎勵不套倍率。<b>真實日麻是真隨機</b>：你和對手都從牌山隨機發 13 張（起手多半三、四向聽，偶爾才好）、寶牌指示隨機翻（不保證命中你的手牌，可能 0 張寶牌）、牌山不種進張與寶牌、摸牌偏向 0、對手不被弱化（不強制爛起手、不避開寶牌、聽牌照常摸牌、進張不被換掉，只保留角色個性的放槍／立直／防守倍率差異）。其餘四檔簡單以下你的起手牌故意配好（各種大牌主題輪流出現）、摸牌偏向進張與胡牌、寶牌常在你手上、對手很少立直又常放槍。聽牌提示會告訴你打哪張、聽什麼、可能胡哪種大牌。只有立直後遊戲才五倍加速自動摸打，聽牌不立直就手動打牌、正常速度。索子二到九每張都有一條不同顏色的索子（藍、紅、紫、橘、粉、青、黑、金），好認牌。<br>
       <b>成就收集</b>：圖鑑裡每一種牌型只要你胡過一次就會點亮打勾，上方 🏆 顯示收集進度，全部湊齊有完成提示。沒湊到的在圖鑑裡是灰色的，照著說明去湊吧。<br>
       <b>角色對手與台詞</b>：收集冊「👧 角色對手」分頁可以解鎖新女孩當對手——星野小莓免費預設、櫻花巫女・小櫻 10,000（溫柔系，常放槍）、冰藍騎士・凜 30,000（冷酷系，話少、偶爾立直嚇你）、金髮大小姐・愛麗絲 50,000（傲嬌系，輸了嘴硬）、路西法女王・莉莉絲 100,000（鎮店之寶，黑金禮服）。每人髮色、髮型、招牌服裝、個性都不同，越貴越會打一點（少放槍、多立直），但在超簡單／簡單難度下依然很好打（高難度就看你選的檔位）。解鎖後自動選她當對手，也可以隨時在商店換回買過的角色，進行中的半莊也會馬上換人接著打。「對手衣服」買的衣服任何對手都能穿，裝備初始款「莓果洋裝／招牌服裝」就回到各自的招牌服裝。星盤少女和對手整場都會碎碎念輪播台詞（摸牌、打牌、等待時隨機講），開局、立直、放槍、胡牌、流局、半莊輸贏也都有依個性寫的專屬台詞。<br>
-      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 150、比賽點數 ÷ 10,000 × 難度倍率換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
+      <b>收集冊商店</b>：按上方「🛍 收集冊」用星塵幣買東西。入門小物只要 100–150（星塵髮夾 100、戴在星盤少女頭上；櫻花小桌墊 150、鋪在牌桌中央），第一天做完每日任務就買得起，兩件可以同時裝備、按一下卸下。角色（小櫻 10,000、凜 30,000、愛麗絲 50,000、莉莉絲 100,000）、牌背（櫻花、翡翠、黑曜石、金龍、銀河、路西法）、桌布（櫻花神社、翡翠溫泉、深海龍宮、紫晶星雲、黃金賭場、路西法王座）和星盤少女／對手的衣服（巫女、女僕、旗袍、泳裝、禮服）價格天價，每日任務一天最多賺 1,000、比賽點數 ÷ 10,000 × 難度倍率換幣不設上限，傳說級還是要存好一陣子。買了自動裝備（角色自動選她當對手），也可以隨時換回買過的；使用中的再按一下就卸下恢復預設款，商店上方「↩ 全部恢復預設」一次全卸，已買的都保留；收集進度看商店上方，角色也算進收集進度。收集冊跟成就、星塵幣一起存檔，清除瀏覽資料一樣會洗掉，買完記得手動匯出存檔碼。飾品、頭像框、胡牌特效之後再開放。<br>
       <b>自動存檔（不算備份！）</b>：成就進度和對局（點數、局數、手牌）會自動存在這台裝置的瀏覽器裡，下次打開按「繼續對局」接著玩。但只要<b>清除瀏覽資料（網站資料／Cookie），存檔就會全部被洗掉</b>，成就、星塵幣、每日任務、對局全部歸零，無法復原；換手機、換瀏覽器、無痕模式也讀不到。想全部重來，在圖鑑最下面按「清除存檔」。<br>
       <b>存檔碼（一定要手動保存）</b>：在圖鑑最下面按「產生匯出碼」，成就＋星塵幣＋每日任務＋收集冊＋對局會加密成一串文字。<b>產生出來還不算保存完成</b>，一定要再按「複製存檔碼」貼到備忘錄，或下載 .json 檔到本地自己留著。之後拿到星塵幣或解鎖新成就，記得重新匯出一次，舊存檔碼不會自己更新。換手機或清完資料後，貼上存檔碼（或選 .json 檔）按「匯入存檔」就能還原。手機瀏覽器也能複製貼上和選檔案。<br>
       <b>點數換星塵幣</b>：一場半莊結束（打完南4，或有人被飛提前結束）時，用你的<b>最終點數 ÷ 10,000（無條件捨去）× 該半莊難度倍率</b>換星塵幣，直接入錢包並進存檔。倍率：超簡單 ×0.5、簡單 ×1、普通 ×1.5、困難 ×2、真實日麻 ×3。例如最終 100,000 點，簡單換 10、普通換 15、真實日麻換 30；123,456 點簡單換 12。難度以該半莊開始時鎖定的為準，進行中改選不影響這場。最終點數低於起始 25,000 點或被飛（負分）換 0，<b>不扣錢</b>。<b>不設每日上限</b>，打越多場賺越多（一場半莊約一兩分鐘，認真玩一小時大約能換好幾百枚），結算畫面會顯示換到多少。換到的錢一樣要手動匯出存檔碼保存，清除瀏覽資料會洗掉。<br>
-      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場半莊），完成自動送星塵幣入錢包，全部完成還有額外獎勵，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、新角色對手（小櫻 10,000 起，莉莉絲 100,000 鎮店之寶）、牌背、桌布和衣服，後面價格天價（傳說級要存好幾個月），慢慢存。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
+      <b>每日任務與星塵幣</b>：每天有 4 個任務（胡牌 3 次、立直 1 次、胡 4 番以上、打完一場半莊），完成自動送星塵幣入錢包，全部完成還有額外獎勵，一天最多 1,000，任務每天 0 點重置。星塵幣拿去「🛍 收集冊」買入門小物（100–150，第一天就買得起）、新角色對手（小櫻 10,000 起，莉莉絲 100,000 鎮店之寶）、牌背、桌布和衣服，後面價格天價（傳說級要存好幾個月），慢慢存。<b>拿到錢一定要手動匯出存檔碼保存起來</b>，清除瀏覽資料會把錢連同存檔一起洗掉，歸零救不回來。
     </div>
     <button class="bigbtn" id="rulesCloseBtn">知道了</button>
   </div>
@@ -1240,9 +1293,10 @@
 <div class="overlay" id="shopOverlay">
   <div class="panel shop-panel">
     <h2>🛍 收集冊商店</h2>
-    <div class="sub" style="text-align:center">用星塵幣買入門小物、角色、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>👧 角色對手：小櫻 10,000・凜 30,000・愛麗絲 50,000・莉莉絲 100,000，<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同，整場碎碎念！<br>傳說級是天價（每日任務一天最多賺 150，比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限，選真實日麻 ×3 賺最快）——慢慢存，存到就是你的！</div>
+    <div class="sub" style="text-align:center">用星塵幣買入門小物、角色、牌背、桌布和衣服，買了自動裝備、馬上看得到。<br>使用中的再按一下就卸下、恢復預設款；也可以按「↩ 全部恢復預設」一次全卸，已買的都保留。<br>入門小物只要 100–150，第一天做完每日任務就買得起；<br>👧 角色對手：小櫻 10,000・凜 30,000・愛麗絲 50,000・莉莉絲 100,000，<br>解鎖後選她當對手，每人髮色、服裝、個性、台詞都不同，整場碎碎念！<br>傳說級是天價（每日任務一天最多賺 1,000，比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限，選真實日麻 ×3 賺最快）——慢慢存，存到就是你的！</div>
     <div class="wallet-box">🪙 星塵幣錢包　<span id="shopCoins">0</span></div>
     <div class="ach-progress" id="shopProgress"></div>
+    <div class="shop-reset-row"><button class="iconbtn" id="shopResetBtn">↩ 全部恢復預設（已買的保留）</button></div>
     <div class="shop-tabs" id="shopTabs"></div>
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-status" id="shopStatus" aria-live="polite"></div>
@@ -1262,13 +1316,67 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v15.html。 */
-var GAME_VERSION = "v15";
+   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v16.html。 */
+var GAME_VERSION = "v16";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
   var tags = document.querySelectorAll("[data-game-version]");
   for (var i = 0; i < tags.length; i++) tags[i].textContent = GAME_VERSION;
+}
+
+/* v16 說明文字顏色：預設冰藍白（比舊版亮），可選五色，立即生效並存檔（進存檔碼）；
+   紅色警告與按鈕顏色不跟著變 */
+var TEXT_COLORS = [
+  { id: "ice",   label: "冰藍白", value: "#eef6ff" },
+  { id: "gold",  label: "金色",   value: "#ffe9ad" },
+  { id: "white", label: "白色",   value: "#ffffff" },
+  { id: "pink",  label: "粉紅",   value: "#ffd6e8" },
+  { id: "green", label: "綠色",   value: "#bbf7d0" }
+];
+function sanitizeTextColor(id){
+  for (var i = 0; i < TEXT_COLORS.length; i++)
+    if (TEXT_COLORS[i].id === id) return id;
+  return "ice";
+}
+function textColorValue(id){
+  id = sanitizeTextColor(id);
+  for (var i = 0; i < TEXT_COLORS.length; i++)
+    if (TEXT_COLORS[i].id === id) return TEXT_COLORS[i].value;
+  return TEXT_COLORS[0].value;
+}
+function applyTextColor(){
+  if (typeof document === "undefined") return;
+  var id = sanitizeTextColor(typeof SAVE !== "undefined" && SAVE ? SAVE.textColor : "ice");
+  document.documentElement.style.setProperty("--explain", textColorValue(id));
+  var btns = document.querySelectorAll("button[data-text-color]");
+  for (var i = 0; i < btns.length; i++){
+    var on = btns[i].getAttribute("data-text-color") === id;
+    btns[i].classList.toggle("on", on);
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function buildTextColorUI(){
+  if (typeof document === "undefined") return;
+  ["startTextColorRow", "rulesTextColorRow"].forEach(function(rowId){
+    var row = el(rowId);
+    if (!row || row.children.length) return;
+    TEXT_COLORS.forEach(function(c){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "text-color-btn";
+      btn.setAttribute("data-text-color", c.id);
+      btn.style.color = c.value;
+      btn.textContent = c.label;
+      row.appendChild(btn);
+    });
+  });
+  applyTextColor();
+}
+function selectTextColor(id){
+  SAVE.textColor = sanitizeTextColor(id);
+  persistSave();
+  applyTextColor();
 }
 var HONOR_NAMES = ["東","南","西","北","白","發","中"];
 var NUM_KANJI = ["一","二","三","四","五","六","七","八","九"];
@@ -5788,6 +5896,7 @@ function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
   }
   el("resultPanel").innerHTML = bursts +
     "<h2>" + title + "</h2>" +
+    '<div class="result-next-top">' + nextButtonHTML() + "</div>" +
     '<div class="girls-row"><div class="g">' +
       girlSVG(winner === 0 ? "blue" : opponentChar().kind, "happy", 84) +
       '<div class="nm">' + (winner === 0 ? "你" : oppName()) + "</div></div></div>" +
@@ -5803,7 +5912,7 @@ function showWinResult(winner, tsumo, ev, winTile, scored, payment, stickBonus){
           ? "<br>🎉 全部湊齊！圖鑑 " + LAST_UNLOCKS.progress.total + " 種牌型全收集，你是星盤大師！"
           : "") + "</div>"
       : "") +
-    questRewardsHTML() + matchRewardHTML() + scoreLineHTML() + nextButtonHTML();
+    questRewardsHTML() + matchRewardHTML() + scoreLineHTML();
   el("resultOverlay").classList.add("show");
 }
 function showRyuukyokuResult(tenpai, penalty){
@@ -5811,6 +5920,7 @@ function showRyuukyokuResult(tenpai, penalty){
   var myWaits = tenpai[0] ? playerWaits() : [];
   el("resultPanel").innerHTML =
     "<h2>流局</h2>" +
+    '<div class="result-next-top">' + nextButtonHTML() + "</div>" +
     '<div class="sub">牌摸完了，沒有人胡牌。</div>' +
     '<div class="sub">你：<b>' + (tenpai[0] ? "聽牌（等待 " + waitsText(myWaits) + "）" : "沒聽牌") +
     "</b>　・　" + oppShortName() + "：<b>" + (tenpai[1] ? "聽牌（等待 " + waitsText(oppWaits) + "）" : "沒聽牌") + "</b></div>" +
@@ -5821,14 +5931,14 @@ function showRyuukyokuResult(tenpai, penalty){
     "</div>" +
     (penalty ? '<div class="sub">' + (penalty > 0 ? oppShortName() + "付你不聽罰符 1,000 點" : "你付" + oppShortName() + "不聽罰符 1,000 點") + "</div>" : "") +
     (G.sticks && !isMatchOver() ? '<div class="sub">立直棒 ' + G.sticks + " 根帶到下一局</div>" : "") +
-    questRewardsHTML() + matchRewardHTML() + scoreLineHTML() + nextButtonHTML();
+    questRewardsHTML() + matchRewardHTML() + scoreLineHTML();
   el("resultOverlay").classList.add("show");
 }
 
 
 /* ============================================================
    收集冊商店：入門小物 + 角色 + 牌背 + 桌布 + 衣服（星塵幣購買，天價慢慢存）
-   - 每日任務一天最多 150；比賽結束最終點數 ÷ 10,000 換星塵幣（不設上限），傳說級還是要存好一陣子
+   - 每日任務一天最多 1,000；比賽結束最終點數 ÷ 10,000 換星塵幣（不設上限），傳說級還是要存好一陣子
    - 買了自動裝備；角色買了自動選她當對手；已買與裝備都進自動存檔與存檔碼
    - 之後再加：飾品、頭像框、胡牌特效
    ============================================================ */
@@ -6023,9 +6133,25 @@ function equipShopItem(id){
     persistSave();
     return { ok: true, item: it, equipped: now };
   }
+  /* v16：使用中的非預設款再按一下＝卸下，恢復該分類的預設款（已買的保留） */
+  var defId = shopDefaultId(it.cat);
+  if (equippedItemId(it.cat) === id && id !== defId){
+    ensureShop().equip[it.cat] = defId;
+    persistSave();
+    return { ok: true, item: it, equipped: false, defaultItem: shopItem(defId) };
+  }
   ensureShop().equip[it.cat] = id;
   persistSave();
   return { ok: true, item: it, equipped: true };
+}
+/* v16：全部恢復預設（角色回小莓、牌背／桌布／衣服回初始款、入門小物全卸；已買的保留） */
+function resetAllShopEquip(){
+  var shop = ensureShop();
+  ["char", "back", "cloth", "my", "opp"].forEach(function(cat){
+    shop.equip[cat] = shopDefaultId(cat);
+  });
+  shop.equip.item = {};
+  persistSave();
 }
 /* 把已裝備的桌布／衣服／牌背套到畫面上 */
 function applyShopVisuals(){
@@ -6098,9 +6224,13 @@ function buildShopList(){
     var r = shopRarity(it.price), btn;
     if (equipped && it.cat === "item")
       btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">✓ 使用中（按一下卸下）</button>';
+    else if (equipped && it.price > 0)
+      /* v16：使用中的非預設款可按一下卸下回預設 */
+      btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">' +
+        (it.cat === "char" ? "✓ 對戰中（按一下換回小莓）" : "✓ 使用中（按一下卸下回預設）") + "</button>";
     else if (equipped)
       btn = '<button class="shop-buy using" disabled>' +
-        (it.cat === "char" ? "✓ 對戰中" : "✓ 使用中") + "</button>";
+        (it.cat === "char" ? "✓ 對戰中（預設）" : "✓ 使用中（預設）") + "</button>";
     else if (owned)
       btn = '<button class="shop-buy equip" data-shop-equip="' + it.id + '">' +
         (it.cat === "char" ? "選她當對手" : "裝備") + "</button>";
@@ -6143,16 +6273,16 @@ var LAST_UNLOCKS = null;
 var LAST_QUEST_REWARDS = null;
 var LAST_MATCH_REWARD = null; /* 這場比賽結束時點數換到的星塵幣（結算畫面顯示用） */
 var DAILY_QUESTS = [
-  { id: "wins",   icon: "🀄", name: "胡牌 3 次",               target: 3, reward: 30,
+  { id: "wins",   icon: "🀄", name: "胡牌 3 次",               target: 3, reward: 200,
     desc: "今天胡牌 3 次（自摸、榮和都算）。" },
-  { id: "riichi", icon: "🔥", name: "立直 1 次",               target: 1, reward: 20,
+  { id: "riichi", icon: "🔥", name: "立直 1 次",               target: 1, reward: 150,
     desc: "門前清聽牌時宣言立直 1 次。" },
-  { id: "bigwin", icon: "★",  name: "胡 4 番以上 1 次",        target: 1, reward: 30,
+  { id: "bigwin", icon: "★",  name: "胡 4 番以上 1 次",        target: 1, reward: 200,
     desc: "胡一次 4 番以上的大牌（役滿也算）。" },
-  { id: "match",  icon: "🏁", name: "打完一場半莊",            target: 1, reward: 50,
+  { id: "match",  icon: "🏁", name: "打完一場半莊",            target: 1, reward: 300,
     desc: "打完一場半莊（東1–南4共 8 局，有人被飛會提前結束）。半莊結束還會用最終點數 ÷ 10,000 × 難度倍率換星塵幣（不設每日上限；任務獎勵本身不套倍率）。" }
 ];
-var DAILY_BONUS = 20; /* 今日任務全部完成的額外獎勵 */
+var DAILY_BONUS = 150; /* 今日任務全部完成的額外獎勵（v16：200+150+200+300+150=一天最多 1,000） */
 function todayKey(d){
   d = d || new Date();
   function pad(n){ return ("0" + n).slice(-2); }
@@ -6176,7 +6306,7 @@ function sanitizeDaily(raw){
 }
 function emptySave(){
   return { v: 1, ach: {}, match: null, muted: false, coins: 0, daily: freshDaily(),
-           shop: freshShop(), diffId: "easy" }; /* v11 玩家難度選擇，預設簡單 */
+           shop: freshShop(), diffId: "easy", textColor: "ice" }; /* v11 難度預設簡單；v16 說明文字顏色預設冰藍白 */
 }
 function loadSave(){
   try {
@@ -6193,6 +6323,7 @@ function loadSave(){
     out.daily = sanitizeDaily(data.daily) || freshDaily();
     out.shop = sanitizeShop(data.shop);
     out.diffId = sanitizeDiffId(data.diffId); /* 舊存檔沒這欄位 -> null，之後依目前難度推定 */
+    out.textColor = sanitizeTextColor(data.textColor); /* 舊存檔沒這欄位 -> 冰藍白 */
     return out;
   } catch (e) { return emptySave(); }
 }
@@ -6549,7 +6680,7 @@ function refreshDiffUI(){
         lockedLabel + "」</span><br>你現在選的是「<b>" +
         diffLabelById(selId) + "</b>」，按「繼續對局」還是打鎖定的「" +
         lockedLabel + "」，不會變成所選難度。" +
-        "<br>想打「" + diffLabelById(selId) + "」，要按下面紅色的「<b>重新開始新半莊（用" +
+        "<br>想打「" + diffLabelById(selId) + "」，要按上面紅色的「<b>重新開始新半莊（用" +
         diffLabelById(selId) + "）</b>」。" +
         "<br>成就照常解鎖，每日任務獎勵不套倍率。";
     } else {
@@ -6573,16 +6704,15 @@ function refreshStartOverlay(){
   var sum = dailyProgressSummary();
   var info = el("saveInfo");
   var walletLine = "🪙 星塵幣 " + fmtScore(walletCoins()) +
-    "（去收集冊買角色、牌背、桌布、衣服）" +
-    "<br>🛍 收集冊 " + shopProgress().got + "/" + shopProgress().total +
-    "<br>📅 今日任務 " + sum.done + "/" + sum.total +
-    (sum.allDone ? "　🎉 今日全完成，明天再來！" : "（完成送星塵幣）");
+    "　・　🛍 收集冊 " + shopProgress().got + "/" + shopProgress().total +
+    "　・　📅 今日任務 " + sum.done + "/" + sum.total +
+    (sum.allDone ? "　🎉 今日全完成！" : "");
   info.style.display = "";
   if (hasSavedMatch()){
     var m = SAVE.match;
     info.innerHTML = "💾 有存檔：半莊" + roundLabel(m.handNo) + "（第 " + clampHandNo(m.handNo) + "/8 局）" + (m.honba ? "・" + m.honba + "本場" : "") +
       "　你 " + fmtScore(m.scores[0]) + " 點・" + oppShortName() + " " + fmtScore(m.scores[1]) + " 點" +
-      "<br>🏆 成就收集 " + p.got + "/" + p.total + "<br>" + walletLine;
+      "<br>🏆 成就 " + p.got + "/" + p.total + "　・　" + walletLine;
     /* v12：雙按鈕明示鎖定難度與所選難度，不再讓人以為選了就生效 */
     var lockedId = m.diffId || "easy";
     var selId2 = SAVE.diffId || lockedId;
@@ -6594,8 +6724,8 @@ function refreshStartOverlay(){
     el("newMatchBtn").classList.toggle("diff-mismatch", selId2 !== lockedId);
     el("newMatchBtn").style.display = "";
   } else {
-    info.innerHTML = "🏆 成就收集 " + p.got + "/" + p.total +
-      (p.complete ? "　🎉 全部湊齊！" : "") + "<br>" + walletLine;
+    info.innerHTML = "🏆 成就 " + p.got + "/" + p.total +
+      (p.complete ? "　🎉 全部湊齊！" : "") + "　・　" + walletLine;
     el("startBtn").textContent = "開始對局";
     el("startBtn").classList.remove("long-label");
     el("newMatchBtn").classList.remove("diff-mismatch");
@@ -6616,6 +6746,7 @@ function clearSave(){
   LAST_UNLOCKS = null;
   LAST_QUEST_REWARDS = null;
   LAST_MATCH_REWARD = null;
+  applyTextColor(); /* v16：清除存檔後文字顏色回冰藍白 */
   updateAchChip();
   updateCoinChip();
   buildQuestList();
@@ -6687,7 +6818,8 @@ function encodeSaveCode(save, exportedAt){
       coins: sanitizeCoins(save && save.coins),
       daily: sanitizeDaily(save && save.daily),
       shop: sanitizeShop(save && save.shop),
-      diffId: sanitizeDiffId(save && save.diffId) || "easy"
+      diffId: sanitizeDiffId(save && save.diffId) || "easy",
+      textColor: sanitizeTextColor(save && save.textColor)
     }
   };
   var plain = utf8ToBytes(JSON.stringify(payload));
@@ -6822,7 +6954,8 @@ function normalizeImportedSave(raw){
            coins: sanitizeCoins(raw.coins),
            daily: sanitizeDaily(raw.daily) || freshDaily(),
            shop: sanitizeShop(raw.shop),
-           diffId: sanitizeDiffId(raw.diffId) }; /* 舊存檔碼沒欄位 -> null，匯入後推定 */
+           diffId: sanitizeDiffId(raw.diffId), /* 舊存檔碼沒欄位 -> null，匯入後推定 */
+           textColor: sanitizeTextColor(raw.textColor) };
 }
 function decodeSaveCode(text){
   if (typeof text !== "string" || !text.replace(/\s+/g, ""))
@@ -6897,6 +7030,7 @@ function applyImportedSave(save){
   G = null; /* 舊對局作廢，避免畫面重繪把舊局寫回存檔；回開始畫面接著玩 */
   if (typeof document === "undefined") return;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
+  applyTextColor(); /* v16：文字顏色跟著存檔碼過來 */
   updateAchChip();
   updateCoinChip();
   buildQuestList();
@@ -7859,6 +7993,7 @@ function buildEngDOM(){
    ============================================================ */
 function initUI(){
   applyGameVersion();
+  buildTextColorUI(); /* v16 說明文字顏色 */
   fillKeyTables(); /* v8：開始畫面與 G 小卡的鍵位表 */
   muted = !!SAVE.muted;
   el("muteBtn").textContent = muted ? "🔇" : "🔊";
@@ -7867,6 +8002,14 @@ function initUI(){
   updateCoinChip();
   buildQuestList();
   refreshStartOverlay();
+  ["startTextColorRow", "rulesTextColorRow"].forEach(function(rowId){
+    el(rowId).addEventListener("click", function(e){
+      var btn = e.target.closest("button[data-text-color]");
+      if (!btn) return;
+      ensureAudio(); sndClick();
+      selectTextColor(btn.getAttribute("data-text-color"));
+    });
+  });
   el("diffRow").addEventListener("click", function(e){
     var btn = e.target.closest("button[data-diff-id]");
     if (!btn) return;
@@ -8008,6 +8151,15 @@ function initUI(){
     shopArmedId = null;
     buildShopList();
   });
+  el("shopResetBtn").addEventListener("click", function(){
+    ensureAudio(); sndClick();
+    shopArmedId = null;
+    resetAllShopEquip();
+    applyShopVisuals();
+    buildShopList();
+    refreshStartOverlay();
+    setShopStatus("↩ 已全部恢復預設：對手回星野小莓、牌背／桌布／衣服回初始款、入門小物全卸下。已買的都保留，想用再按裝備就好。", "ok");
+  });
   el("shopGrid").addEventListener("click", function(e){
     ensureAudio();
     var equipBtn = e.target.closest("button[data-shop-equip]");
@@ -8023,7 +8175,9 @@ function initUI(){
         applyShopVisuals();
         buildShopList();
         setShopStatus(er.equipped === false
-          ? "已卸下「" + er.item.name + "」，想戴再按裝備就好。"
+          ? "已卸下「" + er.item.name + "」" +
+            (er.defaultItem ? "，已恢復預設「" + er.defaultItem.name + "」" : "") +
+            "。已買的保留，想用再按裝備就好。"
           : er.item.cat === "char"
             ? "✓ 已選「" + er.item.name + "」當對手，馬上生效（進行中的半莊也會換她接著打）！她說：" +
               charByShopId(er.item.id).quote + " 記得之後手動匯出存檔碼保存。"
@@ -8072,7 +8226,7 @@ function initUI(){
     } else {
       buildShopList();
       setShopStatus(r.reason === "poor"
-        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +150，打比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限（真實日麻 ×3），慢慢存！"
+        ? "星塵幣不夠，還差 🪙 " + fmtScore(r.lack) + "。每日任務一天最多 +1,000，打比賽最終點數 ÷ 10,000 × 難度倍率換幣不設上限（真實日麻 ×3），慢慢存！"
         : "這個已經買過了。", "warn");
     }
   });
@@ -8635,6 +8789,9 @@ if (typeof module !== "undefined" && module.exports){
     SHOP_ITEMS: SHOP_ITEMS, SHOP_CATS: SHOP_CATS, sanitizeShop: sanitizeShop,
     shopProgress: shopProgress, buyShopItem: buyShopItem, equipShopItem: equipShopItem,
     isOwned: isOwned, equippedItemId: equippedItemId, isItemEquipped: isItemEquipped,
+    resetAllShopEquip: resetAllShopEquip, TEXT_COLORS: TEXT_COLORS,
+    sanitizeTextColor: sanitizeTextColor, applyImportedSave: applyImportedSave,
+    getSAVE: function(){ return SAVE; },
     girlSVG: girlSVG, tileBackHTML: tileBackHTML,
     CHARACTERS: CHARACTERS, MY_LINES: MY_LINES, GIRL_VISUALS: GIRL_VISUALS,
     charByShopId: charByShopId, charById: charById, opponentChar: opponentChar,
