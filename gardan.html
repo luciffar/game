@@ -59,8 +59,11 @@
   .stage{ position:relative; border-radius:16px; overflow:hidden;
     box-shadow:0 8px 24px var(--shadow); border:2px solid var(--line); background:#79b84a; }
   canvas#game{ display:block; width:100%; height:auto; touch-action:manipulation; cursor:pointer; }
+  .verBadge{ position:absolute; right:10px; bottom:8px; z-index:5; pointer-events:none;
+    background:rgba(16,24,10,.72); color:#ffd94d; font-weight:900; font-size:15px;
+    border:1.6px solid rgba(232,185,62,.85); border-radius:99px; padding:1px 11px; letter-spacing:1px; }
   .overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
-    justify-content:center; gap:12px; text-align:center; padding:20px;
+    justify-content:center; gap:12px; text-align:center; padding:20px; overflow-y:auto;
     background:rgba(24,38,16,.55); color:#fff; }
   .overlay h1{ margin:0; font-size:clamp(30px,6vw,52px); letter-spacing:2px;
     text-shadow:0 3px 0 rgba(0,0,0,.35); }
@@ -71,21 +74,218 @@
     border-radius:99px; cursor:pointer; box-shadow:0 5px 0 #2c5218; }
   .big:active{ transform:translateY(3px); box-shadow:0 2px 0 #2c5218; }
   .hidden{ display:none !important; }
-  .toast{ position:absolute; left:50%; top:14px; transform:translateX(-50%);
+  .toast{ position:fixed; z-index:99; left:50%; top:14px; transform:translateX(-50%);
     background:rgba(30,45,18,.88); color:#ffe9a8; font-weight:800; font-size:clamp(15px,3vw,20px);
     padding:8px 20px; border-radius:99px; pointer-events:none; opacity:0; transition:opacity .25s;
     white-space:nowrap; }
   .toast.show{ opacity:1; }
   .hint{ margin:8px 2px 0; font-size:13px; opacity:.75; line-height:1.6; }
+
+  /* ---------- v3 meta UI ---------- */
+  .coinbox{ display:flex; align-items:center; gap:6px; background:var(--panel);
+    border:2px solid var(--line); border-radius:14px; padding:4px 12px;
+    font-size:18px; font-weight:800; min-height:56px; box-shadow:0 3px 0 var(--shadow); }
+  .coinbox small{ display:block; font-size:11px; font-weight:600; opacity:.65; line-height:1; }
+  .menuRow{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .menuBtn{ min-height:48px; padding:8px 18px; font:inherit; font-size:16px; font-weight:900;
+    color:#fff; background:rgba(46,95,163,.92); border:3px solid #16335e; border-radius:99px;
+    cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .menuBtn:active{ transform:translateY(2px); box-shadow:none; }
+  .walletLine{ font-size:18px; font-weight:900; color:#ffe27a;
+    text-shadow:0 2px 4px rgba(0,0,0,.6); }
+  .titleLine{ font-size:16px; font-weight:800; color:#ffd6e8;
+    text-shadow:0 2px 4px rgba(0,0,0,.6); }
+  .settleBox{ background:rgba(20,35,14,.72); border:2px solid #e8b93e; border-radius:14px;
+    padding:12px 22px; font-size:16px; line-height:1.8; font-weight:700; max-width:92%; }
+  .settleBox .gain{ color:#ffe27a; font-size:20px; font-weight:900; }
+  .panelWrap{ position:fixed; inset:0; z-index:60; display:flex; align-items:center;
+    justify-content:center; background:rgba(15,25,10,.62); padding:12px; }
+  .panel{ background:var(--panel); color:var(--ink); border:3px solid var(--line);
+    border-radius:18px; width:min(700px,96vw); max-height:90vh; overflow-y:auto;
+    padding:16px 18px 20px; box-shadow:0 12px 40px rgba(0,0,0,.45); }
+  .panelHead{ display:flex; align-items:center; gap:10px; position:sticky; top:-16px;
+    background:var(--panel); padding:10px 0 8px; z-index:2; }
+  .panelHead h2{ margin:0; font-size:24px; flex:1; }
+  .closeBtn{ min-width:44px; min-height:44px; font:inherit; font-size:18px; font-weight:900;
+    border-radius:12px; border:2px solid var(--line); background:var(--btn); color:var(--ink); cursor:pointer; }
+  .catHead{ display:flex; align-items:center; gap:8px; margin:18px 0 8px; }
+  .catHead h3{ margin:0; font-size:18px; flex:1; }
+  .smallBtn{ min-height:40px; padding:6px 14px; font:inherit; font-size:14px; font-weight:800;
+    border-radius:99px; border:2px solid var(--line); background:var(--btn); color:var(--ink); cursor:pointer; }
+  .smallBtn:active{ transform:translateY(1px); }
+  .itemGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .item{ background:var(--btn); border:2px solid var(--line); border-radius:14px; padding:10px 12px;
+    display:flex; flex-direction:column; gap:4px; }
+  .item.equipped{ border-color:#e8b93e; box-shadow:0 0 0 2px #e8b93e; }
+  .item .nm{ font-weight:900; font-size:16px; }
+  .item .ds{ font-size:13px; opacity:.8; line-height:1.5; flex:1; }
+  .item .pr{ font-weight:900; color:#b97e06; }
+  @media (prefers-color-scheme: dark){ .item .pr{ color:var(--sun); } }
+  .buyBtn{ min-height:44px; font:inherit; font-weight:900; font-size:15px; cursor:pointer;
+    border-radius:99px; border:2px solid #35631e; color:#fff;
+    background:linear-gradient(180deg,#7cc24f,#4c8f2e); }
+  .buyBtn.alt{ background:rgba(46,95,163,.95); border-color:#16335e; }
+  .buyBtn.owned{ background:var(--panel2); color:var(--ink); border-color:var(--line); }
+  .rowItem{ display:flex; align-items:center; gap:10px; background:var(--btn);
+    border:2px solid var(--line); border-radius:14px; padding:10px 14px; margin-bottom:8px; }
+  .rowItem .grow{ flex:1; }
+  .rowItem .nm{ font-weight:900; font-size:16px; }
+  .rowItem .ds{ font-size:13px; opacity:.8; line-height:1.5; }
+  .rowItem.done{ border-color:#e8b93e; background:linear-gradient(180deg,rgba(232,185,62,.20),rgba(232,185,62,.06)); }
+  .rowItem.locked{ filter:grayscale(.8); opacity:.62; }
+  .badge2{ font-weight:900; white-space:nowrap; }
+  .progBar{ height:10px; border-radius:99px; background:var(--panel2);
+    border:1.5px solid var(--line); overflow:hidden; margin-top:5px; }
+  .progBar i{ display:block; height:100%; background:linear-gradient(90deg,#f6b81e,#e8b93e); }
+  .warnBox{ background:rgba(192,57,43,.14); border:2px solid #c0392b; border-radius:14px;
+    padding:10px 14px; font-weight:700; line-height:1.7; margin-bottom:12px; }
+  .saveBtns{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .redBtn{ min-height:48px; padding:8px 20px; font:inherit; font-size:16px; font-weight:900;
+    color:#fff; background:linear-gradient(180deg,#e05252,#b03a2e); border:3px solid #7b241c;
+    border-radius:99px; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.3); }
+  #saveCode{ width:100%; min-height:84px; font:inherit; font-size:13px; border-radius:12px;
+    border:2px solid var(--line); background:var(--btn); color:var(--ink); padding:10px; }
+  .saveMsg{ font-weight:800; min-height:24px; margin-top:8px; }
+  /* v4: shop upgrades on top, red + larger */
+  .catHead.upCat h3{ color:#d92b2b; font-size:23px; font-weight:900; }
+  .item .nm.upNm{ color:#d92b2b; font-size:19px; font-weight:900; }
+  .item .pr.upPr{ color:#d92b2b; font-size:18px; font-weight:900; }
+  .buyBtn.upOwned{ background:linear-gradient(180deg,#3fae5a,#2c7d40); border-color:#1e5c2e; color:#fff; }
+  /* v4: plant card accent colors */
+  .card{ border-color:var(--pc,var(--line)); }
+  .card.sel{ border-color:var(--accent); }
+  /* v4: shovel */
+  .shovelBtn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .shovelBtn .shIco{ font-size:22px; line-height:1; }
+  .shovelBtn .shNm{ font-size:12px; font-weight:900; }
+  .shovelBtn.on{ border-color:#d92b2b; color:#d92b2b; background:#ffe3e3;
+    box-shadow:0 0 0 2px #d92b2b, 0 3px 0 var(--shadow); }
+  canvas#game.shovelMode{ cursor:crosshair; }
+  /* v4: save-done popup */
+  #saveDoneCode{ width:100%; min-height:84px; font:inherit; font-size:13px; border-radius:12px;
+    border:2px solid var(--line); background:var(--btn); color:var(--ink); padding:10px; }
+  .saveDoneInfo{ font-size:16px; line-height:1.8; font-weight:700; margin-bottom:10px; }
+  /* v5: stage select + locked cards */
+  .stageRow{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:640px; }
+  .stageBtn{ min-height:46px; padding:6px 12px; font:inherit; font-size:14px; font-weight:900;
+    color:#fff; background:rgba(46,95,163,.92); border:3px solid #16335e; border-radius:14px;
+    cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.35); line-height:1.25; }
+  .stageBtn small{ display:block; font-size:11px; font-weight:700; opacity:.85; }
+  .stageBtn.sel{ background:linear-gradient(180deg,#7cc24f,#4c8f2e); border-color:#ffe27a;
+    box-shadow:0 0 0 2px #ffe27a, 0 3px 0 rgba(0,0,0,.35); }
+  .stageBtn.locked{ background:rgba(70,80,95,.85); border-color:#39424f; filter:grayscale(.6); }
+  .stageBtn.cleared{ border-color:#e8b93e; }
+  .card.locked{ filter:grayscale(.85); opacity:.6; }
+  .card .lockTag{ font-size:11px; font-weight:900; color:#c0392b; }
+  .cards{ flex-wrap:wrap; }
+  .card{ flex:1 1 92px; }
+  /* v5: DEV panel extras */
+  #devPanel{ max-height:88vh; overflow-y:auto; }
+  .devGrid{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .devGrid .devBtn{ min-height:40px; padding:6px 11px; font-size:13.5px; }
+  .devSlider{ margin:9px 0; font-size:13.5px; font-weight:800; }
+  .devSlider label{ display:flex; justify-content:space-between; }
+  .devSlider output{ color:#ffe27a; }
+  .devSlider input[type=range]{ width:100%; min-height:32px; accent-color:#e8b93e; }
+  .devHead{ color:#ffd94d; font-weight:900; margin:12px 0 2px; font-size:14px; }
+  /* v4: DEV panel */
+  #devPanel{ position:fixed; left:12px; bottom:12px; z-index:200; width:min(320px,92vw);
+    background:#101c33; color:#dbe7ff; border:2px solid #e8b93e; border-radius:14px;
+    padding:12px 14px; box-shadow:0 12px 40px rgba(0,0,0,.5); display:none; }
+  #devPanel.open{ display:block; }
+  #devPanel h3{ margin:0 0 10px; font-size:17px; color:#ffd94d; display:flex; }
+  #devPanel h3 span{ flex:1; }
+  .devBtn{ min-height:44px; padding:8px 16px; font:inherit; font-weight:900; font-size:15px;
+    border-radius:99px; border:2px solid #e8b93e; background:#1d4476; color:#fff; cursor:pointer; }
+  .devBtn:active{ transform:translateY(1px); }
+  #devGate{ position:fixed; inset:0; z-index:201; display:none; align-items:center;
+    justify-content:center; background:rgba(10,16,30,.62); padding:12px; }
+  #devGate.open{ display:flex; }
+  .devGateBox{ background:#101c33; color:#dbe7ff; border:2px solid #e8b93e; border-radius:14px;
+    padding:18px 20px; text-align:center; width:min(320px,92vw); }
+  .devGateBox input{ width:100%; min-height:44px; font:inherit; font-size:17px; text-align:center;
+    border-radius:10px; border:2px solid #3f7fc4; background:#0d2242; color:#fff; margin:10px 0; }
+  #devMsg{ color:#ff8a8a; font-weight:800; min-height:22px; margin-top:8px; }
+  #devBal{ font-weight:900; color:#ffe27a; margin-top:10px; min-height:22px; }
+  @media (max-width:640px){
+    .overlay{ gap:7px; padding:12px; justify-content:flex-start; }
+    .overlay h1{ font-size:26px; }
+    .overlay p{ font-size:12.5px; line-height:1.5; }
+    .stageBtn{ min-height:40px; padding:4px 8px; font-size:12.5px; }
+    .big{ min-height:46px; font-size:17px; padding:8px 24px; }
+    .coinbox{ font-size:15px; padding:4px 9px; min-height:52px; }
+    .panel{ padding:12px 12px 16px; }
+    .itemGrid{ grid-template-columns:1fr 1fr; }
+    .menuBtn{ padding:8px 13px; font-size:15px; }
+  }
   @media (max-width:640px){
     .cards{ order:3; flex:1 1 100%; }
     .card{ max-width:none; }
     .ctrls{ margin-left:auto; }
-    .card .nm{ font-size:13px; } .card canvas{ width:38px; height:38px; }
+    .card{ flex:1 1 21%; padding:3px 4px; gap:4px; }
+    .card .nm{ font-size:12.5px; } .card canvas{ width:34px; height:34px; }
     .sunbox{ font-size:18px; padding-right:10px; } .sunbox .ico{ width:30px; height:30px; }
     .cbtn{ min-width:42px; padding:4px 6px; font-size:13px; }
     .card,.sunbox,.cbtn{ min-height:52px; }
   }
+  /* ---------- v8: one-screen layout ---------- */
+  html,body{ height:100dvh; overflow:hidden; }
+  body{ padding:6px; }
+  .wrap{ max-width:none; height:100%; display:flex; flex-direction:column; }
+  .bar{ flex-wrap:nowrap; gap:6px; margin-bottom:4px; flex:none; }
+  .sunbox,.coinbox{ min-height:0; height:70px; padding:2px 10px 2px 6px; font-size:19px;
+    border-radius:12px; flex:none; }
+  .sunbox .ico{ width:30px; height:30px; }
+  .sunbox small,.coinbox small{ font-size:10px; }
+  .coinbox{ font-size:16px; padding:2px 10px; }
+  .cards{ flex-wrap:nowrap; gap:6px; min-width:0; }
+  .card{ flex:1 1 0; min-width:0; max-width:none; height:70px; min-height:0;
+    padding:2px 5px; gap:4px; border-radius:12px; }
+  .card canvas{ width:40px; height:40px; }
+  .card>span{ min-width:0; }
+  .card .nm{ font-size:13.5px; white-space:nowrap; }
+  .card .cost{ font-size:12.5px; white-space:nowrap; }
+  .card .lockTag{ font-size:10px; white-space:nowrap; }
+  .cbtn{ min-width:46px; min-height:0; height:70px; padding:2px 6px; border-radius:12px; }
+  .ctrls{ gap:5px; flex:none; }
+  .shovelBtn .shIco{ font-size:20px; }
+  .shovelBtn .shNm{ font-size:11px; white-space:nowrap; }
+  .prog{ flex:none; margin:0 2px 4px; font-size:12.5px; }
+  .track{ height:10px; }
+  .stage{ flex:1 1 auto; min-height:0; margin:0 auto; width:min(100%,calc((100dvh - 112px)*16/9));
+    aspect-ratio:16/9; max-height:calc(100dvh - 112px); align-self:center; }
+  canvas#game{ width:100%; height:100%; }
+  .hint{ display:none; }
+  .toast{ top:88px; }
+  .panel{ max-height:92dvh; }
+  @media (max-width:640px){
+    body{ padding:4px; }
+    .bar{ flex-wrap:wrap; gap:4px; }
+    .sunbox{ order:1; height:46px; font-size:16px; padding:2px 7px 2px 4px; }
+    .sunbox .ico{ width:24px; height:24px; }
+    .coinbox{ order:2; height:46px; font-size:13.5px; padding:2px 7px; }
+    .shovelBtn{ order:3; width:42px; min-width:42px; height:46px; padding:2px 2px; }
+    .shovelBtn .shIco{ font-size:16px; }
+    .shovelBtn .shNm{ font-size:9.5px; }
+    .ctrls{ order:4; margin-left:auto; gap:3px; }
+    .ctrls .cbtn{ min-width:37px; width:37px; height:46px; padding:2px 1px; font-size:13px; }
+    .cards{ order:5; flex:1 1 100%; gap:4px; }
+    .card{ height:66px; flex-direction:column; justify-content:center; gap:0; padding:2px 1px; }
+    .card canvas{ width:30px; height:30px; }
+    .card .nm{ font-size:10.5px; }
+    .card .cost{ font-size:10.5px; }
+    .card .lockTag{ font-size:8.5px; }
+    .prog{ font-size:11.5px; }
+    .stage{ width:100%; max-height:calc(100dvh - 150px); }
+    .toast{ top:128px; }
+  }
+  /* v8: hotkey badges */
+  .card .keyTag{ position:absolute; top:2px; right:3px; z-index:2; color:#d92b2b;
+    font-size:11px; font-weight:900; line-height:1; pointer-events:none;
+    text-shadow:0 1px 0 rgba(255,255,255,.75); }
+  .shovelBtn .keyTag{ color:#d92b2b; font-size:10px; font-weight:900; line-height:1; }
+  .keyR{ color:#ff5a5a; font-weight:900; }
+  @media (max-width:640px){ .card .keyTag{ display:none; } }
 </style>
 </head>
 <body>
@@ -95,11 +295,14 @@
       <canvas class="ico" id="sunIco" width="76" height="76"></canvas>
       <div><small>星塵</small><span id="sunNum">150</span></div>
     </div>
+    <div class="coinbox"><span>🪙</span><div><small>星塵幣</small><span id="coinNum">0</span></div></div>
     <div class="cards" id="cards"></div>
+    <button class="cbtn shovelBtn" id="btnShovel" title="星星鏟（快捷鍵 Z）：移除場上植物"><span class="shIco">🪏</span><span class="shNm">星星鏟 <span class="keyTag">Z</span></span></button>
     <div class="ctrls">
-      <button class="cbtn" id="btnPause" title="暫停">⏸</button>
-      <button class="cbtn" id="btnSpeed" title="加速">×1</button>
-      <button class="cbtn" id="btnMute" title="靜音">🔊</button>
+      <button class="cbtn" id="btnPause" title="暫停／繼續（空白鍵）">⏸</button>
+      <button class="cbtn" id="btnSpeed" title="切換速度（快捷鍵 X）">×1</button>
+      <button class="cbtn" id="btnMute" title="靜音開關（快捷鍵 M）">🔊</button>
+      <button class="cbtn" id="btnSave" title="儲存進度（快捷鍵 V）">💾</button>
       <button class="cbtn" id="btnRestart" title="重新開始">↻</button>
     </div>
   </div>
@@ -112,21 +315,108 @@
 
   <div class="stage">
     <canvas id="game" width="960" height="540"></canvas>
+    <div class="verBadge">v8</div>
     <div class="toast" id="toast"></div>
     <div class="overlay" id="ovStart">
-      <h1>🌟 花園守衛戰 <small style="font-size:16px;opacity:.75">v2</small></h1>
+      <h1>🌟 花園守衛戰 <small style="font-size:22px;opacity:.95;background:#e8b93e;color:#3a2a00;border-radius:99px;padding:2px 14px;vertical-align:middle;letter-spacing:1px">v8</small></h1>
+      <div class="titleLine hidden" id="titleLine"></div>
+      <button class="big" id="btnStart">▶ 開始守衛</button>
+      <div class="stageRow" id="stageRow"></div>
+      <div class="walletLine">🪙 星塵幣 <span id="walletStart">0</span></div>
+      <div class="menuRow">
+        <button class="menuBtn" id="btnShop">🛒 商城</button>
+        <button class="menuBtn" id="btnDaily">📅 每日任務</button>
+        <button class="menuBtn" id="btnAch">🏆 成就</button>
+        <button class="menuBtn" id="btnSavePanel">💾 存檔</button>
+      </div>
       <p>殭屍正朝你的房子走來！收集星塵、種下植物，守住 5 條草地路線。<br>
-      星芒花生產星塵，星光砲攻擊殭屍，星盤盾擋住牠們前進。</p>
-      <button class="big" id="btnStart">開始守衛</button>
+      星芒花生產星塵，星光砲攻擊殭屍，星盤盾擋住牠們前進。<br>
+      通關解鎖下一關與新植物，打過的關卡可自由選關重玩。<br>
+      打完一局賺星塵幣，逛商城換外觀與永久強化！<br>
+      快捷鍵：<span class="keyR">Q W E R A S D F</span> 選植物（或 <span class="keyR">1～8</span>）、<span class="keyR">Z</span> 鏟子、<span class="keyR">C</span> 取消、<span class="keyR">空白鍵</span> 暫停、<span class="keyR">X</span> 加速、<span class="keyR">V</span> 存檔、<span class="keyR">M</span> 靜音</p>
     </div>
     <div class="overlay hidden" id="ovEnd">
       <h1 id="endTitle">勝利！</h1>
       <p id="endTxt"></p>
-      <button class="big" id="btnAgain">再玩一次</button>
+      <div class="settleBox" id="settleBox"></div>
+      <div class="menuRow">
+        <button class="big" id="btnAgain">再玩一次</button>
+        <button class="menuBtn" id="btnHome">🏠 回主畫面</button>
+        <button class="menuBtn" id="btnShopEnd">🛒 商城</button>
+      </div>
     </div>
   </div>
 
-  <p class="hint">玩法：點選上方植物卡片，再點草地格子種植；點擊掉落的星塵收集。撐過最後一波大舉進攻就獲勝，殭屍走進房子就失敗。</p>
+
+<div class="panelWrap hidden" id="panelShop">
+  <div class="panel">
+    <div class="panelHead"><h2>🛒 商城</h2><span class="walletLine" style="color:#b97e06;text-shadow:none">🪙 <span id="walletShop">0</span></span>
+      <button class="closeBtn" data-close="panelShop">✕</button></div>
+    <div class="saveBtns"><button class="smallBtn" id="btnRestore">↩ 全部恢復預設</button>
+      <span style="align-self:center;font-size:13px;opacity:.8">外觀可單件卸除；永久強化買了永久生效</span></div>
+    <div id="shopBody"></div>
+  </div>
+</div>
+
+<div class="panelWrap hidden" id="panelDaily">
+  <div class="panel">
+    <div class="panelHead"><h2>📅 每日任務</h2><span style="font-weight:800">共 1,000 星塵幣</span>
+      <button class="closeBtn" data-close="panelDaily">✕</button></div>
+    <p style="margin:0 0 12px;line-height:1.7">每天重置，完成自動領取，不用另外按領取。</p>
+    <div id="dailyBody"></div>
+  </div>
+</div>
+
+<div class="panelWrap hidden" id="panelAch">
+  <div class="panel">
+    <div class="panelHead"><h2>🏆 成就</h2><span style="font-weight:800" id="achCount"></span>
+      <button class="closeBtn" data-close="panelAch">✕</button></div>
+    <p style="margin:0 0 12px;line-height:1.7">一次性長期目標，達成自動解鎖並送星塵幣，永久點亮。</p>
+    <div id="achBody"></div>
+  </div>
+</div>
+
+<div class="panelWrap hidden" id="panelSave">
+  <div class="panel">
+    <div class="panelHead"><h2>💾 存檔</h2>
+      <button class="closeBtn" data-close="panelSave">✕</button></div>
+    <div class="warnBox">⚠ 存檔存在這台裝置的瀏覽器裡。清除瀏覽器或網站資料會讓存檔消失，
+      手動匯出存檔碼或 .json 檔案是唯一的備份，請定期備份！<br>
+      存檔內容：星塵幣、商城物品與裝備、永久強化、每日任務、成就與戰績（不含戰局中途的植物位置）。</div>
+    <div class="saveBtns">
+      <button class="redBtn" id="btnManualSave">💾 手動存檔</button>
+      <button class="smallBtn" id="btnExportCode">📋 產生存檔碼</button>
+      <button class="smallBtn" id="btnImportCode">📥 匯入存檔碼</button>
+      <button class="smallBtn" id="btnExportJson">⬇ 匯出 .json</button>
+      <button class="smallBtn" id="btnImportJson">⬆ 匯入 .json</button>
+      <input type="file" id="fileJson" accept=".json,application/json" class="hidden">
+    </div>
+    <textarea id="saveCode" placeholder="存檔碼會出現在這裡；匯入時把存檔碼貼到這裡再按「匯入存檔碼」"></textarea>
+    <div class="saveMsg" id="saveMsg"></div>
+    <div class="saveBtns">
+      <button class="smallBtn" id="btnClearData" style="color:#c0392b;border-color:#c0392b">🗑 清除全部存檔資料</button>
+    </div>
+  </div>
+</div>
+
+<div class="panelWrap hidden" id="panelSaveDone">
+  <div class="panel">
+    <div class="panelHead"><h2>✅ 存檔完成</h2>
+      <button class="closeBtn" data-close="panelSaveDone">✕</button></div>
+    <div class="saveDoneInfo" id="saveDoneInfo"></div>
+    <div class="warnBox">存檔存在這台裝置的瀏覽器裡，下次用同一個瀏覽器打開會自動讀取。
+      清除瀏覽器或網站資料會讓存檔消失，請把下方存檔碼保存好，或匯出 .json 檔案備份。</div>
+    <textarea id="saveDoneCode" readonly></textarea>
+    <div class="saveMsg" id="saveDoneMsg"></div>
+    <div class="saveBtns">
+      <button class="smallBtn" id="btnDoneCopy">📋 複製存檔碼</button>
+      <button class="smallBtn" id="btnDoneExport">⬇ 匯出 .json</button>
+      <button class="redBtn" id="btnDoneClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+  <p class="hint">玩法：點選上方植物卡片，再點草地格子種植；點擊掉落的星塵收集。種錯位置時按「🪏 星星鏟」再點該植物即可挖掉（不退星塵），點空地、按 C、Esc 或右鍵取消鏟子。快捷鍵 QWERASDF（或 1～8）選植物、Z 鏟子、空白鍵暫停、X 加速、V 存檔、M 靜音。撐過最後一波大舉進攻就獲勝，殭屍走進房子就失敗。通關依序解鎖寒星砲、星塔盾、星爆砲（拋射繞過鐵門）、星焰砲（融化冰甲）、雙星砲；第 6 關挑戰鐵鍋大王！打完一局賺星塵幣，可到商城換外觀與永久強化。</p>
 </div>
 
 <script>
@@ -137,40 +427,1057 @@ var GX=118,GY=58,CW=93,CH=90;               // 草地格子起點與大小
 var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 
 var PLANTS={
-  sunflower:{name:'星芒花',cost:50, cd:5, hp:140,desc:'生產星塵'},
-  peashooter:{name:'星光砲',cost:100,cd:5, hp:140,desc:'射擊殭屍'},
-  wallnut:  {name:'星盤盾',cost:50, cd:12,hp:900,desc:'擋住殭屍'}
+  sunflower:{name:'星芒花',cost:50, cd:5, hp:140,desc:'生產星塵',color:'#e7548c'},
+  peashooter:{name:'星光砲',cost:100,cd:5, hp:140,desc:'射擊殭屍',color:'#1f9bd8',cannon:true,dmg:20},
+  wallnut:  {name:'星盤盾',cost:50, cd:12,hp:900,desc:'擋住殭屍',color:'#7b4ba8'},
+  frost:    {name:'寒星砲',cost:150,cd:5, hp:140,desc:'冰晶星彈緩速殭屍 40%（4 秒）',color:'#1493c9',cannon:true,dmg:15,unlockStage:2},
+  tower:    {name:'星塔盾',cost:75, cd:12,hp:600,desc:'高塔盾，星跳殭屍跳不過',color:'#1e9e62',unlockStage:3},
+  blast:    {name:'星爆砲',cost:200,cd:7, hp:140,desc:'拋射星爆彈，範圍傷害繞過鐵門',color:'#e8762b',cannon:true,dmg:45,rateMul:2.2,lob:true,unlockStage:4},
+  flame:    {name:'星焰砲',cost:175,cd:5, hp:140,desc:'火焰星彈，打冰甲傷害加倍',color:'#e0521f',cannon:true,dmg:20,unlockStage:5},
+  double:   {name:'雙星砲',cost:200,cd:5, hp:140,desc:'金色雙管，一次射兩發星彈',color:'#d4a017',cannon:true,dmg:20,unlockStage:6}
 };
-var ORDER=['sunflower','peashooter','wallnut'];
+var ORDER=['sunflower','peashooter','wallnut','frost','tower','blast','flame','double'];
+var STAGES=[
+  {n:1,name:'陽光花園',bonus:0,teach:'先種星芒花累積星塵！'},
+  {n:2,name:'黃昏花園',bonus:50,teach:'🛹 滑板殭屍跑超快！用寒星砲緩速牠！',unlockPlant:'frost'},
+  {n:3,name:'星夜花園',bonus:100,teach:'🦘 星跳殭屍會跳過植物！星塔盾擋得住牠！',unlockPlant:'tower'},
+  {n:4,name:'雨夜花園',bonus:150,teach:'🚪 鐵門殭屍擋直射！用星爆砲拋射繞過鐵門！',unlockPlant:'blast'},
+  {n:5,name:'雪夜花園',bonus:200,teach:'🧊 冰甲殭屍來了！用星焰砲融化冰甲！',unlockPlant:'flame'},
+  {n:6,name:'星盤祭壇',bonus:400,teach:'👑 鐵鍋大王來了！雙星砲火力全開，打掉牠的鐵鍋！',unlockPlant:'double'}
+];
+var selectedStage=1,currentStage=1;
+var devMul={fire:1,dmg:1,zHp:1,zSpeed:1,sky:1};
 
 var state,plants,zombies,peas,suns,parts,floats,schedule,spawnIdx;
 var sun,selected,cooldowns,kills,gameTime,skyTimer,paused,speed,hover,shakeT;
+var shovelMode=false;
+var pendingSummons=[];
 
-function buildSchedule(){
+/* ================= v3：存檔 / 商城 / 每日 / 成就 ================= */
+var SAVE_KEY='luciffar_gardan_save_v3';
+var SHOP_CATS=[
+  {id:'upgrade',name:'💪 永久強化（買了永久生效）'},
+  {id:'entry',name:'🏡 庭院小物（可開關顯示）'},
+  {id:'lawn',name:'🌿 草地'},
+  {id:'house',name:'🏠 房子'},
+  {id:'deco',name:'🎀 植物裝飾（全部植物都戴）'},
+  {id:'star',name:'⭐ 星塵造型'},
+  {id:'bgm',name:'🎵 背景音樂'},
+  {id:'title',name:'👑 稱號'},
+  {id:'companion',name:'🌸 園丁夥伴'}
+];
+var SHOP=[
+  {id:'gardener_hat',cat:'entry',name:'小園丁帽',price:100,desc:'掛在門邊的草帽，庭院氣氛加分'},
+  {id:'watering_can',cat:'entry',name:'澆水壺',price:150,desc:'放在門口的藍色澆水壺'},
+  {id:'lawn_star',cat:'lawn',name:'星夜草地',price:3000,desc:'深藍星空草地，閃爍小星星'},
+  {id:'lawn_sakura',cat:'lawn',name:'櫻花庭院',price:8000,desc:'粉嫩櫻花瓣灑滿草地'},
+  {id:'lawn_snow',cat:'lawn',name:'雪夜花園',price:15000,desc:'銀白雪地，靜靜飄著雪點'},
+  {id:'house_gold',cat:'house',name:'金邊小屋',price:5000,desc:'房子鑲上金邊，閃閃發亮'},
+  {id:'house_star',cat:'house',name:'星盤屋頂',price:12000,desc:'深藍屋頂＋金色星星徽記'},
+  {id:'deco_bow',cat:'deco',name:'蝴蝶結',price:2000,desc:'每株植物都戴上粉紅蝴蝶結'},
+  {id:'deco_crown',cat:'deco',name:'小皇冠',price:6000,desc:'每株植物都戴上金色小皇冠'},
+  {id:'deco_shades',cat:'deco',name:'墨鏡',price:10000,desc:'每株植物都戴上帥氣墨鏡'},
+  {id:'star_pink',cat:'star',name:'粉紅星星',price:4000,desc:'掉落的星塵變成粉紅色'},
+  {id:'star_rainbow',cat:'star',name:'彩虹星星',price:9000,desc:'掉落的星塵變成彩虹色'},
+  {id:'bgm_garden',cat:'bgm',name:'午后花園',price:6000,desc:'輕快溫暖的花園小調（合成音樂）'},
+  {id:'bgm_lullaby',cat:'bgm',name:'星夜搖籃曲',price:10000,desc:'緩慢柔和的夜晚旋律（合成音樂）'},
+  {id:'bgm_victory',cat:'bgm',name:'路西法勝利戰歌',price:20000,desc:'熱血戰鼓與號角（合成音樂）'},
+  {id:'title_apprentice',cat:'title',name:'園丁學徒',price:1000,desc:'顯示在主畫面的稱號'},
+  {id:'title_guardian',cat:'title',name:'花園守護者',price:5000,desc:'顯示在主畫面的稱號'},
+  {id:'title_master',cat:'title',name:'星盤園藝大師',price:20000,desc:'顯示在主畫面的最高稱號'},
+  {id:'comp_sakura',cat:'companion',name:'小櫻',price:10000,desc:'櫻花髮飾的溫柔園丁，站在房子旁陪你'},
+  {id:'comp_rin',cat:'companion',name:'凜',price:30000,desc:'冷靜可靠的雙馬尾園丁，戰術提醒擔當'},
+  {id:'comp_alice',cat:'companion',name:'愛麗絲',price:50000,desc:'金髮藍緞帶，元氣滿滿的應援園丁'},
+  {id:'comp_lilith',cat:'companion',name:'莉莉絲',price:100000,desc:'紫髮小惡魔園丁，氣場全開罩著花園'},
+  {id:'up_sun1',cat:'upgrade',name:'開局星塵+25',price:3000,desc:'每局開局星塵 150 → 175，永久生效'},
+  {id:'up_sun2',cat:'upgrade',name:'開局星塵再+25',price:8000,desc:'每局開局星塵 175 → 200，永久生效（需先買上一階）',req:'up_sun1'},
+  {id:'up_dmg',cat:'upgrade',name:'砲類傷害',price:2000,desc:'每級 +5%，套用所有砲類植物，永久生效'},
+  {id:'up_shield',cat:'upgrade',name:'星盤盾HP+25%',price:5000,desc:'星盤盾 HP 900 → 1125，永久生效'},
+  {id:'up_flower',cat:'upgrade',name:'星芒花產星塵加快2秒',price:6000,desc:'生產間隔 12 秒 → 10 秒，永久生效'},
+  {id:'up_speed',cat:'upgrade',name:'砲類射速',price:3000,desc:'每級 +5%，套用所有砲類植物，永久生效'},
+  {id:'up_auto',cat:'upgrade',name:'星塵自動採收',price:50000,desc:'星塵自動飛向計數器入帳，完全不用點，永久生效'}
+];
+var DAILY=[
+  {id:'games',name:'完成 1 局',goal:1,reward:200},
+  {id:'kills',name:'擊敗 20 隻殭屍',goal:20,reward:200},
+  {id:'planted',name:'種植 15 株植物',goal:15,reward:200},
+  {id:'collected',name:'收集星塵 20 顆',goal:20,reward:250},
+  {id:'wins',name:'獲勝 1 次',goal:1,reward:150}
+];
+var ACH=[
+  {id:'ach_first',name:'初次守衛',desc:'完成 1 局',goal:1,reward:100,metric:'games'},
+  {id:'ach_win',name:'花園勝利',desc:'第一次獲勝',goal:1,reward:200,metric:'wins'},
+  {id:'ach_streak3',name:'三連勝',desc:'連續獲勝 3 局',goal:3,reward:300,metric:'bestStreak'},
+  {id:'ach_streak5',name:'五連勝',desc:'連續獲勝 5 局',goal:5,reward:500,metric:'bestStreak'},
+  {id:'ach_kill100',name:'殭屍剋星・一',desc:'累計擊敗 100 隻殭屍',goal:100,reward:200,metric:'kills'},
+  {id:'ach_kill500',name:'殭屍剋星・二',desc:'累計擊敗 500 隻殭屍',goal:500,reward:500,metric:'kills'},
+  {id:'ach_kill1000',name:'殭屍剋星・三',desc:'累計擊敗 1,000 隻殭屍',goal:1000,reward:1000,metric:'kills'},
+  {id:'ach_cone50',name:'鐵鍋終結者',desc:'累計擊敗 50 隻鐵鍋殭屍',goal:50,reward:300,metric:'coneKills'},
+  {id:'ach_plant50',name:'園藝新手',desc:'累計種植 50 株植物',goal:50,reward:100,metric:'planted'},
+  {id:'ach_plant300',name:'種植大師',desc:'累計種植 300 株植物',goal:300,reward:300,metric:'planted'},
+  {id:'ach_collect200',name:'星塵收集家・一',desc:'累計收集星塵 200 顆',goal:200,reward:200,metric:'collected'},
+  {id:'ach_collect1000',name:'星塵收集家・二',desc:'累計收集星塵 1,000 顆',goal:1000,reward:500,metric:'collected'},
+  {id:'ach_plant20',name:'滿園星光',desc:'單局種植 20 株植物',goal:20,reward:300,metric:'bestPlanted'},
+  {id:'ach_flawless',name:'滴水不漏',desc:'獲勝且沒有任何植物被吃掉',goal:1,reward:1000,metric:'flag'},
+  {id:'ach_noshield',name:'不用盾也行',desc:'不種星盤盾獲勝',goal:1,reward:500,metric:'flag'},
+  {id:'ach_auto',name:'自動化花園',desc:'買下星塵自動採收',goal:1,reward:1000,metric:'flag'},
+  {id:'ach_stage2',name:'黃昏守衛者',desc:'通關第 2 關・黃昏花園',goal:1,reward:300,metric:'flag'},
+  {id:'ach_stage3',name:'星夜守衛者',desc:'通關第 3 關・星夜花園',goal:1,reward:500,metric:'flag'},
+  {id:'ach_stage4',name:'雨夜守衛者',desc:'通關第 4 關・雨夜花園',goal:1,reward:700,metric:'flag'},
+  {id:'ach_stage5',name:'雪夜守衛者',desc:'通關第 5 關・雪夜花園',goal:1,reward:900,metric:'flag'},
+  {id:'ach_boss',name:'鐵鍋大王終結者',desc:'擊敗鐵鍋大王，通關第 6 關・星盤祭壇',goal:1,reward:1500,metric:'flag'}
+];
+var COMPANIONS={
+  mei:{name:'小莓',hair:'#ff8fab',dress:'#ff6b9d',acc:'bow',
+    lines:['今天的花園也交給我吧！','星芒花要種好種滿喔～','殭屍來了也不怕！','記得收集星塵喔！']},
+  comp_sakura:{name:'小櫻',hair:'#ffb7c5',dress:'#e0526e',acc:'sakura',
+    lines:['櫻花和星星都很配呢','慢慢來，花園會守住的','要不要種一排星光砲？']},
+  comp_rin:{name:'凜',hair:'#2b3550',dress:'#2e5fa3',acc:'twin',
+    lines:['冷靜判斷，別慌。','星盤盾放前面，砲放後面。','哼，殭屍不過如此。']},
+  comp_alice:{name:'愛麗絲',hair:'#f6d365',dress:'#3f7fc4',acc:'ribbon',
+    lines:['哇，今天的花園閃閃發亮！','星塵星星好漂亮～','加油加油，我陪你！']},
+  comp_lilith:{name:'莉莉絲',hair:'#7b4ba8',dress:'#4a2a6b',acc:'horns',
+    lines:['呵呵，讓殭屍見識星盤之力','這片花園，由我罩著。','存夠星塵幣了嗎，小園丁？']}
+};
+function defaultSave(){
+  return {id:'luciffar_gardan',ver:8,coins:0,owned:{},
+    equipped:{lawn:null,house:null,deco:null,star:null,bgm:null,title:null,companion:null,
+      gardener_hat:false,watering_can:false},
+    stats:{games:0,wins:0,winStreak:0,bestStreak:0,kills:0,coneKills:0,
+      planted:0,collected:0,bestPlanted:0},
+    achievements:{},
+    stages:{cleared:{}},
+    upLevels:{dmg:0,speed:0},
+    devUnlock:false,
+    daily:{date:'',prog:{games:0,kills:0,planted:0,collected:0,wins:0},claimed:{}},
+    settings:{muted:false}};
+}
+var save=defaultSave();
+var perGame={planted:0,plantsLost:0,shields:0};
+var settled=false,sessionAch=[],sessionDaily=[];
+var bubble={text:'',until:0};
+function shopItem(id){ for(var i=0;i<SHOP.length;i++) if(SHOP[i].id===id) return SHOP[i]; return null; }
+function has(id){ return !!save.owned[id]; }
+function stageCleared(n){ return !!(save.stages&&save.stages.cleared[n]); }
+function stageUnlocked(n){
+  if(n<1||n>6) return false;
+  if(n===1) return true;
+  if(save.devUnlock) return true;
+  return stageCleared(n-1);
+}
+function plantUnlocked(key){
+  var def=PLANTS[key];
+  if(!def||!def.unlockStage) return true;
+  return stageUnlocked(def.unlockStage);
+}
+function defaultStagePick(){
+  for(var n=1;n<=6;n++) if(stageUnlocked(n)&&!stageCleared(n)) return n;
+  return stageUnlocked(6)?6:1;
+}
+function renderStageSelect(){
+  var row=document.getElementById('stageRow'); if(!row) return;
+  var html='';
+  STAGES.forEach(function(st){
+    var unlocked=stageUnlocked(st.n),cleared=stageCleared(st.n);
+    var sub=cleared?'✅ 已通關':(unlocked?'可挑戰':'🔒 通關第 '+(st.n-1)+' 關解鎖');
+    html+='<button type="button" class="stageBtn'+(selectedStage===st.n?' sel':'')
+      +(unlocked?'':' locked')+(cleared?' cleared':'')+'" data-stage="'+st.n+'">'
+      +'第 '+st.n+' 關・'+st.name+'<small>'+sub+'</small></button>';
+  });
+  row.innerHTML=html;
+  var bs=document.getElementById('btnStart');
+  if(bs) bs.textContent='▶ 開始守衛（第 '+selectedStage+' 關・'+STAGES[selectedStage-1].name+'）';
+}
+function todayStr(){ var d=new Date();
+  function p(n){return (n<10?'0':'')+n;}
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function sanitizeSave(o){
+  if(!o||typeof o!=='object'||o.id!=='luciffar_gardan') return null;
+  var d=defaultSave();
+  if(typeof o.coins==='number'&&isFinite(o.coins)&&o.coins>=0) d.coins=Math.floor(o.coins);
+  if(o.owned&&typeof o.owned==='object')
+    SHOP.forEach(function(it){ if(o.owned[it.id]) d.owned[it.id]=true; });
+  if(o.equipped&&typeof o.equipped==='object'){
+    ['lawn','house','deco','star','bgm','title','companion'].forEach(function(cat){
+      var v=o.equipped[cat];
+      if(v&&d.owned[v]&&shopItem(v)&&shopItem(v).cat===cat) d.equipped[cat]=v;
+    });
+    ['gardener_hat','watering_can'].forEach(function(id){
+      d.equipped[id]=!!(o.equipped[id]&&d.owned[id]);
+    });
+  }
+  if(o.stats&&typeof o.stats==='object')
+    Object.keys(d.stats).forEach(function(k){
+      var v=o.stats[k];
+      if(typeof v==='number'&&isFinite(v)&&v>=0) d.stats[k]=Math.floor(v);
+    });
+  if(o.achievements&&typeof o.achievements==='object')
+    ACH.forEach(function(a){ if(o.achievements[a.id]) d.achievements[a.id]=true; });
+  if(o.daily&&typeof o.daily==='object'){
+    if(typeof o.daily.date==='string') d.daily.date=o.daily.date;
+    if(o.daily.prog) DAILY.forEach(function(t){
+      var v=o.daily.prog[t.id];
+      if(typeof v==='number'&&isFinite(v)&&v>=0) d.daily.prog[t.id]=Math.floor(v);
+    });
+    if(o.daily.claimed) DAILY.forEach(function(t){
+      if(o.daily.claimed[t.id]) d.daily.claimed[t.id]=true;
+    });
+  }
+  if(o.settings&&typeof o.settings==='object') d.settings.muted=!!o.settings.muted;
+  // v5: stage progress (old saves: any recorded win => stage 1 cleared)
+  if(o.stages&&typeof o.stages==='object'&&o.stages.cleared&&typeof o.stages.cleared==='object'){
+    [1,2,3,4,5,6].forEach(function(n){ if(o.stages.cleared[n]) d.stages.cleared[n]=true; });
+  }else if(d.stats.wins>0){
+    d.stages.cleared[1]=true;
+  }
+  // v5: repeatable cannon levels; old one-time upgrades migrate to Lv.2, never double-counted
+  if(o.upLevels&&typeof o.upLevels==='object'){
+    ['dmg','speed'].forEach(function(k){
+      var v=o.upLevels[k];
+      if(typeof v==='number'&&isFinite(v)) d.upLevels[k]=Math.max(0,Math.min(20,Math.floor(v)));
+    });
+  }else{
+    if(d.owned.up_dmg) d.upLevels.dmg=2;
+    if(d.owned.up_speed) d.upLevels.speed=2;
+  }
+  delete d.owned.up_dmg; delete d.owned.up_speed;
+  d.devUnlock=!!o.devUnlock;
+  return d;
+}
+function loadSave(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(raw){ var o=sanitizeSave(JSON.parse(raw)); if(o) save=o; }
+  }catch(e){}
+  ensureDaily();
+  muted=!!save.settings.muted;
+}
+function persist(){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); return true; }
+  catch(e){ return false; }
+}
+function ensureDaily(){
+  var t=todayStr();
+  if(save.daily.date!==t){
+    save.daily={date:t,prog:{games:0,kills:0,planted:0,collected:0,wins:0},claimed:{}};
+  }
+}
+function addDaily(key,n){
+  ensureDaily();
+  save.daily.prog[key]=(save.daily.prog[key]||0)+n;
+  DAILY.forEach(function(t){
+    if(t.id===key&&!save.daily.claimed[t.id]&&save.daily.prog[t.id]>=t.goal){
+      save.daily.claimed[t.id]=true;
+      save.coins+=t.reward;
+      sessionDaily.push(t);
+      toast('📅 每日任務完成：'+t.name+'　+'+t.reward+' 星塵幣',2600);
+      sfx.sun();
+    }
+  });
+  persist(); refreshMetaUI();
+}
+function achProgress(a){
+  if(save.achievements[a.id]) return a.goal;
+  if(a.id==='ach_stage2') return stageCleared(2)?1:0;
+  if(a.id==='ach_stage3') return stageCleared(3)?1:0;
+  if(a.id==='ach_stage4') return stageCleared(4)?1:0;
+  if(a.id==='ach_stage5') return stageCleared(5)?1:0;
+  if(a.id==='ach_boss') return stageCleared(6)?1:0;
+  if(a.metric==='flag') return 0;
+  return Math.min(a.goal,save.stats[a.metric]||0);
+}
+function checkAchievements(flags){
+  flags=flags||{};
+  var newly=[];
+  ACH.forEach(function(a){
+    if(save.achievements[a.id]) return;
+    var ok=false;
+    if(a.id==='ach_flawless') ok=!!flags.flawless;
+    else if(a.id==='ach_noshield') ok=!!flags.noshield;
+    else if(a.id==='ach_auto') ok=has('up_auto');
+    else if(a.id==='ach_stage2') ok=stageCleared(2);
+    else if(a.id==='ach_stage3') ok=stageCleared(3);
+    else if(a.id==='ach_stage4') ok=stageCleared(4);
+    else if(a.id==='ach_stage5') ok=stageCleared(5);
+    else if(a.id==='ach_boss') ok=stageCleared(6);
+    else ok=(save.stats[a.metric]||0)>=a.goal;
+    if(ok){
+      save.achievements[a.id]=true;
+      save.coins+=a.reward;
+      newly.push(a); sessionAch.push(a);
+    }
+  });
+  if(newly.length){
+    var last=newly[newly.length-1];
+    toast('🏆 成就解鎖：'+last.name+'　+'+last.reward+' 星塵幣',2800);
+    sfx.win();
+    persist(); refreshMetaUI();
+  }
+  return newly;
+}
+/* ---- upgrade effect helpers ---- */
+function startSun(){ return 150+(has('up_sun1')?25:0)+(has('up_sun2')?25:0); }
+var UP_PRICES={
+  dmg:[2000,3500,5500,8000,11000,14500,18500,23000,28000,33500,39500,46000,53000,60500,68500,77000,86000,95500,105500,116000],
+  speed:[3000,5000,7500,10500,14000,18000,22500,27500,33000,39000,45500,52500,60000,68000,76500,85500,95000,105000,115500,126500]
+};
+function upLevel(kind){ return (save.upLevels&&save.upLevels[kind])||0; }
+function upNextPrice(kind){
+  var lv=upLevel(kind);
+  return lv>=20?null:UP_PRICES[kind][lv];
+}
+function peaDamage(type){
+  var base=(PLANTS[type]&&PLANTS[type].dmg)||20;
+  return base*(1+0.05*upLevel('dmg'))*devMul.dmg;
+}
+function shieldHp(){ return has('up_shield')?1125:900; }
+function flowerInterval(){ return has('up_flower')?10:12; }
+function fireInterval(type){ var m=(PLANTS[type]&&PLANTS[type].rateMul)||1;
+  return 1.4*m/((1+0.05*upLevel('speed'))*devMul.fire); }
+function plantHp(type,def){ return type==='wallnut'?shieldHp():def.hp; }
+/* ---- shop actions ---- */
+function buyItem(id){
+  var it=shopItem(id);
+  if(!it){ toast('找不到這件商品'); return false; }
+  if(id==='up_dmg'||id==='up_speed'){
+    var kind=(id==='up_dmg')?'dmg':'speed';
+    var lv=upLevel(kind),price=upNextPrice(kind);
+    if(price===null){ toast(it.name+'已滿級 Lv.20，不用再買了！'); return false; }
+    if(save.coins<price){
+      toast('星塵幣不足！需要 '+fmt(price)+'，目前 '+fmt(save.coins)); sfx.bad(); return false;
+    }
+    save.coins-=price;
+    save.upLevels[kind]=lv+1;
+    toast('💪 '+it.name+'升到 Lv.'+(lv+1)+'/20（+'+((lv+1)*5)+'%）',2400); sfx.sun();
+    persist(); refreshMetaUI(); renderShop();
+    return true;
+  }
+  if(has(id)){ toast('已經擁有了：'+it.name); return false; }
+  if(it.req&&!has(it.req)){
+    toast('要先買「'+shopItem(it.req).name+'」才能買這一階'); sfx.bad(); return false;
+  }
+  if(save.coins<it.price){
+    toast('星塵幣不足！需要 '+it.price+'，目前 '+save.coins); sfx.bad(); return false;
+  }
+  save.coins-=it.price;
+  save.owned[id]=true;
+  if(it.cat==='entry') save.equipped[id]=true;
+  else if(it.cat!=='upgrade') save.equipped[it.cat]=id;
+  toast('🛒 購買成功：'+it.name,2200); sfx.sun();
+  if(it.cat==='bgm'){ audio(); startMusic(); }
+  if(id==='up_auto') checkAchievements({});
+  persist(); refreshMetaUI(); renderShop();
+  return true;
+}
+function equipItem(id){
+  var it=shopItem(id);
+  if(!it||!has(id)){ toast('還沒有這件物品，先購買吧'); return false; }
+  if(it.cat==='entry') save.equipped[id]=!save.equipped[id];
+  else if(it.cat==='upgrade'){
+    if(id==='up_dmg'||id==='up_speed'){
+      var kind2=(id==='up_dmg')?'dmg':'speed';
+      toast(it.name+' Lv.'+upLevel(kind2)+'/20 已生效中（+'+(upLevel(kind2)*5)+'%）');
+    }else toast('永久強化已生效中');
+    return true;
+  }
+  else save.equipped[it.cat]=id;
+  toast('已裝備：'+it.name);
+  if(it.cat==='bgm'){ audio(); startMusic(); }
+  persist(); refreshMetaUI(); renderShop();
+  return true;
+}
+function unequipItem(id){
+  var it=shopItem(id);
+  if(!it) return false;
+  if(it.cat==='entry') save.equipped[id]=false;
+  else if(it.cat!=='upgrade'&&save.equipped[it.cat]===id) save.equipped[it.cat]=null;
+  if(it.cat==='bgm') stopMusic();
+  toast('已卸下：'+it.name+'（恢復預設）');
+  persist(); refreshMetaUI(); renderShop();
+  return true;
+}
+function unequipCat(cat){
+  if(cat==='entry'){ save.equipped.gardener_hat=false; save.equipped.watering_can=false; }
+  else save.equipped[cat]=null;
+  if(cat==='bgm') stopMusic();
+  toast('已恢復預設');
+  persist(); refreshMetaUI(); renderShop();
+}
+function restoreDefaults(){
+  save.equipped={lawn:null,house:null,deco:null,star:null,bgm:null,title:null,companion:null,
+    gardener_hat:false,watering_can:false};
+  stopMusic();
+  toast('↩ 已全部恢復預設（物品與強化都保留）',2400);
+  persist(); refreshMetaUI(); renderShop();
+}
+/* ---- meta events from gameplay ---- */
+function collectSun(x,y){
+  sun+=25;
+  save.stats.collected++;
+  floats.push({x:x,y:y-24,txt:'+25',t:0});
+  burst(x,y,'#ffd94d',8,80);
+  sfx.sun();
+  addDaily('collected',1);
+  checkAchievements({});
+  persist(); updateUI();
+}
+function onKill(z){
+  save.stats.kills++;
+  if(z.type==='cone') save.stats.coneKills++;
+  addDaily('kills',1);
+  checkAchievements({});
+  persist();
+}
+function onPlanted(type){
+  save.stats.planted++;
+  perGame.planted++;
+  if(type==='wallnut'||type==='tower') perGame.shields++;
+  if(perGame.planted>save.stats.bestPlanted) save.stats.bestPlanted=perGame.planted;
+  addDaily('planted',1);
+  checkAchievements({});
+  persist();
+}
+function companionSay(text){
+  bubble={text:text,until:Date.now()+4200};
+}
+function currentCompanion(){
+  return COMPANIONS[save.equipped.companion]||COMPANIONS.mei;
+}
+/* ---- save code / json ---- */
+function checksum(str){
+  var h=5381;
+  for(var i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  return h.toString(16);
+}
+function exportCode(){
+  var payload=btoa(unescape(encodeURIComponent(JSON.stringify(save))));
+  return 'LUCIGARDAN1.'+payload+'.'+checksum(payload);
+}
+function importCode(code){
+  code=(code||'').trim();
+  var parts=code.split('.');
+  if(parts.length!==3||parts[0]!=='LUCIGARDAN1') return null;
+  if(checksum(parts[1])!==parts[2]) return null;
+  try{
+    var obj=JSON.parse(decodeURIComponent(escape(atob(parts[1]))));
+    return sanitizeSave(obj);
+  }catch(e){ return null; }
+}
+function importSaveObject(obj){
+  var o=sanitizeSave(obj);
+  if(!o) return false;
+  save=o; ensureDaily();
+  muted=!!save.settings.muted;
+  selectedStage=defaultStagePick(); currentStage=selectedStage;
+  persist(); refreshMetaUI(); redrawIcons(); reset(); demoPlants(); updateUI();
+  document.getElementById('ovEnd').classList.add('hidden');
+  document.getElementById('ovStart').classList.remove('hidden');
+  if(save.equipped.bgm) startMusic(); else stopMusic();
+  return true;
+}
+/* ---- UI refresh / panels ---- */
+function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function refreshMetaUI(){
+  ['coinNum','walletStart','walletShop'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.textContent=fmt(save.coins);
+  });
+  var tl=document.getElementById('titleLine');
+  if(tl){
+    var t=save.equipped.title?shopItem(save.equipped.title):null;
+    if(t){ tl.textContent='👑 '+t.name; tl.classList.remove('hidden'); }
+    else tl.classList.add('hidden');
+  }
+  renderStageSelect();
+  var mb=document.getElementById('btnMute');
+  if(mb){ mb.textContent=muted?'🔇':'🔊'; mb.classList.toggle('on',muted); }
+  redrawIcons();
+}
+function redrawIcons(){
+  ORDER.forEach(function(key){
+    var el=cardEls[key]; if(!el) return;
+    var cv2=el.btn.querySelector('canvas'); if(!cv2) return;
+    var c=cv2.getContext('2d');
+    c.clearRect(0,0,92,92);
+    drawPlantIcon(c,key,46,50,1.05);
+  });
+  var si=document.getElementById('sunIco');
+  if(si){ var c2=si.getContext('2d'); c2.clearRect(0,0,76,76); drawSunIcon(c2,38,38,24); }
+}
+function openPanel(id){
+  if(id==='panelShop') renderShop();
+  if(id==='panelDaily') renderDaily();
+  if(id==='panelAch') renderAch();
+  document.getElementById(id).classList.remove('hidden');
+}
+function closePanel(id){ document.getElementById(id).classList.add('hidden'); }
+function renderShop(){
+  var body=document.getElementById('shopBody'); if(!body) return;
+  var html='';
+  SHOP_CATS.forEach(function(cat){
+    html+='<div class="catHead'+(cat.id==='upgrade'?' upCat':'')+'"><h3>'+cat.name+'</h3>';
+    if(cat.id!=='upgrade')
+      html+='<button class="smallBtn" data-act="unequip-cat" data-id="'+cat.id+'">恢復預設</button>';
+    html+='</div><div class="itemGrid">';
+    if(cat.id==='companion'){
+      var meiOn=!save.equipped.companion;
+      html+='<div class="item'+(meiOn?' equipped':'')+'"><span class="nm">小莓（預設夥伴）</span>'
+        +'<span class="ds">粉紅蝴蝶結的園丁，免費陪你守花園</span>'
+        +'<span class="pr">免費</span>'
+        +'<button class="buyBtn '+(meiOn?'owned':'alt')+'" data-act="equip-default" data-id="companion">'
+        +(meiOn?'使用中':'裝備')+'</button></div>';
+    }
+    SHOP.filter(function(it){return it.cat===cat.id;}).forEach(function(it){
+      if(it.id==='up_dmg'||it.id==='up_speed'){
+        var kind=(it.id==='up_dmg')?'dmg':'speed';
+        var lv=upLevel(kind),np=upNextPrice(kind);
+        var maxed=(np===null);
+        html+='<div class="item"><span class="nm upNm">'+it.name+' Lv.'+lv+'/20</span>'
+          +'<span class="ds">每級 +5%（目前 +'+(lv*5)+'%），套用所有砲類植物，永久生效</span>'
+          +'<span class="pr upPr">'+(maxed?'✓ 已滿級':'🪙 '+fmt(np)+'（下一級 Lv.'+(lv+1)+'）')+'</span>'
+          +'<button class="buyBtn'+(maxed?' upOwned':'')+'" data-act="'+(maxed?'equip':'buy')
+          +'" data-id="'+it.id+'">'+(maxed?'✓ 已滿級':'購買升級')+'</button></div>';
+        return;
+      }
+      var owned=has(it.id);
+      var equipped=false;
+      if(it.cat==='entry') equipped=!!save.equipped[it.id];
+      else if(it.cat!=='upgrade') equipped=save.equipped[it.cat]===it.id;
+      var btn,cls='buyBtn';
+      if(it.cat==='upgrade'&&owned){ btn='✓ 已擁有'; cls+=' upOwned'; }
+      else if(equipped){ btn=it.cat==='entry'?'隱藏':'卸下'; cls+=' owned'; }
+      else if(owned){ btn=it.cat==='entry'?'顯示':'裝備'; cls+=' alt'; }
+      else btn='購買';
+      var act=equipped?'unequip':(owned?'equip':'buy');
+      if(it.cat==='upgrade'&&owned) act='equip';
+      var upCls=it.cat==='upgrade'?' upNm':'', upPrCls=it.cat==='upgrade'?' upPr':'';
+      html+='<div class="item'+(equipped?' equipped':'')+'"><span class="nm'+upCls+'">'+it.name+'</span>'
+        +'<span class="ds">'+it.desc+'</span>'
+        +'<span class="pr'+upPrCls+'">🪙 '+fmt(it.price)+(owned?'（已擁有）':'')+'</span>'
+        +'<button class="'+cls+'" data-act="'+act+'" data-id="'+it.id+'">'+btn+'</button></div>';
+    });
+    html+='</div>';
+  });
+  body.innerHTML=html;
+  var w=document.getElementById('walletShop');
+  if(w) w.textContent=fmt(save.coins);
+}
+function renderDaily(){
+  ensureDaily();
+  var body=document.getElementById('dailyBody'); if(!body) return;
+  var html='';
+  DAILY.forEach(function(t){
+    var prog=Math.min(t.goal,save.daily.prog[t.id]||0);
+    var done=!!save.daily.claimed[t.id];
+    html+='<div class="rowItem'+(done?' done':'')+'"><div class="grow">'
+      +'<div class="nm">'+(done?'✅ ':'📅 ')+t.name+'</div>'
+      +'<div class="progBar"><i style="width:'+(prog/t.goal*100)+'%"></i></div></div>'
+      +'<span class="badge2">'+prog+' / '+t.goal+'　🪙 +'+t.reward+(done?' 已領取':'')+'</span></div>';
+  });
+  body.innerHTML=html;
+}
+function renderAch(){
+  var body=document.getElementById('achBody'); if(!body) return;
+  var unlocked=ACH.filter(function(a){return save.achievements[a.id];}).length;
+  var cnt=document.getElementById('achCount');
+  if(cnt) cnt.textContent=unlocked+' / '+ACH.length+' 已解鎖';
+  var html='';
+  ACH.forEach(function(a){
+    var done=!!save.achievements[a.id];
+    var prog=achProgress(a);
+    html+='<div class="rowItem '+(done?'done':'locked')+'"><div class="grow">'
+      +'<div class="nm">'+(done?'🏆 ':'🔒 ')+a.name+'</div>'
+      +'<div class="ds">'+a.desc+'</div>'
+      +'<div class="progBar"><i style="width:'+(prog/a.goal*100)+'%"></i></div></div>'
+      +'<span class="badge2">'+prog+' / '+fmt(a.goal)+'　🪙 +'+fmt(a.reward)+'</span></div>';
+  });
+  body.innerHTML=html;
+}
+function saveMsg(text){
+  var el=document.getElementById('saveMsg');
+  if(el) el.textContent=text;
+  toast(text,2600);
+}
+/* ---- v4: save-done popup + same-folder json pickers ---- */
+var SAVE_PICKER_ID='luciffar-gardan-save';
+function copyCodeText(code,onOk,onFail){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(onOk,onFail);
+  }else onFail();
+}
+function showSavePopup(){
+  var ok=persist();
+  var now=new Date();
+  function p2(n){return (n<10?'0':'')+n;}
+  var timeStr=now.getFullYear()+'/'+p2(now.getMonth()+1)+'/'+p2(now.getDate())+' '
+    +p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds());
+  var code=exportCode();
+  document.getElementById('saveDoneInfo').innerHTML=
+    (ok?'💾 進度已存好！':'⚠ 瀏覽器儲存失敗，請務必保存下方存檔碼或匯出 .json！')
+    +'<br>存檔時間：'+timeStr
+    +'<br>星塵幣餘額：🪙 '+fmt(save.coins)
+    +'<br>存檔位置：這台裝置的瀏覽器（同一個瀏覽器下次打開自動讀取）';
+  var ta=document.getElementById('saveDoneCode');
+  ta.value=code;
+  var msg=document.getElementById('saveDoneMsg');
+  msg.textContent='正在複製存檔碼…';
+  openPanel('panelSaveDone');
+  copyCodeText(code,function(){
+    msg.textContent='📋 存檔碼已自動複製到剪貼簿，請貼到安全的地方保存！';
+  },function(){
+    msg.textContent='⚠ 自動複製失敗，請點下方「複製存檔碼」，或長按選取上方文字手動複製。';
+    ta.focus(); ta.select();
+  });
+  if(ok) sfx.sun();
+  return ok;
+}
+function saveFileName(now){
+  now=now||new Date();
+  function p2(n){return (n<10?'0':'')+n;}
+  return 'luciffar-gardan-save-'+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate())
+    +'-'+p2(now.getHours())+p2(now.getMinutes())+'.json';
+}
+function exportJsonFile(){
+  var text=JSON.stringify(save,null,2);
+  var fname=saveFileName();
+  var ta=document.getElementById('saveCode');
+  if(ta) ta.value=text;
+  if(window.showSaveFilePicker){
+    window.showSaveFilePicker({
+      id:SAVE_PICKER_ID,
+      suggestedName:fname,
+      types:[{description:'花園守衛戰存檔',accept:{'application/json':['.json']}}]
+    }).then(function(handle){
+      return handle.createWritable().then(function(w){
+        return w.write(text).then(function(){ return w.close(); });
+      }).then(function(){
+        saveMsg('✅ 已存好 '+(handle.name||fname)
+          +'，就在你選的資料夾裡。下次匯出和匯入都會自動開在同一個資料夾。');
+      });
+    }).catch(function(err){
+      if(err&&err.name==='AbortError')
+        saveMsg('已取消匯出，沒有寫入任何檔案。');
+      else
+        saveMsg('⚠ 匯出失敗（'+(err&&err.name?err.name:'未知錯誤')+'），沒有寫入檔案，請再試一次或複製存檔碼備份。');
+    });
+    return;
+  }
+  try{
+    var blob=new Blob([text],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    saveMsg('⬇ 這個瀏覽器不支援選資料夾，已下載 '+fname+' 到下載資料夾，請保存好備份檔。');
+  }catch(e){
+    saveMsg('📋 無法自動下載，存檔內容已放在存檔欄位，請複製保存。');
+  }
+}
+function handleImportText(text){
+  var obj=null;
+  try{ obj=sanitizeSave(JSON.parse(text)); }catch(e){ obj=null; }
+  if(!obj){ saveMsg('⚠ 這個檔案不是花園守衛戰的存檔，沒有匯入。'); sfx.bad(); return; }
+  if(!confirm('匯入存檔會覆蓋目前的星塵幣（🪙 '+fmt(save.coins)+'）、物品與成就，'
+      +'換成存檔裡的星塵幣 🪙 '+fmt(obj.coins)+'，確定嗎？')){
+    saveMsg('已取消匯入，目前存檔沒有變動。'); return;
+  }
+  importSaveObject(obj);
+  saveMsg('✅ 匯入成功！星塵幣 '+fmt(save.coins)+'，歡迎回來，園丁！');
+}
+function importJsonFile(fileInput){
+  if(window.showOpenFilePicker){
+    window.showOpenFilePicker({
+      id:SAVE_PICKER_ID,
+      multiple:false,
+      types:[{description:'花園守衛戰存檔',accept:{'application/json':['.json']}}]
+    }).then(function(handles){
+      var handle=handles&&handles[0];
+      if(!handle){ saveMsg('⚠ 沒有選擇檔案。'); return null; }
+      return handle.getFile();
+    }).then(function(file){
+      if(!file) return;
+      return file.text().then(function(text){ handleImportText(text); });
+    }).catch(function(err){
+      if(err&&err.name==='AbortError')
+        saveMsg('已取消匯入，目前存檔沒有變動。');
+      else
+        saveMsg('⚠ 讀取檔案失敗（'+(err&&err.name?err.name:'未知錯誤')+'），請再試一次。');
+    });
+    return;
+  }
+  saveMsg('這個瀏覽器不支援記住資料夾，請從跳出的視窗選擇存檔檔案。');
+  fileInput.click();
+}
+function bindMetaUI(){
+  document.getElementById('stageRow').addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&!(t.getAttribute&&t.getAttribute('data-stage'))) t=t.parentNode;
+    if(!t) return;
+    audio();
+    var n=parseInt(t.getAttribute('data-stage'),10);
+    var st=STAGES[n-1];
+    if(!stageUnlocked(n)){
+      toast('🔒 先通關第 '+(n-1)+' 關，才能挑戰第 '+n+' 關・'+st.name,2400); sfx.bad(); return;
+    }
+    selectedStage=n; currentStage=n;
+    reset(); demoPlants(); refreshMetaUI(); updateUI();
+    toast('已選擇第 '+n+' 關・'+st.name+(stageCleared(n)?'（已通關，可自由重玩）':''),2000);
+  });
+  document.getElementById('btnShop').addEventListener('click',function(){audio();openPanel('panelShop');});
+  document.getElementById('btnShopEnd').addEventListener('click',function(){audio();openPanel('panelShop');});
+  document.getElementById('btnDaily').addEventListener('click',function(){audio();openPanel('panelDaily');});
+  document.getElementById('btnAch').addEventListener('click',function(){audio();openPanel('panelAch');});
+  document.getElementById('btnSavePanel').addEventListener('click',function(){audio();openPanel('panelSave');});
+  document.getElementById('btnHome').addEventListener('click',function(){
+    document.getElementById('ovEnd').classList.add('hidden');
+    document.getElementById('ovStart').classList.remove('hidden');
+    reset(); demoPlants(); refreshMetaUI(); updateUI();
+    toast('回到主畫面');
+  });
+  document.getElementById('btnRestore').addEventListener('click',restoreDefaults);
+  ['panelShop','panelDaily','panelAch','panelSave','panelSaveDone'].forEach(function(id){
+    var wrap=document.getElementById(id);
+    wrap.addEventListener('click',function(e){
+      var t=e.target;
+      if(t===wrap){ closePanel(id); return; }
+      var closeId=t.getAttribute&&t.getAttribute('data-close');
+      if(closeId){ closePanel(closeId); return; }
+      var act=t.getAttribute&&t.getAttribute('data-act');
+      var itemId=t.getAttribute&&t.getAttribute('data-id');
+      if(!act) return;
+      audio();
+      if(act==='buy') buyItem(itemId);
+      else if(act==='equip') equipItem(itemId);
+      else if(act==='unequip') unequipItem(itemId);
+      else if(act==='unequip-cat') unequipCat(itemId);
+      else if(act==='equip-default'){
+        save.equipped.companion=null; persist(); refreshMetaUI(); renderShop();
+        toast('已裝備：小莓');
+      }
+    });
+  });
+  document.getElementById('btnSave').addEventListener('click',function(){
+    audio(); showSavePopup();
+  });
+  document.getElementById('btnManualSave').addEventListener('click',function(){
+    audio(); showSavePopup();
+  });
+  document.getElementById('btnDoneCopy').addEventListener('click',function(){
+    var ta=document.getElementById('saveDoneCode');
+    var msg=document.getElementById('saveDoneMsg');
+    copyCodeText(ta.value,function(){
+      msg.textContent='📋 存檔碼已複製，請貼到安全的地方保存！';
+    },function(){
+      ta.focus(); ta.select();
+      var okCopy=false;
+      try{ okCopy=document.execCommand('copy'); }catch(e){ okCopy=false; }
+      msg.textContent=okCopy?'📋 存檔碼已複製，請貼到安全的地方保存！'
+        :'⚠ 複製失敗，存檔碼已全選，請按 Ctrl+C 或長按手動複製。';
+    });
+  });
+  document.getElementById('btnDoneExport').addEventListener('click',function(){
+    audio(); exportJsonFile();
+  });
+  document.getElementById('btnDoneClose').addEventListener('click',function(){
+    closePanel('panelSaveDone');
+  });
+  document.getElementById('btnExportCode').addEventListener('click',function(){
+    var code=exportCode();
+    var ta=document.getElementById('saveCode');
+    ta.value=code; ta.select();
+    var done=function(){ saveMsg('📋 存檔碼已複製，請貼到安全的地方保存！'); };
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(done,function(){
+        saveMsg('📋 存檔碼已產生，請手動複製上方文字保存！'); });
+    else saveMsg('📋 存檔碼已產生，請手動複製上方文字保存！');
+  });
+  document.getElementById('btnImportCode').addEventListener('click',function(){
+    var text=document.getElementById('saveCode').value.trim();
+    if(!text){ saveMsg('⚠ 請先把存檔碼貼到上方欄位。'); return; }
+    var obj=null;
+    if(text.charAt(0)==='{'){
+      try{ obj=sanitizeSave(JSON.parse(text)); }catch(e){ obj=null; }
+    }else obj=importCode(text);
+    if(!obj){ saveMsg('⚠ 存檔碼無效或已被竄改，沒有匯入任何資料。'); sfx.bad(); return; }
+    if(!confirm('匯入存檔會覆蓋目前的星塵幣、物品與成就，確定嗎？')){
+      saveMsg('已取消匯入，目前存檔沒有變動。'); return;
+    }
+    importSaveObject(obj);
+    saveMsg('✅ 匯入成功！星塵幣 '+fmt(save.coins)+'，歡迎回來，園丁！');
+  });
+  document.getElementById('btnExportJson').addEventListener('click',function(){
+    audio(); exportJsonFile();
+  });
+  var fileInput=document.getElementById('fileJson');
+  document.getElementById('btnImportJson').addEventListener('click',function(){
+    audio(); importJsonFile(fileInput);
+  });
+  fileInput.addEventListener('change',function(){
+    var f=fileInput.files&&fileInput.files[0];
+    if(!f){ saveMsg('⚠ 沒有選擇檔案。'); return; }
+    var reader=new FileReader();
+    reader.onload=function(){ handleImportText(String(reader.result)); };
+    reader.onerror=function(){ saveMsg('⚠ 讀取檔案失敗，請再試一次。'); };
+    reader.readAsText(f);
+    fileInput.value='';
+  });
+  document.getElementById('btnClearData').addEventListener('click',function(){
+    if(!confirm('確定要清除全部存檔嗎？星塵幣、商城物品、成就都會消失，無法復原！')){
+      saveMsg('已取消，存檔完好無缺。'); return;
+    }
+    if(!confirm('真的確定嗎？建議先匯出存檔碼備份再清除。')){
+      saveMsg('已取消，存檔完好無缺。'); return;
+    }
+    save=defaultSave(); ensureDaily();
+    muted=false; stopMusic();
+    selectedStage=1; currentStage=1;
+    persist(); refreshMetaUI(); renderShop(); renderDaily(); renderAch();
+    reset(); demoPlants(); updateUI();
+    saveMsg('🗑 存檔已清除，回到全新花園。');
+  });
+}
+/* ---- cosmetics drawing ---- */
+function lawnPalette(){
+  var l=save.equipped.lawn;
+  if(l==='lawn_star') return {a:'#2a3a7a',b:'#22306a',strip:'#1d2a5e',
+    flower:['#ffd94d','#bfeaff','#fff'],deco:'star'};
+  if(l==='lawn_sakura') return {a:'#a8d88a',b:'#9ccc7a',strip:'#8fbf6e',
+    flower:['#ffb7c5','#fff','#ffd6e8'],deco:'petal'};
+  if(l==='lawn_snow') return {a:'#e8f2fa',b:'#d8e8f5',strip:'#cfe2f2',
+    flower:['#fff','#bfeaff','#ffd6e8'],deco:'snow'};
+  return {a:'#83c453',b:'#8fce5c',strip:'#79b84a',
+    flower:['#fff','#ffd6e8','#fff3a6'],deco:null};
+}
+function drawLawnDeco(pal){
+  if(!pal.deco) return;
+  for(var i=0;i<36;i++){
+    var x=GX+14+((i*197)%(COLS*CW-28)),y=GY+12+((i*149)%(ROWS*CH-24));
+    if(pal.deco==='star'){
+      ctx.fillStyle='rgba(255,217,77,'+(0.35+0.3*Math.sin(i*2.3+gameTime*2))+')';
+      circ(ctx,x,y,2.2);ctx.fill();
+    }else if(pal.deco==='petal'){
+      ctx.fillStyle='rgba(255,183,197,.75)';
+      ctx.save();ctx.translate(x,y);ctx.rotate(i*1.1);
+      ell(ctx,0,0,5,2.6);ctx.fill();ctx.restore();
+    }else{
+      ctx.fillStyle='rgba(255,255,255,.9)';
+      circ(ctx,x,y,2.6);ctx.fill();
+    }
+  }
+}
+function drawHouseTrim(){
+  var h=save.equipped.house;
+  if(h==='house_gold'){
+    ctx.strokeStyle='#e8b93e';ctx.lineWidth=5;
+    ctx.strokeRect(2,122,100,H-124);
+    ctx.beginPath();ctx.moveTo(-6,128);ctx.lineTo(52,60);ctx.lineTo(110,128);ctx.stroke();
+    ctx.fillStyle='#e8b93e';circ(ctx,52,86,7);ctx.fill();
+  }else if(h==='house_star'){
+    ctx.strokeStyle='#e8b93e';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-6,128);ctx.lineTo(52,60);ctx.lineTo(110,128);ctx.stroke();
+    ctx.save();ctx.translate(52,94);
+    ctx.beginPath();
+    for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rad=(i%2===0)?16:6.8;
+      var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+    ctx.closePath();ctx.fillStyle='#ffd94d';ctx.fill();
+    ctx.strokeStyle='#b8860b';ctx.lineWidth=1.6;ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawEntryItems(){
+  if(save.equipped.gardener_hat){
+    ctx.save();ctx.translate(92,332);ctx.rotate(-0.12);
+    ctx.fillStyle='#e8cf8a';ell(ctx,0,0,24,7);ctx.fill();
+    ctx.fillStyle='#d9b95e';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#5da23a';ctx.fillRect(-13,-4,26,5);
+    ctx.restore();
+  }
+  if(save.equipped.watering_can){
+    ctx.save();ctx.translate(58,462);
+    ctx.fillStyle='#3f7fc4';rr(ctx,-16,-14,32,28,6);ctx.fill();
+    ctx.fillStyle='#2e5fa3';rr(ctx,-16,-14,32,9,4);ctx.fill();
+    ctx.strokeStyle='#2e5fa3';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(14,-6);ctx.lineTo(30,-18);ctx.stroke();
+    ctx.fillStyle='#16335e';ell(ctx,32,-19,6,4);ctx.fill();
+    ctx.strokeStyle='#2e5fa3';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(-4,-16,10,Math.PI,0);ctx.stroke();
+    ctx.fillStyle='#ffd94d';circ(ctx,0,2,5);ctx.fill();
+    ctx.restore();
+  }
+}
+function drawDeco(c,p){
+  var d=save.equipped.deco;
+  if(!d) return;
+  var x,y;
+  if(p.type==='wallnut'){ x=18;y=-26; }
+  else if(p.type==='tower'){ x=16;y=-44; }
+  else if(p.type==='sunflower'){ x=16;y=-22; }
+  else { x=-14;y=-20; }
+  c.save();c.translate(x,y);
+  if(d==='deco_bow'){
+    c.fillStyle='#ff6b9d';
+    c.beginPath();c.moveTo(0,0);c.lineTo(-13,-8);c.lineTo(-13,8);c.closePath();c.fill();
+    c.beginPath();c.moveTo(0,0);c.lineTo(13,-8);c.lineTo(13,8);c.closePath();c.fill();
+    c.fillStyle='#e0526e';circ(c,0,0,4.5);c.fill();
+  }else if(d==='deco_crown'){
+    c.fillStyle='#f6b81e';
+    c.beginPath();
+    c.moveTo(-12,6);c.lineTo(-12,-6);c.lineTo(-6,1);c.lineTo(0,-10);
+    c.lineTo(6,1);c.lineTo(12,-6);c.lineTo(12,6);c.closePath();c.fill();
+    c.strokeStyle='#b8860b';c.lineWidth=1.6;c.stroke();
+    c.fillStyle='#e05252';circ(c,0,2,2.6);c.fill();
+  }else if(d==='deco_shades'){
+    c.fillStyle='#1a1a22';
+    rr(c,-16,-5,14,10,3);c.fill();
+    rr(c,2,-5,14,10,3);c.fill();
+    c.fillRect(-3,-3,6,3);
+    c.fillStyle='rgba(255,255,255,.5)';
+    c.save();c.rotate(-0.5);c.fillRect(-13,-8,4,14);c.fillRect(5,-8,4,14);c.restore();
+  }
+  c.restore();
+}
+function drawCompanion(){
+  var comp=currentCompanion();
+  var x=92,ground=504;
+  var bob=Math.sin(Date.now()/420)*2;
+  ctx.save();ctx.translate(x,ground+bob);
+  ctx.fillStyle='rgba(0,0,0,.2)';ell(ctx,0,2-bob,20,5);ctx.fill();
+  // legs / shoes
+  ctx.strokeStyle='#ffe3c8';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-6,-14);ctx.lineTo(-7,-2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(6,-14);ctx.lineTo(7,-2);ctx.stroke();
+  ctx.fillStyle='#5d3a2e';ell(ctx,-8,-1,7,3.6);ctx.fill();ell(ctx,8,-1,7,3.6);ctx.fill();
+  // dress
+  ctx.fillStyle=comp.dress;
+  ctx.beginPath();ctx.moveTo(-9,-52);ctx.lineTo(9,-52);ctx.lineTo(19,-12);
+  ctx.lineTo(-19,-12);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.beginPath();ctx.moveTo(-19,-12);ctx.lineTo(19,-12);ctx.lineTo(16,-19);ctx.lineTo(-16,-19);
+  ctx.closePath();ctx.fill();
+  // arms
+  ctx.strokeStyle='#ffe3c8';ctx.lineWidth=6;
+  var wave=Math.sin(Date.now()/300)*3;
+  ctx.beginPath();ctx.moveTo(-9,-48);ctx.lineTo(-19,-32);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(9,-48);ctx.lineTo(19,-40+wave);ctx.stroke();
+  // hair back
+  ctx.fillStyle=comp.hair;
+  rr(ctx,-19,-88,38,44,16);ctx.fill();
+  if(comp.acc==='twin'){ rr(ctx,-27,-84,11,42,5);ctx.fill(); rr(ctx,16,-84,11,42,5);ctx.fill(); }
+  // face
+  ctx.fillStyle='#ffe3c8';circ(ctx,0,-68,16);ctx.fill();
+  // fringe
+  ctx.fillStyle=comp.hair;
+  ctx.beginPath();ctx.arc(0,-71,16.5,Math.PI*1.02,Math.PI*1.98);
+  ctx.quadraticCurveTo(8,-78,0,-74);ctx.quadraticCurveTo(-8,-78,-16,-71);
+  ctx.closePath();ctx.fill();
+  // eyes / mouth / blush
+  ctx.fillStyle='#33241f';circ(ctx,-5.5,-67,2);ctx.fill();circ(ctx,5.5,-67,2);ctx.fill();
+  ctx.fillStyle='#fff';circ(ctx,-4.8,-67.8,0.8);ctx.fill();circ(ctx,6.2,-67.8,0.8);ctx.fill();
+  ctx.strokeStyle='#b5533c';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.arc(0,-62,3.6,0.25,Math.PI-0.25);ctx.stroke();
+  ctx.fillStyle='rgba(255,140,170,.55)';
+  ell(ctx,-10,-62,3.6,2.2);ctx.fill();ell(ctx,10,-62,3.6,2.2);ctx.fill();
+  // accessory
+  if(comp.acc==='bow'||comp.acc==='ribbon'){
+    ctx.save();ctx.translate(12,-84);ctx.rotate(0.3);
+    ctx.fillStyle=comp.acc==='bow'?'#e0526e':'#2e5fa3';
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-10,-6);ctx.lineTo(-10,6);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,-6);ctx.lineTo(10,6);ctx.closePath();ctx.fill();
+    circ(ctx,0,0,3.4);ctx.fill();ctx.restore();
+  }else if(comp.acc==='sakura'){
+    ctx.save();ctx.translate(13,-82);
+    ctx.fillStyle='#ff8fab';
+    for(var i=0;i<5;i++){var a=i*Math.PI*2/5;
+      ell(ctx,Math.cos(a)*5,Math.sin(a)*5,4.6,3);ctx.fill();}
+    ctx.fillStyle='#ffd94d';circ(ctx,0,0,2.6);ctx.fill();ctx.restore();
+  }else if(comp.acc==='twin'){
+    ctx.fillStyle='#3ec6ff';circ(ctx,-19,-82,4);ctx.fill();circ(ctx,19,-82,4);ctx.fill();
+  }else if(comp.acc==='horns'){
+    ctx.fillStyle='#3a2a4a';
+    ctx.beginPath();ctx.moveTo(-13,-80);ctx.lineTo(-19,-94);ctx.lineTo(-7,-86);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(13,-80);ctx.lineTo(19,-94);ctx.lineTo(7,-86);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#e05252';circ(ctx,0,-50,3.4);ctx.fill();
+  }
+  ctx.restore();
+  // speech bubble
+  var text;
+  if(Date.now()<bubble.until) text=bubble.text;
+  else text=comp.lines[Math.floor(Date.now()/6500)%comp.lines.length];
+  ctx.font='800 15px "PingFang TC","Microsoft JhengHei",sans-serif';
+  var tw=ctx.measureText(text).width;
+  var bw=tw+26,bh=34;
+  var bx=Math.max(6,Math.min(W-bw-6,x+18)),by=ground-150+bob;
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  rr(ctx,bx,by,bw,bh,12);ctx.fill();
+  ctx.strokeStyle='#e8b93e';ctx.lineWidth=2;rr(ctx,bx,by,bw,bh,12);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.beginPath();ctx.moveTo(bx+16,by+bh-2);ctx.lineTo(bx+8,by+bh+12);ctx.lineTo(bx+32,by+bh-2);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#33401f';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(text,bx+bw/2,by+bh/2+1);
+  ctx.textBaseline='alphabetic';
+}
+
+
+function pickZombieType(stage,finalWave){
+  var r=Math.random();
+  if(stage===2){
+    if(finalWave) return r<0.30?'skate':(r<0.62?'cone':'normal');
+    return r<0.26?'skate':(r<0.48?'cone':'normal');
+  }
+  if(stage===3){
+    if(finalWave) return r<0.26?'jumper':(r<0.60?'cone':'normal');
+    return r<0.22?'jumper':(r<0.46?'cone':'normal');
+  }
+  if(stage===4){
+    if(finalWave) return r<0.28?'door':(r<0.52?'cone':(r<0.66?'skate':(r<0.78?'jumper':'normal')));
+    return r<0.24?'door':(r<0.44?'cone':(r<0.56?'skate':(r<0.68?'jumper':'normal')));
+  }
+  if(stage===5){
+    if(finalWave) return r<0.26?'ice':(r<0.44?'cone':(r<0.56?'door':(r<0.68?'skate':(r<0.80?'jumper':'normal'))));
+    return r<0.22?'ice':(r<0.40?'cone':(r<0.54?'door':(r<0.72?'jumper':'normal')));
+  }
+  if(stage===6){
+    if(finalWave) return r<0.24?'cone':(r<0.40?'door':(r<0.54?'skate':(r<0.66?'jumper':(r<0.78?'ice':'normal'))));
+    return r<0.20?'cone':(r<0.34?'door':(r<0.46?'skate':(r<0.58?'jumper':'normal')));
+  }
+  return r<(finalWave?0.45:0.28)?'cone':'normal';
+}
+function buildSchedule(stage){
   // 殭屍出場表：[時間, 類型]，約 3 分半一局，最後一波大舉進攻
+  // 新關卡以新怪替換部分出場，不額外堆數量
+  stage=stage||currentStage||1;
   var s=[],t=14;
   s.push([t,'normal']);
   t=34; s.push([t,'normal']);
-  t=52; s.push([t,'normal']);
-  // 中段：間隔逐漸縮短，鐵鍋殭屍加入
+  t=52; s.push([t,stage===2?'skate':(stage===3?'jumper':(stage===4?'door':(stage===5?'ice':'normal')))]);
   var gap=15;
-  while(t<150){
+  var midEnd=(stage===6)?112:150;
+  while(t<midEnd){
     t+=gap; gap=Math.max(7,gap-0.8);
-    s.push([t, Math.random()<0.28?'cone':'normal']);
-    if(t>105 && Math.random()<0.45) s.push([t+2.5, Math.random()<0.3?'cone':'normal']);
+    s.push([t,pickZombieType(stage,false)]);
+    if(t>105 && stage!==6 && Math.random()<0.45) s.push([t+2.5,pickZombieType(stage,false)]);
   }
-  // 最後一波
-  var ft=168;
-  for(var i=0;i<14;i++) s.push([ft+i*2.2, Math.random()<0.45?'cone':'normal']);
+  if(stage===6){
+    s.push([125,'boss']);
+    for(var bi=0;bi<8;bi++) s.push([140+bi*7,pickZombieType(stage,false)]);
+    for(var bj=0;bj<8;bj++) s.push([196+bj*2.4,pickZombieType(stage,true)]);
+  }else{
+    var ft=168;
+    for(var i=0;i<14;i++) s.push([ft+i*2.2,pickZombieType(stage,true)]);
+  }
   s.sort(function(a,b){return a[0]-b[0];});
   return s;
 }
 
 function reset(){
   state='ready'; plants={}; zombies=[]; peas=[]; suns=[]; parts=[]; floats=[];
-  schedule=buildSchedule(); spawnIdx=0;
-  sun=150; selected=null; cooldowns={sunflower:0,peashooter:0,wallnut:0};
+  schedule=buildSchedule(currentStage); spawnIdx=0;
+  sun=startSun(); selected=null; shovelMode=false; cooldowns={};
+  ORDER.forEach(function(k){cooldowns[k]=0;});
   kills=0; gameTime=0; skyTimer=6; paused=false; speed=1; hover=null; shakeT=0;
+  perGame={planted:0,plantsLost:0,shields:0}; settled=false;
   document.getElementById('btnPause').textContent='⏸';
   document.getElementById('btnSpeed').textContent='×1';
   document.getElementById('btnSpeed').classList.remove('on');
@@ -218,44 +1525,69 @@ var sfx={
   win:function(){ [523,659,784,1046].forEach(function(f,i){tone(f,0.32,'triangle',0.13,null,i*0.16);}); },
   lose:function(){ [392,330,262,196].forEach(function(f,i){tone(f,0.4,'triangle',0.13,null,i*0.22);}); }
 };
-/* 背景音樂：輕快五聲音階循環 */
-var MELODY=[523,587,659,784,659,587,523,587, 440,523,587,659,587,523,440,0,
-            523,587,659,784,880,784,659,587, 659,587,523,587,523,0,0,0];
-var BASS=[131,0,196,0,147,0,196,0,110,0,165,0,131,0,196,0,
-          131,0,196,0,147,0,196,0,165,0,147,0,131,0,0,0];
+/* 背景音樂：商城 BGM（合成循環），預設無音樂，靜音鈕控制 */
+var TRACKS={
+  bgm_garden:{step:300,type:'triangle',vol:0.055,
+    mel:[523,587,659,784,659,587,523,587,440,523,587,659,587,523,440,0,
+         523,587,659,784,880,784,659,587,659,587,523,587,523,0,0,0],
+    bass:[131,0,196,0,147,0,196,0,110,0,165,0,131,0,196,0,
+          131,0,196,0,147,0,196,0,165,0,147,0,131,0,0,0]},
+  bgm_lullaby:{step:430,type:'sine',vol:0.06,
+    mel:[392,440,523,440,392,330,392,0,349,392,440,392,349,294,349,0,
+         392,440,523,587,523,440,392,440,330,349,392,0,0,0,0,0],
+    bass:[98,0,0,147,0,0,110,0,87,0,0,131,0,0,98,0,
+          98,0,0,147,0,0,110,0,87,0,98,0,0,0,0,0]},
+  bgm_victory:{step:185,type:'sawtooth',vol:0.028,
+    mel:[587,587,698,880,698,587,698,587,523,523,622,784,622,523,587,0,
+         587,587,698,880,932,880,698,784,698,622,587,523,587,0,0,0],
+    bass:[73,73,0,73,87,87,0,87,65,65,0,65,73,73,0,73,
+          73,73,0,73,87,87,0,87,98,98,0,98,73,73,73,0]}
+};
 function startMusic(){
   stopMusic();
+  var track=TRACKS[save.equipped.bgm];
+  if(!track) return;
   musicTimer=setInterval(function(){
-    if(muted||paused||state!=='playing')return;
-    var m=MELODY[noteIdx%MELODY.length], b=BASS[noteIdx%BASS.length];
-    if(m) tone(m,0.34,'triangle',0.055);
-    if(b) tone(b,0.4,'sine',0.07);
-    if(noteIdx%2===0) noise(0.03,0.012,6000);
+    if(muted||paused) return;
+    var tr=TRACKS[save.equipped.bgm];
+    if(!tr) return;
+    var m=tr.mel[noteIdx%tr.mel.length], b=tr.bass[noteIdx%tr.bass.length];
+    if(m) tone(m,tr.step/1000*1.15,tr.type,tr.vol);
+    if(b) tone(b,tr.step/1000*1.3,'sine',0.07);
+    if(save.equipped.bgm==='bgm_victory'&&noteIdx%2===0) noise(0.05,0.03,900);
     noteIdx++;
-  },265);
+  },track.step);
 }
 function stopMusic(){ if(musicTimer){clearInterval(musicTimer);musicTimer=null;} }
 
 /* ================= 卡片 UI ================= */
 var cardEls={};
+var HOTKEYS=['Q','W','E','R','A','S','D','F'];
+function selectPlant(key){
+  var p=PLANTS[key];
+  if(!plantUnlocked(key)){
+    toast('🔒 '+p.name+'通關第 '+(p.unlockStage-1)+' 關後解鎖',2400); sfx.bad(); return;
+  }
+  if(state!=='playing'){ toast('按「開始守衛」後才能選植物喔！'); return; }
+  if(selected===key){ selected=null; }
+  else if(sun<p.cost){ toast('星塵不足！'); sfx.bad(); return; }
+  else if(cooldowns[key]>0){ toast('還在冷卻中…'); sfx.bad(); return; }
+  else { selected=key; shovelMode=false; }
+  updateUI();
+}
 function buildCards(){
   var box=document.getElementById('cards');
-  ORDER.forEach(function(key){
+  ORDER.forEach(function(key,ki){
     var p=PLANTS[key];
     var b=document.createElement('button');
     b.className='card'; b.type='button';
-    b.innerHTML='<canvas width="92" height="92"></canvas><span><span class="nm">'+p.name+
-      '</span><br><span class="cost">☀ '+p.cost+'</span></span><span class="cd"></span>';
-    b.title=p.desc;
-    b.addEventListener('click',function(){
-      audio();
-      if(state!=='playing')return;
-      if(selected===key){ selected=null; }
-      else if(sun<p.cost){ toast('星塵不足！'); sfx.bad(); return; }
-      else if(cooldowns[key]>0){ toast('還在冷卻中…'); sfx.bad(); return; }
-      else selected=key;
-      updateUI();
-    });
+    b.style.setProperty('--pc',p.color);
+    b.innerHTML='<canvas width="92" height="92"></canvas><span><span class="nm" style="color:'+p.color+'">'+p.name+
+      '</span><br><span class="cost">☀ '+p.cost+'</span>'
+      +(p.unlockStage?'<br><span class="lockTag"></span>':'')
+      +'</span><span class="keyTag">'+HOTKEYS[ki]+'</span><span class="cd"></span>';
+    b.title=p.desc+'（快捷鍵 '+HOTKEYS[ki]+' / '+(ki+1)+'）';
+    b.addEventListener('click',function(){ audio(); selectPlant(key); });
     box.appendChild(b);
     cardEls[key]={btn:b,cd:b.querySelector('.cd')};
     drawPlantIcon(b.querySelector('canvas').getContext('2d'),key,46,50,1.05);
@@ -264,16 +1596,25 @@ function buildCards(){
 }
 function updateUI(){
   document.getElementById('sunNum').textContent=sun;
+  var cn=document.getElementById('coinNum');
+  if(cn) cn.textContent=fmt(save.coins);
+  var shBtn=document.getElementById('btnShovel');
+  if(shBtn) shBtn.classList.toggle('on',shovelMode);
+  cv.classList.toggle('shovelMode',shovelMode);
   ORDER.forEach(function(key){
     var p=PLANTS[key],el=cardEls[key]; if(!el)return;
+    var unlocked=plantUnlocked(key);
+    el.btn.classList.toggle('locked',!unlocked);
+    var lt=el.btn.querySelector('.lockTag');
+    if(lt) lt.textContent=unlocked?'':'🔒 通關第 '+(p.unlockStage-1)+' 關解鎖';
     el.btn.classList.toggle('sel',selected===key);
-    el.btn.classList.toggle('cant',sun<p.cost||cooldowns[key]>0);
+    el.btn.classList.toggle('cant',!unlocked||sun<p.cost||cooldowns[key]>0);
     el.cd.style.height=(cooldowns[key]>0?Math.min(100,cooldowns[key]/p.cd*100):0)+'%';
   });
   var total=schedule.length;
   var done=Math.min(total,kills);
   document.getElementById('fill').style.width=(total?done/total*100:0)+'%';
-  document.getElementById('killTxt').textContent='擊退 '+kills+' / '+total;
+  document.getElementById('killTxt').textContent='擊退 '+done+' / '+total;
   var wt=document.getElementById('waveTxt');
   if(state==='ready') wt.textContent='殭屍即將來襲…';
   else if(spawnIdx>=total) wt.textContent='最後一波！守住！';
@@ -303,11 +1644,22 @@ function drawSunIcon(c,x,y,r,rot){
     var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
     if(i===0)c.moveTo(px,py);else c.lineTo(px,py);}
   c.closePath();
-  var g=c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r*1.15);
-  g.addColorStop(0,'#ffe98a');g.addColorStop(1,'#f5b921');
+  var skin=save.equipped.star;
+  var g;
+  if(skin==='star_rainbow'){
+    g=c.createLinearGradient(-r,-r,r,r);
+    g.addColorStop(0,'#ff6b6b');g.addColorStop(0.25,'#ffb84d');
+    g.addColorStop(0.5,'#ffe94d');g.addColorStop(0.75,'#6bd96b');
+    g.addColorStop(1,'#4da6ff');
+  }else{
+    g=c.createRadialGradient(-r*0.3,-r*0.3,r*0.2,0,0,r*1.15);
+    if(skin==='star_pink'){ g.addColorStop(0,'#ffd6e8');g.addColorStop(1,'#ff6b9d'); }
+    else{ g.addColorStop(0,'#ffe98a');g.addColorStop(1,'#f5b921'); }
+  }
   c.fillStyle=g;c.fill();
-  c.strokeStyle='#2b5ea7';c.lineWidth=Math.max(2,r*0.12);c.lineJoin='round';c.stroke();
-  c.fillStyle='#2b5ea7';circ(c,0,0,r*0.16);c.fill();
+  c.strokeStyle=skin==='star_pink'?'#c2185b':(skin==='star_rainbow'?'#7b4ba8':'#2b5ea7');
+  c.lineWidth=Math.max(2,r*0.12);c.lineJoin='round';c.stroke();
+  c.fillStyle=skin==='star_pink'?'#c2185b':'#2b5ea7';circ(c,0,0,r*0.16);c.fill();
   c.restore();
 }
 
@@ -318,10 +1670,32 @@ function drawPlant(c,p,x,y,s){
   c.save();c.translate(x,y);c.scale(s,s);
   // 影子
   c.fillStyle='rgba(0,0,0,.18)';ell(c,0,34,24,7);c.fill();
-  if(p.type==='wallnut'){
-    // 星盤盾：藍底金邊圓形星盤，羅盤尖角＋中央星
+  if(p.type==='tower'){
+    // 星塔盾：綠色高塔盾，城垛＋金色星徽，星跳殭屍跳不過
+    var gt=c.createLinearGradient(-24,0,24,0);
+    gt.addColorStop(0,'#1e9e62');gt.addColorStop(1,'#0f6b40');
+    c.fillStyle=gt;rr(c,-23,-46,46,82,8);c.fill();
+    c.strokeStyle='#e8b93e';c.lineWidth=3.4;rr(c,-23,-46,46,82,8);c.stroke();
+    c.fillStyle='#0f6b40';
+    [-23,-8,7].forEach(function(mx){c.fillRect(mx,-56,13,12);});
+    c.strokeStyle='#e8b93e';c.lineWidth=2;
+    [-23,-8,7].forEach(function(mx){c.strokeRect(mx,-56,13,12);});
+    c.beginPath();
+    for(var tj=0;tj<10;tj++){var tang=-Math.PI/2+tj*Math.PI/5,trad=(tj%2===0)?13:5.4;
+      var tpx=Math.cos(tang)*trad,tpy=-16+Math.sin(tang)*trad;
+      if(tj===0)c.moveTo(tpx,tpy);else c.lineTo(tpx,tpy);}
+    c.closePath();c.fillStyle='#ffd94d';c.fill();
+    c.strokeStyle='#b8860b';c.lineWidth=1.4;c.stroke();
+    c.fillStyle='#0d2242';rr(c,-8,6,16,30,7);c.fill();
+    c.strokeStyle='#e8b93e';c.lineWidth=2;rr(c,-8,6,16,30,7);c.stroke();
+    var tfrac=p.hp/p.maxHp;
+    if(tfrac<0.66){c.strokeStyle='rgba(235,255,240,.85)';c.lineWidth=2;
+      c.beginPath();c.moveTo(-18,-38);c.lineTo(-10,-24);c.lineTo(-17,-12);c.stroke();}
+    if(tfrac<0.33){c.beginPath();c.moveTo(17,-34);c.lineTo(10,-18);c.lineTo(18,-4);c.stroke();}
+  }else if(p.type==='wallnut'){
+    // 星盤盾：紫色盾面金邊圓形星盤，羅盤尖角＋中央星
     var g=c.createRadialGradient(-8,-12,6,0,2,36);
-    g.addColorStop(0,'#2e5fa3');g.addColorStop(1,'#16335e');
+    g.addColorStop(0,'#9a6fd0');g.addColorStop(1,'#4a2a72');
     c.fillStyle=g;circ(c,0,2,31);c.fill();
     c.strokeStyle='#e8b93e';c.lineWidth=4;circ(c,0,2,29);c.stroke();
     c.strokeStyle='rgba(232,185,62,.55)';c.lineWidth=1.6;circ(c,0,2,21);c.stroke();
@@ -335,7 +1709,7 @@ function drawPlant(c,p,x,y,s){
     c.closePath();c.fillStyle='#ffd94d';c.fill();
     c.strokeStyle='#b8860b';c.lineWidth=1.4;c.stroke();
     var frac=p.hp/p.maxHp;
-    if(frac<0.66){c.strokeStyle='rgba(200,220,255,.8)';c.lineWidth=2;
+    if(frac<0.66){c.strokeStyle='rgba(235,220,255,.85)';c.lineWidth=2;
       c.beginPath();c.moveTo(-20,-18);c.lineTo(-12,-6);c.lineTo(-19,4);c.stroke();}
     if(frac<0.33){c.beginPath();c.moveTo(19,-14);c.lineTo(11,-2);c.lineTo(20,10);
       c.moveTo(-5,22);c.lineTo(3,29);c.stroke();}
@@ -350,32 +1724,123 @@ function drawPlant(c,p,x,y,s){
     ell(c,13,0,16,7);c.fill();c.restore();
     c.translate(sway,-14);
     if(p.type==='sunflower'){
-      // 星芒花：金藍交錯的尖星花瓣＋深藍花心金星
+      // 星芒花：粉紅尖星花瓣＋金色花心
       for(var i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4+Math.sin(p.sway)*0.05);
-        c.fillStyle=(i%2===0)?'#f5b921':'#3f7fc4';
+        c.fillStyle=(i%2===0)?'#ff6b9d':'#ffb3cd';
         c.beginPath();c.moveTo(-6,-10);c.lineTo(6,-10);c.lineTo(0,-32);c.closePath();c.fill();
+        c.strokeStyle='#d64f83';c.lineWidth=1.2;c.stroke();
         c.restore();}
       var g2=c.createRadialGradient(-5,-5,3,0,0,17);
-      g2.addColorStop(0,'#2e5fa3');g2.addColorStop(1,'#16335e');
+      g2.addColorStop(0,'#ffe98a');g2.addColorStop(1,'#f5b921');
       c.fillStyle=g2;circ(c,0,0,16);c.fill();
       c.strokeStyle='#e8b93e';c.lineWidth=2.4;circ(c,0,0,16);c.stroke();
       c.beginPath();
       for(var j=0;j<10;j++){var ang=-Math.PI/2+j*Math.PI/5,rad=(j%2===0)?9:3.8;
         var px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;
         if(j===0)c.moveTo(px,py);else c.lineTo(px,py);}
-      c.closePath();c.fillStyle='#ffd94d';c.fill();
-      c.fillStyle='#16335e';circ(c,-3.4,-1,1.7);c.fill();circ(c,3.4,-1,1.7);c.fill();
-      c.strokeStyle='#16335e';c.lineWidth=1.8;c.lineCap='round';
+      c.closePath();c.fillStyle='#fff3c4';c.fill();
+      c.strokeStyle='#b97e06';c.lineWidth=1.2;c.stroke();
+      c.fillStyle='#7a4a00';circ(c,-3.4,-1,1.7);c.fill();circ(c,3.4,-1,1.7);c.fill();
+      c.strokeStyle='#7a4a00';c.lineWidth=1.8;c.lineCap='round';
       c.beginPath();c.arc(0,1.5,4.6,0.3,Math.PI-0.3);c.stroke();
+    }else if(p.type==='blast'){
+      // 星爆砲：橘色迫擊砲身，粗短砲管斜指天空
+      var rec3=p.recoil||0;
+      var gbl=c.createRadialGradient(-7,-4,4,0,4,22);
+      gbl.addColorStop(0,'#ffb84d');gbl.addColorStop(1,'#d95f14');
+      c.fillStyle=gbl;circ(c,-rec3*0.3,4,20);c.fill();
+      c.strokeStyle='#8a3c08';c.lineWidth=2.6;circ(c,-rec3*0.3,4,20);c.stroke();
+      c.save();c.translate(4-rec3*0.5,-6);c.rotate(-0.62);
+      c.fillStyle='#e8762b';rr(c,-7,-30,15,34,6);c.fill();
+      c.strokeStyle='#8a3c08';c.lineWidth=2.2;rr(c,-7,-30,15,34,6);c.stroke();
+      c.fillStyle='#5e2a06';ell(c,0.5,-30,7.5,4.6);c.fill();
+      c.fillStyle='#ffd94d';rr(c,-7,-14,15,5,2);c.fill();
+      c.restore();
+      c.beginPath();
+      for(var bj2=0;bj2<10;bj2++){var bang=-Math.PI/2+bj2*Math.PI/5,brad=(bj2%2===0)?9:3.8;
+        var bpx=-9-rec3*0.3+Math.cos(bang)*brad,bpy=6+Math.sin(bang)*brad;
+        if(bj2===0)c.moveTo(bpx,bpy);else c.lineTo(bpx,bpy);}
+      c.closePath();c.fillStyle='#fff3c4';c.fill();
+      c.strokeStyle='#8a3c08';c.lineWidth=1.2;c.stroke();
+    }else if(p.type==='double'){
+      // 雙星砲：金色雙管砲座
+      var rec4=p.recoil||0;
+      var gd=c.createRadialGradient(-7,-8,4,0,0,22);
+      gd.addColorStop(0,'#fff0b3');gd.addColorStop(1,'#d4a017');
+      c.fillStyle=gd;circ(c,-rec4*0.4,2,20);c.fill();
+      c.strokeStyle='#8a6508';c.lineWidth=2.6;circ(c,-rec4*0.4,2,20);c.stroke();
+      [-13,1].forEach(function(by){
+        c.fillStyle='#e8b93e';rr(c,0-rec4,by,30,11,5);c.fill();
+        c.fillStyle='#fff0b3';rr(c,0-rec4,by,30,4.5,2);c.fill();
+        c.strokeStyle='#8a6508';c.lineWidth=1.8;rr(c,0-rec4,by,30,11,5);c.stroke();
+        c.fillStyle='#5e4306';ell(c,30-rec4,by+5.5,3.4,5.2);c.fill();
+      });
+      c.beginPath();
+      for(var dj=0;dj<10;dj++){var dang=-Math.PI/2+dj*Math.PI/5,drad=(dj%2===0)?9:3.8;
+        var dpx=-10-rec4*0.4+Math.cos(dang)*drad,dpy=2+Math.sin(dang)*drad;
+        if(dj===0)c.moveTo(dpx,dpy);else c.lineTo(dpx,dpy);}
+      c.closePath();c.fillStyle='#fff8dc';c.fill();
+      c.strokeStyle='#8a6508';c.lineWidth=1.2;c.stroke();
+    }else if(p.type==='flame'){
+      // 星焰砲：橘紅砲身＋頭頂火焰，火焰星彈融冰甲
+      var rec5=p.recoil||0;
+      var gfl=c.createRadialGradient(-7,-8,4,0,0,21);
+      gfl.addColorStop(0,'#ffd9a8');gfl.addColorStop(1,'#e0521f');
+      c.fillStyle=gfl;circ(c,-rec5*0.4,2,19);c.fill();
+      c.strokeStyle='#8a2a08';c.lineWidth=2.6;circ(c,-rec5*0.4,2,19);c.stroke();
+      c.fillStyle='#c93a12';rr(c,2-rec5,-9,28,16,6);c.fill();
+      c.fillStyle='#ff9a4d';rr(c,2-rec5,-9,28,7,3);c.fill();
+      c.strokeStyle='#8a2a08';c.lineWidth=2;rr(c,2-rec5,-9,28,16,6);c.stroke();
+      c.fillStyle='#ffd94d';ell(c,30-rec5,-1,4.6,8);c.fill();
+      c.fillStyle='#5e1a06';ell(c,30.5-rec5,-1,2.8,5.2);c.fill();
+      // 頭頂火焰（搖曳）
+      var flick=Math.sin(Date.now()/110+p.sway*3)*2.4;
+      c.beginPath();
+      c.moveTo(-16,-12);
+      c.quadraticCurveTo(-20,-26,-11+flick,-36);
+      c.quadraticCurveTo(-8,-27,-4,-31+flick*0.6);
+      c.quadraticCurveTo(-1,-22,2,-14);
+      c.quadraticCurveTo(-7,-8,-16,-12);
+      c.closePath();
+      var fg2=c.createLinearGradient(0,-36,0,-10);
+      fg2.addColorStop(0,'#ffd94d');fg2.addColorStop(0.55,'#ff8a2a');fg2.addColorStop(1,'#e0521f');
+      c.fillStyle=fg2;c.fill();
+      c.strokeStyle='#a83a08';c.lineWidth=1.6;c.stroke();
+      c.beginPath();
+      for(var fj=0;fj<10;fj++){var fang=-Math.PI/2+fj*Math.PI/5,frad=(fj%2===0)?8:3.4;
+        var fpx=-9-rec5*0.4+Math.cos(fang)*frad,fpy=4+Math.sin(fang)*frad;
+        if(fj===0)c.moveTo(fpx,fpy);else c.lineTo(fpx,fpy);}
+      c.closePath();c.fillStyle='#fff3c4';c.fill();
+      c.strokeStyle='#8a2a08';c.lineWidth=1.2;c.stroke();
+    }else if(p.type==='frost'){
+      // 寒星砲：白色冰晶砲身＋冰藍砲口，雪花星徽
+      var rec2=p.recoil||0;
+      var gf=c.createRadialGradient(-7,-8,4,0,0,21);
+      gf.addColorStop(0,'#ffffff');gf.addColorStop(1,'#bfe9ff');
+      c.fillStyle=gf;circ(c,-rec2*0.4,2,19);c.fill();
+      c.strokeStyle='#1493c9';c.lineWidth=2.6;circ(c,-rec2*0.4,2,19);c.stroke();
+      c.fillStyle='#e8f7ff';rr(c,2-rec2,-10,28,17,6);c.fill();
+      c.strokeStyle='#1493c9';c.lineWidth=2;rr(c,2-rec2,-10,28,17,6);c.stroke();
+      c.fillStyle='#7fd4ff';ell(c,30-rec2,-1.5,4.6,8.5);c.fill();
+      c.fillStyle='#0d4a66';ell(c,30.5-rec2,-1.5,2.8,5.4);c.fill();
+      // 冰晶尖角
+      c.fillStyle='#dff4ff';c.strokeStyle='#1493c9';c.lineWidth=1.4;
+      [[-14,-14,-8,-30,-2,-15],[-2,-17,4,-32,9,-16]].forEach(function(tri){
+        c.beginPath();c.moveTo(tri[0],tri[1]);c.lineTo(tri[2],tri[3]);c.lineTo(tri[4],tri[5]);
+        c.closePath();c.fill();c.stroke();});
+      c.strokeStyle='#1493c9';c.lineWidth=2.2;c.lineCap='round';
+      for(var fi=0;fi<3;fi++){c.save();c.translate(-8-rec2*0.4,3);c.rotate(fi*Math.PI/3);
+        c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.stroke();c.restore();}
+      c.fillStyle='#1493c9';circ(c,-8-rec2*0.4,3,2.4);c.fill();
     }else{ // 星光砲
       var rec=p.recoil||0;
-      // 星光砲：深藍圓形砲座＋金邊砲管＋星徽
+      // 星光砲：冰藍圓形砲座＋冰藍砲管＋金色星徽
       var gb=c.createRadialGradient(-7,-8,4,0,0,21);
-      gb.addColorStop(0,'#3f7fc4');gb.addColorStop(1,'#1d4476');
+      gb.addColorStop(0,'#d6f2ff');gb.addColorStop(1,'#4db3e8');
       c.fillStyle=gb;circ(c,-rec*0.4,2,19);c.fill();
       c.strokeStyle='#e8b93e';c.lineWidth=2.4;circ(c,-rec*0.4,2,19);c.stroke();
-      c.fillStyle='#16335e';rr(c,2-rec,-9,28,16,6);c.fill();
-      c.fillStyle='#2e5fa3';rr(c,2-rec,-9,28,7,3);c.fill();
+      c.fillStyle='#2f9fd8';rr(c,2-rec,-9,28,16,6);c.fill();
+      c.fillStyle='#aee6ff';rr(c,2-rec,-9,28,7,3);c.fill();
       c.fillStyle='#e8b93e';ell(c,30-rec,-1,4.6,8);c.fill();
       c.fillStyle='#0d2242';ell(c,30.5-rec,-1,2.8,5.2);c.fill();
       c.beginPath();
@@ -387,6 +1852,7 @@ function drawPlant(c,p,x,y,s){
       c.fillStyle='#16335e';circ(c,-13,-9,1.3);c.fill();
     }
   }
+  drawDeco(c,p);
   if(p.hurt>0){c.globalAlpha=Math.min(0.55,p.hurt*3);c.fillStyle='#fff';
     circ(c,0,0,34);c.fill();c.globalAlpha=1;}
   c.restore();
@@ -396,7 +1862,8 @@ function drawZombie(c,z){
   var walk=z.eating?0:z.anim;
   var bob=z.eating?Math.sin(z.anim*2.2)*2.5:Math.abs(Math.sin(walk))*3;
   var lean=z.eating?Math.sin(z.anim*2.2)*0.09:0.05;
-  c.save();c.translate(z.x,z.y-bob);
+  c.save();c.translate(z.x,z.y-bob-(z.jumpH||0));
+  if(z.scale&&z.scale!==1){ c.translate(0,42); c.scale(z.scale,z.scale); c.translate(0,-42); }
   if(z.dying){ c.globalAlpha=Math.max(0,1-z.dying/0.7);
     c.rotate(-z.dying*1.5); c.translate(0,z.dying*26); }
   c.fillStyle='rgba(0,0,0,.2)';ell(c,2,40+bob,24,7);c.fill();
@@ -410,9 +1877,32 @@ function drawZombie(c,z){
   // 鞋
   c.fillStyle='#3a2f26';
   ell(c,-7+l1,40,9,4.5);c.fill();ell(c,5+l2,40,9,4.5);c.fill();
-  // 身體（外套）
+  if(z.type==='skate'){
+    // 滑板：橘色板身＋輪子
+    c.save();c.translate(0,46);c.rotate(Math.sin(walk)*0.04);
+    c.fillStyle='#e8762b';rr(c,-30,-3,62,7,3.5);c.fill();
+    c.strokeStyle='#a34d12';c.lineWidth=2;rr(c,-30,-3,62,7,3.5);c.stroke();
+    c.fillStyle='#ffd94d';circ(c,-18,7,5);c.fill();circ(c,18,7,5);c.fill();
+    c.fillStyle='#7a3c0d';circ(c,-18,7,2);c.fill();circ(c,18,7,2);c.fill();
+    c.restore();
+  }
+  if(z.type==='jumper'){
+    // 彈簧鞋：紅色鞋＋金屬彈簧
+    c.strokeStyle='#9aa6b2';c.lineWidth=3;c.lineCap='round';
+    [-7+l1,5+l2].forEach(function(sx){
+      c.beginPath();
+      c.moveTo(sx-6,42);c.lineTo(sx+6,45);c.lineTo(sx-6,48);c.lineTo(sx+6,51);
+      c.stroke();
+      c.fillStyle='#e05252';ell(c,sx,54,10,3.6);c.fill();
+    });
+  }
+  // 身體（外套依種類配色，一眼區分）
+  var coat={normal:['#4a3a6b','#5f4d87'],cone:['#4a3a6b','#5f4d87'],
+    jumper:['#b81f2d','#e05252'],skate:['#0f6b5c','#1e9e7a'],
+    door:['#33415e','#4a5a75'],ice:['#5d94b8','#a8d4ee'],
+    boss:['#4a3a6b','#5f4d87']}[z.type]||['#4a3a6b','#5f4d87'];
   var g=c.createLinearGradient(-16,0,18,0);
-  g.addColorStop(0,'#4a3a6b');g.addColorStop(1,'#5f4d87');
+  g.addColorStop(0,coat[0]);g.addColorStop(1,coat[1]);
   c.fillStyle=g;rr(c,-15,-30,32,42,9);c.fill();
   c.fillStyle='#cfe3f5'; // 襯衫
   c.beginPath();c.moveTo(-4,-30);c.lineTo(8,-30);c.lineTo(2,-6);c.closePath();c.fill();
@@ -439,6 +1929,48 @@ function drawZombie(c,z){
   c.strokeStyle='#4c4c42';c.lineWidth=2.4;c.lineCap='round';
   c.beginPath();c.moveTo(-8,-58);c.quadraticCurveTo(-10,-66,-15,-67);
   c.moveTo(2,-59);c.quadraticCurveTo(3,-67,7,-69);c.stroke();
+  if(z.type==='jumper'){
+    // 星星頭帶：紅色頭帶＋金色星星
+    c.fillStyle='#e05252';rr(c,-19,-58,34,8,4);c.fill();
+    c.strokeStyle='#8a1420';c.lineWidth=1.6;rr(c,-19,-58,34,8,4);c.stroke();
+    c.beginPath();
+    for(var hj=0;hj<10;hj++){var hang=-Math.PI/2+hj*Math.PI/5,hrad=(hj%2===0)?7:3;
+      var hpx=-3+Math.cos(hang)*hrad,hpy=-54+Math.sin(hang)*hrad;
+      if(hj===0)c.moveTo(hpx,hpy);else c.lineTo(hpx,hpy);}
+    c.closePath();c.fillStyle='#ffd94d';c.fill();
+    c.strokeStyle='#b8860b';c.lineWidth=1.2;c.stroke();
+  }
+  if(z.type==='ice'&&z.iceHp>0){
+    // 冰甲：半透明冰白藍甲片包住軀幹與頭側，受損裂紋＋變薄
+    var ifrac=z.iceHp/z.iceMaxHp;
+    c.save();
+    c.globalAlpha=0.55+0.4*ifrac;
+    var ig=c.createLinearGradient(-24,0,22,0);
+    ig.addColorStop(0,'#dff4ff');ig.addColorStop(0.5,'#a8dcff');ig.addColorStop(1,'#6fb6e8');
+    c.fillStyle=ig;
+    // 胸甲
+    c.beginPath();
+    c.moveTo(-20,-32);c.lineTo(16,-32);c.lineTo(20,2);c.lineTo(8,16);
+    c.lineTo(-12,16);c.lineTo(-22,-2);c.closePath();c.fill();
+    c.strokeStyle='#eaf8ff';c.lineWidth=2.4;c.stroke();
+    // 肩甲
+    c.beginPath();c.moveTo(-24,-34);c.lineTo(-8,-40);c.lineTo(-6,-26);c.lineTo(-22,-24);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(8,-40);c.lineTo(22,-34);c.lineTo(20,-24);c.lineTo(6,-26);c.closePath();c.fill();c.stroke();
+    // 冰盔（頭頂冰冠尖角）
+    c.beginPath();
+    c.moveTo(-19,-52);c.lineTo(-16,-70);c.lineTo(-9,-58);c.lineTo(-3,-74);
+    c.lineTo(3,-58);c.lineTo(9,-68);c.lineTo(13,-52);
+    c.quadraticCurveTo(-3,-44,-19,-52);c.closePath();c.fill();c.stroke();
+    // 冰晶亮面
+    c.globalAlpha=0.5*ifrac+0.15;c.fillStyle='#ffffff';
+    ell(c,-10,-20,5,12);c.fill();ell(c,-6,-60,4,6);c.fill();
+    c.globalAlpha=1;
+    if(ifrac<0.66){c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2;
+      c.beginPath();c.moveTo(-16,-28);c.lineTo(-6,-14);c.lineTo(-14,-2);c.stroke();}
+    if(ifrac<0.33){c.beginPath();c.moveTo(12,-30);c.lineTo(4,-16);c.lineTo(13,-4);
+      c.moveTo(-4,-66);c.lineTo(-1,-56);c.stroke();}
+    c.restore();
+  }
   // 鐵鍋（扣在頭上）
   if(z.type==='cone'&&z.coneHp>0){
     var cg=c.createLinearGradient(-18,0,14,0);
@@ -451,19 +1983,57 @@ function drawZombie(c,z){
     c.beginPath();c.arc(15,-52,5,-Math.PI*0.5,Math.PI*0.5);c.stroke();
     c.fillStyle='rgba(255,255,255,.35)';ell(c,-10,-64,6,3.4);c.fill();
   }
+  if(z.type==='door'&&z.doorHp>0){
+    // 鐵門：正面大鐵門擋住直射，破損裂紋
+    var dg=c.createLinearGradient(-52,0,-30,0);
+    dg.addColorStop(0,'#7d8894');dg.addColorStop(0.5,'#aab6c2');dg.addColorStop(1,'#5a6470');
+    c.fillStyle=dg;rr(c,-54,-72,26,118,5);c.fill();
+    c.strokeStyle='#39414a';c.lineWidth=3.4;rr(c,-54,-72,26,118,5);c.stroke();
+    c.strokeStyle='rgba(57,65,74,.65)';c.lineWidth=2.2;
+    rr(c,-49,-64,16,44,3);c.stroke();rr(c,-49,-12,16,50,3);c.stroke();
+    c.fillStyle='#39414a';circ(c,-34,-16,3.6);c.fill();
+    c.fillStyle='#e8b93e';circ(c,-41,-52,3);c.fill();circ(c,-41,34,3);c.fill();
+    var dfrac=z.doorHp/z.doorMaxHp;
+    if(dfrac<0.66){c.strokeStyle='rgba(30,36,44,.9)';c.lineWidth=2.2;
+      c.beginPath();c.moveTo(-50,-58);c.lineTo(-42,-40);c.lineTo(-49,-24);c.stroke();}
+    if(dfrac<0.33){c.beginPath();c.moveTo(-33,-30);c.lineTo(-41,-8);c.lineTo(-34,14);
+      c.moveTo(-50,8);c.lineTo(-42,26);c.stroke();}
+  }
+  if(z.type==='boss'&&z.potHp>0){
+    // 鐵鍋大王的巨鍋＋金色鍋蓋鈕
+    var pg=c.createLinearGradient(-26,0,22,0);
+    pg.addColorStop(0,'#4a525c');pg.addColorStop(.5,'#aab6c2');pg.addColorStop(1,'#39414a');
+    c.fillStyle=pg;
+    c.beginPath();c.arc(-3,-56,25,Math.PI,0);c.closePath();c.fill();
+    c.fillStyle='#2c333c';rr(c,-31,-60,56,8,4);c.fill();
+    c.fillStyle='#e8b93e';circ(c,-3,-84,5.5);c.fill();
+    c.strokeStyle='#8a6508';c.lineWidth=1.8;circ(c,-3,-84,5.5);c.stroke();
+    c.strokeStyle='#2c333c';c.lineWidth=4.4;c.lineCap='round';
+    c.beginPath();c.arc(-30,-54,7,Math.PI*0.5,Math.PI*1.5);c.stroke();
+    c.beginPath();c.arc(24,-54,7,-Math.PI*0.5,Math.PI*0.5);c.stroke();
+    c.fillStyle='rgba(255,255,255,.4)';ell(c,-14,-72,9,4.6);c.fill();
+    if(z.potHp/z.potMaxHp<0.5){c.strokeStyle='rgba(30,36,44,.9)';c.lineWidth=2.4;
+      c.beginPath();c.moveTo(-18,-78);c.lineTo(-10,-64);c.lineTo(-17,-54);c.stroke();}
+  }
+  if(z.slowT>0){c.globalAlpha=0.38;c.fillStyle='#7fd4ff';
+    rr(c,-38,-70,58,112,16);c.fill();c.globalAlpha=1;
+    c.fillStyle='#dff4ff';c.font='900 17px sans-serif';c.textAlign='center';
+    c.fillText('❄',-4,-74);}
   if(z.flash>0){c.globalAlpha=Math.min(0.6,z.flash*4);c.fillStyle='#fff';
     rr(c,-38,-70,58,112,16);c.fill();c.globalAlpha=1;}
   c.restore();
-  // 血條
-  if(!z.dying&&z.hp<z.maxHp){
+  // 血條（Boss 用畫面上方大血條，不畫小條）
+  if(!z.dying&&z.type!=='boss'&&(z.hp<z.maxHp||(z.iceHp!==undefined&&z.iceHp<z.iceMaxHp))){
     var w=46,x=z.x-w/2,y=z.y-108;
+    var totHp=z.hp+(z.iceHp||0),totMax=z.maxHp+(z.iceMaxHp||0);
     c.fillStyle='rgba(0,0,0,.35)';rr(c,x-1,y-1,w+2,7,3);c.fill();
-    c.fillStyle=z.hp/z.maxHp>0.35?'#7cc24f':'#e05252';
-    rr(c,x,y,w*Math.max(0,z.hp/z.maxHp),5,2.5);c.fill();
+    c.fillStyle=(z.iceHp>0)?'#7fd4ff':(z.hp/z.maxHp>0.35?'#7cc24f':'#e05252');
+    rr(c,x,y,w*Math.max(0,totHp/totMax),5,2.5);c.fill();
   }
 }
 
 function drawScene(){
+  var pal=lawnPalette();
   // 天空/遠景
   var sky=ctx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,'#aee3f5');sky.addColorStop(0.16,'#cdeec0');sky.addColorStop(1,'#79b84a');
@@ -475,11 +2045,11 @@ function drawScene(){
   for(var j=0;j<9;j++){circ(ctx,110+j*112,44+((j*53)%12),26);ctx.fill();}
   // 草地棋盤
   for(var r=0;r<ROWS;r++)for(var col=0;col<COLS;col++){
-    ctx.fillStyle=(r+col)%2?'#83c453':'#8fce5c';
+    ctx.fillStyle=(r+col)%2?pal.a:pal.b;
     ctx.fillRect(GX+col*CW,GY+r*CH,CW,CH);
   }
-  ctx.fillStyle='#79b84a';ctx.fillRect(GX,GY+ROWS*CH,W-GX,H-(GY+ROWS*CH));
-  ctx.fillStyle='#8fce5c';ctx.fillRect(0,0,GX,H);
+  ctx.fillStyle=pal.strip;ctx.fillRect(GX,GY+ROWS*CH,W-GX,H-(GY+ROWS*CH));
+  ctx.fillStyle=pal.b;ctx.fillRect(0,0,GX,H);
   // 右側泥土路（殭屍來處）
   ctx.fillStyle='#b08d5a';ctx.fillRect(GX+COLS*CW,GY,W-(GX+COLS*CW),ROWS*CH);
   ctx.fillStyle='rgba(120,90,50,.5)';
@@ -487,11 +2057,69 @@ function drawScene(){
   // 小花點綴
   for(var f=0;f<22;f++){
     var fx=GX+18+((f*173)%(COLS*CW-36)),fy=GY+14+((f*211)%(ROWS*CH-28));
-    ctx.fillStyle=['#fff','#ffd6e8','#fff3a6'][f%3];
+    ctx.fillStyle=pal.flower[f%3];
     for(var pt=0;pt<5;pt++){circ(ctx,fx+Math.cos(pt*1.256)*3.4,fy+Math.sin(pt*1.256)*3.4,2.6);ctx.fill();}
     ctx.fillStyle='#ffb703';circ(ctx,fx,fy,2.2);ctx.fill();
   }
+  drawLawnDeco(pal);
+  if(currentStage===2){
+    var dusk=ctx.createLinearGradient(0,0,0,H);
+    dusk.addColorStop(0,'rgba(255,120,50,.30)');
+    dusk.addColorStop(0.55,'rgba(180,70,120,.20)');
+    dusk.addColorStop(1,'rgba(60,30,90,.26)');
+    ctx.fillStyle=dusk;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,190,90,.9)';circ(ctx,W-90,52,30);ctx.fill();
+    ctx.fillStyle='rgba(255,220,150,.55)';circ(ctx,W-90,52,44);ctx.fill();
+  }else if(currentStage===4){
+    ctx.fillStyle='rgba(16,28,64,.40)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#e8eef7';circ(ctx,W-84,50,22);ctx.fill();
+    ctx.fillStyle='rgba(24,36,78,.88)';circ(ctx,W-72,43,19);ctx.fill();
+    ctx.strokeStyle='rgba(170,210,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';
+    ctx.beginPath();
+    for(var ri=0;ri<70;ri++){
+      var rx=((ri*97+gameTime*260)%(W+60))-30;
+      var ry=((ri*61+gameTime*430)%(H+40))-20;
+      ctx.moveTo(rx,ry);ctx.lineTo(rx-7,ry+20);
+    }
+    ctx.stroke();
+  }else if(currentStage===5){
+    ctx.fillStyle='rgba(190,220,245,.34)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    for(var wi=0;wi<60;wi++){
+      var wx=((wi*113+gameTime*36+Math.sin(wi+gameTime)*14)%W);
+      var wy=((wi*71+gameTime*62)%H);
+      circ(ctx,wx,wy,2.6);ctx.fill();
+    }
+    ctx.fillStyle='#fff6d8';circ(ctx,W-84,50,22);ctx.fill();
+  }else if(currentStage===6){
+    var altar=ctx.createLinearGradient(0,0,0,H);
+    altar.addColorStop(0,'rgba(46,20,86,.46)');
+    altar.addColorStop(0.6,'rgba(90,40,110,.30)');
+    altar.addColorStop(1,'rgba(30,16,60,.40)');
+    ctx.fillStyle=altar;ctx.fillRect(0,0,W,H);
+    for(var ai=0;ai<46;ai++){
+      ctx.fillStyle='rgba(255,225,140,'+(0.35+0.5*Math.abs(Math.sin(ai*1.9+gameTime*1.4)))+')';
+      circ(ctx,(ai*149)%W,10+((ai*67)%150),2);ctx.fill();
+    }
+    ctx.strokeStyle='rgba(232,185,62,.8)';ctx.lineWidth=4;
+    circ(ctx,W-96,74,40);ctx.stroke();
+    ctx.beginPath();
+    for(var aj=0;aj<10;aj++){var aang=-Math.PI/2+aj*Math.PI/5,arad=(aj%2===0)?30:12.5;
+      var apx=W-96+Math.cos(aang)*arad,apy=74+Math.sin(aang)*arad;
+      if(aj===0)ctx.moveTo(apx,apy);else ctx.lineTo(apx,apy);}
+    ctx.closePath();ctx.fillStyle='rgba(255,217,77,.9)';ctx.fill();
+  }else if(currentStage===3){
+    ctx.fillStyle='rgba(10,18,60,.42)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff6d8';circ(ctx,W-84,50,24);ctx.fill();
+    ctx.fillStyle='rgba(20,30,80,.85)';circ(ctx,W-72,42,21);ctx.fill();
+    for(var si2=0;si2<40;si2++){
+      ctx.fillStyle='rgba(255,240,180,'+(0.4+0.5*Math.abs(Math.sin(si2*1.7+gameTime)))+')';
+      circ(ctx,(si2*137)%W,12+((si2*61)%120),1.8);ctx.fill();
+    }
+  }
   drawHouse();
+  drawEntryItems();
+  drawCompanion();
   // 選中植物的格子預覽
   if(selected&&hover&&state==='playing'){
     var key=hover.r+','+hover.c;
@@ -508,13 +2136,28 @@ function drawScene(){
       if(p) drawPlant(ctx,p,p.x,p.y,1);
     }
     peas.forEach(function(pea){ if(pea.row===row){
+      if(pea.lob){
+        ctx.save();ctx.translate(pea.x,pea.y);
+        ctx.fillStyle='rgba(0,0,0,.25)';ell(ctx,0,pea.groundY-pea.y,13,4);ctx.fill();
+        var lg=ctx.createRadialGradient(-4,-4,2,0,0,15);
+        lg.addColorStop(0,'#ffd94d');lg.addColorStop(1,'#e8762b');
+        ctx.fillStyle=lg;circ(ctx,0,0,14);ctx.fill();
+        ctx.strokeStyle='#8a3c08';ctx.lineWidth=2.2;circ(ctx,0,0,14);ctx.stroke();
+        ctx.beginPath();
+        for(var lsi=0;lsi<10;lsi++){var lsang=-Math.PI/2+lsi*Math.PI/5,lsrad=(lsi%2===0)?8:3.4;
+          var lspx=Math.cos(lsang)*lsrad,lspy=Math.sin(lsang)*lsrad;
+          if(lsi===0)ctx.moveTo(lspx,lspy);else ctx.lineTo(lspx,lspy);}
+        ctx.closePath();ctx.fillStyle='#fff3c4';ctx.fill();
+        ctx.restore();
+        return;
+      }
       ctx.save();ctx.translate(pea.x,pea.y);ctx.rotate(pea.x*0.04);
       ctx.beginPath();
       for(var si=0;si<10;si++){var sang=-Math.PI/2+si*Math.PI/5,srad=(si%2===0)?9:3.8;
         var spx=Math.cos(sang)*srad,spy=Math.sin(sang)*srad;
         if(si===0)ctx.moveTo(spx,spy);else ctx.lineTo(spx,spy);}
-      ctx.closePath();ctx.fillStyle='#ffd94d';ctx.fill();
-      ctx.strokeStyle='#b8860b';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+      ctx.closePath();ctx.fillStyle=pea.type==='frost'?'#bfefff':(pea.type==='flame'?'#ff8a2a':'#ffd94d');ctx.fill();
+      ctx.strokeStyle=pea.type==='frost'?'#1493c9':(pea.type==='flame'?'#a83a08':'#b8860b');ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
     }});
     zombies.filter(function(z){return z.row===row;})
       .sort(function(a,b){return b.x-a.x;})
@@ -544,6 +2187,21 @@ function drawScene(){
     ctx.fillStyle='#ffe27a';ctx.fillText(fl.txt,fl.x,fl.y-fl.t*38);
   });
   ctx.globalAlpha=1;
+  // Boss 大血條
+  var boss=null;
+  zombies.forEach(function(z){ if(z.type==='boss'&&!z.dying) boss=z; });
+  if(boss){
+    var bw2=560,bx2=(W-bw2)/2,by2=14;
+    ctx.fillStyle='rgba(16,10,30,.78)';rr(ctx,bx2-8,by2-6,bw2+16,44,12);ctx.fill();
+    ctx.strokeStyle='#e8b93e';ctx.lineWidth=2.4;rr(ctx,bx2-8,by2-6,bw2+16,44,12);ctx.stroke();
+    ctx.fillStyle='#ffe27a';ctx.font='900 16px "PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('👑 鐵鍋大王'+(boss.potHp>0?'（鐵鍋還在）':'（鐵鍋破了，牠加速了！）'),W/2,by2+12);
+    ctx.fillStyle='rgba(255,255,255,.22)';rr(ctx,bx2,by2+18,bw2,12,6);ctx.fill();
+    var bfrac=Math.max(0,boss.hp/boss.maxHp);
+    ctx.fillStyle=bfrac>0.35?'#e05252':'#ff2222';
+    if(bfrac>0) { rr(ctx,bx2,by2+18,bw2*bfrac,12,6);ctx.fill(); }
+  }
   if(paused&&state==='playing'){
     ctx.fillStyle='rgba(20,35,14,.45)';ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#fff';ctx.font='900 44px "PingFang TC","Microsoft JhengHei",sans-serif';
@@ -555,9 +2213,9 @@ function drawHouse(){
   // 房子左側
   ctx.fillStyle='#f2dfc0';ctx.fillRect(0,120,104,H-120);
   ctx.fillStyle='#e5cda3';ctx.fillRect(0,120,104,10);
-  ctx.fillStyle='#b5533c';
+  ctx.fillStyle=save.equipped.house==='house_star'?'#1d4476':'#b5533c';
   ctx.beginPath();ctx.moveTo(-8,128);ctx.lineTo(52,58);ctx.lineTo(112,128);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#9c4430';
+  ctx.fillStyle=save.equipped.house==='house_star'?'#16335e':'#9c4430';
   for(var i=0;i<4;i++)ctx.fillRect(6+i*4,116-i*15,92-i*8,5);
   // 窗戶
   ctx.fillStyle='#bfe6f7';rr(ctx,18,160,40,44,6);ctx.fill();
@@ -569,6 +2227,7 @@ function drawHouse(){
   ctx.fillStyle='#8a5a33';rr(ctx,26,300,52,120,8);ctx.fill();
   ctx.fillStyle='#754a28';rr(ctx,34,312,36,44,6);ctx.fill();rr(ctx,34,366,36,44,6);ctx.fill();
   ctx.fillStyle='#f6b81e';circ(ctx,68,364,4.5);ctx.fill();
+  drawHouseTrim();
   // 門前小徑與草叢
   ctx.fillStyle='#d9c49a';ctx.fillRect(78,300,40,240);
   ctx.fillStyle='#4c8f3c';
@@ -578,16 +2237,83 @@ function drawHouse(){
 
 /* ================= 遊戲邏輯 ================= */
 function cellCenter(r,c){return{x:GX+c*CW+CW/2,y:GY+r*CH+CH/2+10};}
-function spawnZombie(type){
-  var row=Math.floor(Math.random()*ROWS);
-  var cone=type==='cone';
-  zombies.push({
-    type:type,row:row,x:W+30+Math.random()*40,y:GY+row*CH+CH/2+16,
-    hp:cone?560:200,maxHp:cone?560:200,coneHp:cone?360:0,
-    speed:13+Math.random()*3.5,anim:Math.random()*6,eating:false,
-    biteT:0,flash:0,dying:0,groanT:2+Math.random()*8
-  });
-  if(Math.random()<0.5)sfx.groan();
+function spawnZombie(type,rowOpt,xOpt){
+  var row=(rowOpt===undefined||rowOpt===null)?Math.floor(Math.random()*ROWS):rowOpt;
+  if(type==='boss') row=2;
+  var baseHp=type==='cone'?560:(type==='skate'?120:(type==='jumper'?220:
+    (type==='door'?260:(type==='boss'?5200:200))));
+  var hp=Math.round(baseHp*devMul.zHp);
+  var normalSpd=13+Math.random()*3.5;
+  var spd=type==='skate'?27+Math.random()*4:
+    (type==='door'?10.5+Math.random()*2:
+    (type==='ice'?normalSpd*0.8:
+    (type==='boss'?6.5:normalSpd)));
+  var z={
+    type:type,row:row,
+    x:(xOpt===undefined||xOpt===null)?W+30+Math.random()*40:xOpt,
+    y:GY+row*CH+CH/2+16,
+    hp:hp,maxHp:hp,coneHp:type==='cone'?Math.round(360*devMul.zHp):0,
+    doorHp:type==='door'?Math.round(420*devMul.zHp):0,
+    doorMaxHp:type==='door'?Math.round(420*devMul.zHp):0,
+    potHp:type==='boss'?Math.round(1000*devMul.zHp):0,
+    potMaxHp:type==='boss'?Math.round(1000*devMul.zHp):0,
+    scale:type==='boss'?1.9:1,
+    iceHp:type==='ice'?Math.round(400*devMul.zHp):0,
+    iceMaxHp:type==='ice'?Math.round(400*devMul.zHp):0,
+    normalSpeed:normalSpd,
+    summonT:type==='boss'?9:0,
+    speed:spd,anim:Math.random()*6,eating:false,
+    biteT:0,flash:0,dying:0,groanT:2+Math.random()*8,
+    slowT:0,jumped:false,jumping:0,jumpFromX:0,jumpToX:0,jumpH:0
+  };
+  zombies.push(z);
+  if(type==='boss'){ toast('👑 鐵鍋大王出現了！',3000); companionSay('大王來了，火力全開！'); shakeT=0.5; }
+  else if(Math.random()<0.5)sfx.groan();
+  return z;
+}
+function damageZombie(z,dmg,opts){
+  opts=opts||{};
+  if(!z||z.dying) return false;
+  z.flash=0.12;
+  if(opts.direct&&z.type==='door'&&z.doorHp>0){
+    z.doorHp-=dmg;
+    burst(z.x-46,z.y-30,'#aab6c2',5,70);
+    if(z.doorHp<=0){ z.doorHp=0; toast('🚪 鐵門被打碎了！',1800);
+      burst(z.x-42,z.y-24,'#7d8894',16,120); }
+    return true;
+  }
+  if(opts.direct&&z.type==='boss'&&z.potHp>0){
+    z.potHp-=dmg;
+    burst(z.x-10,z.y-120,'#aab6c2',5,80);
+    if(z.potHp<=0){ z.potHp=0; z.speed=11;
+      toast('👑 鐵鍋破了！鐵鍋大王加速衝過來！',3000);
+      companionSay('鐵鍋破了，小心牠加速！');
+      burst(z.x-6,z.y-130,'#e8b93e',22,150); shakeT=0.4; }
+    return true;
+  }
+  if(z.type==='ice'&&z.iceHp>0){
+    // 冰甲先擋：星焰砲打冰甲傷害加倍，溢出部分以正常傷害打本體
+    var armorDmg=opts.flame?dmg*2:dmg;
+    z.iceHp-=armorDmg;
+    burst(z.x-18,z.y-34,opts.flame?'#ff8a2a':'#bfe9ff',5,75);
+    if(z.iceHp>0) return true;
+    var over=-z.iceHp; z.iceHp=0;
+    z.speed=z.normalSpeed; // 冰甲碎了，速度恢復普通
+    toast('🧊 冰甲碎了！',1600);
+    burst(z.x-6,z.y-36,'#dff4ff',20,140);
+    burst(z.x-6,z.y-36,'#7fd4ff',12,100);
+    dmg=opts.flame?over/2:over;
+    if(dmg<=0) return true;
+  }
+  z.hp-=dmg;
+  if(z.type==='cone') z.coneHp=Math.max(0,z.coneHp-dmg);
+  if(z.hp<=0&&!z.dying){
+    z.dying=0.0001;kills++;onKill(z);sfx.die();
+    burst(z.x-6,z.y-30,z.type==='boss'?'#e8b93e':'#a8c294',z.type==='boss'?40:12,140);
+    if(z.type==='boss'){ shakeT=0.7; toast('👑 鐵鍋大王被擊敗了！',3400); }
+    updateUI();
+  }
+  return true;
 }
 function burst(x,y,color,n,spd){
   for(var i=0;i<n;i++){
@@ -597,8 +2323,9 @@ function burst(x,y,color,n,spd){
   }
 }
 function dropSun(x,y,fromSky){
+  var auto=has('up_auto')&&state==='playing';
   suns.push({x:x,y:y,targetY:fromSky?GY+50+Math.random()*(ROWS*CH-100):y,
-    vy:fromSky?42:0,t:0,life:11,fromSky:!!fromSky,
+    vy:fromSky?42:0,t:0,life:auto?9999:11,fromSky:!!fromSky,auto:auto,
     vx:fromSky?0:(Math.random()*70-10),arc:fromSky?0:1});
 }
 
@@ -607,13 +2334,15 @@ function update(dt){
   // 出怪
   while(spawnIdx<schedule.length&&gameTime>=schedule[spawnIdx][0]){
     if(spawnIdx===0)toast('殭屍來了！種下植物抵擋牠！',2200);
-    if(Math.abs(schedule[spawnIdx][0]-168)<0.01&&spawnIdx>0&&schedule[spawnIdx-1][0]<168)
+    if(Math.abs(schedule[spawnIdx][0]-168)<0.01&&spawnIdx>0&&schedule[spawnIdx-1][0]<168){
       toast('⚠ 最後一波大舉進攻！',2600);
+      companionSay('最後一波來了，守住！');
+    }
     spawnZombie(schedule[spawnIdx][1]);spawnIdx++;
   }
   // 天上掉星塵
   skyTimer-=dt;
-  if(skyTimer<=0){skyTimer=8+Math.random()*3;
+  if(skyTimer<=0){skyTimer=(currentStage===3?13+Math.random()*4:8+Math.random()*3)*devMul.sky;
     dropSun(GX+50+Math.random()*(COLS*CW-90),-30,true);}
   // 冷卻
   ORDER.forEach(function(k){if(cooldowns[k]>0)cooldowns[k]=Math.max(0,cooldowns[k]-dt);});
@@ -624,31 +2353,65 @@ function update(dt){
     if(p.recoil>0)p.recoil=Math.max(0,p.recoil-dt*26);
     if(p.type==='sunflower'){
       p.timer-=dt;
-      if(p.timer<=0){p.timer=12;dropSun(p.x,p.y-26,false);}
-    }else if(p.type==='peashooter'){
+      if(p.timer<=0){p.timer=flowerInterval();dropSun(p.x,p.y-26,false);}
+    }else if(PLANTS[p.type].cannon){
       p.timer-=dt;
-      var target=zombies.some(function(z){
-        return z.row===p.row&&!z.dying&&z.x>p.x&&z.x<W+10;});
-      if(target&&p.timer<=0){
-        p.timer=1.4;p.recoil=7;
-        peas.push({row:p.row,x:p.x+34,y:p.y-16});
-        sfx.shoot();
+      var tz=null;
+      zombies.forEach(function(z){
+        if(z.row===p.row&&!z.dying&&z.x>p.x&&z.x<W+10){
+          if(!tz||z.x<tz.x)tz=z;
+        }});
+      if(tz&&p.timer<=0){
+        p.timer=fireInterval(p.type);p.recoil=7;
+        if(p.type==='blast'){
+          peas.push({row:p.row,x:p.x+16,y:p.y-34,type:p.type,lob:true,t:0,
+            dur:0.95,sx:p.x+16,sy:p.y-34,tx:tz.x-8,ty:tz.y-16,groundY:tz.y+26});
+          tone(300,0.22,'sine',0.09,90);
+        }else if(p.type==='double'){
+          peas.push({row:p.row,x:p.x+36,y:p.y-24,type:p.type});
+          peas.push({row:p.row,x:p.x+24,y:p.y-10,type:p.type});
+          sfx.shoot();
+        }else{
+          peas.push({row:p.row,x:p.x+34,y:p.y-16,type:p.type});
+          sfx.shoot();
+        }
       }
     }
   });
   // 豌豆
   peas=peas.filter(function(pea){
+    if(pea.lob){
+      pea.t+=dt/pea.dur;
+      var lt=Math.min(1,pea.t);
+      pea.x=pea.sx+(pea.tx-pea.sx)*lt;
+      pea.y=pea.sy+(pea.ty-pea.sy)*lt-Math.sin(lt*Math.PI)*130;
+      if(pea.t>=1){
+        var sdmg=peaDamage(pea.type);
+        burst(pea.tx,pea.ty,'#e8762b',18,130);
+        burst(pea.tx,pea.ty,'#ffd94d',10,90);
+        noise(0.2,0.1,420);
+        zombies.slice().forEach(function(z){
+          if(z.dying) return;
+          if(Math.abs(z.row-pea.row)<=1&&Math.abs(z.x-pea.tx)<=82)
+            damageZombie(z,sdmg,{});
+        });
+        return false;
+      }
+      return true;
+    }
     pea.x+=330*dt;
     if(pea.x>W+16)return false;
     for(var i=0;i<zombies.length;i++){
       var z=zombies[i];
-      if(z.row===pea.row&&!z.dying&&pea.x>z.x-24&&pea.x<z.x+16){
-        z.hp-=20;z.flash=0.12;
-        if(z.type==='cone')z.coneHp=Math.max(0,z.coneHp-20);
-        burst(pea.x,pea.y,'#f5b921',5,70);
+      var hitL=(z.type==='door'&&z.doorHp>0)?46:24;
+      if(z.row===pea.row&&!z.dying&&pea.x>z.x-hitL&&pea.x<z.x+16){
+        var dmg=peaDamage(pea.type);
+        if(pea.type==='frost'&&!(z.type==='door'&&z.doorHp>0)
+           &&!(z.type==='boss'&&z.potHp>0)
+           &&!(z.type==='ice'&&z.iceHp>0))z.slowT=4;
+        burst(pea.x,pea.y,pea.type==='frost'?'#7fd4ff':(pea.type==='flame'?'#ff8a2a':'#f5b921'),5,70);
         sfx.splat();
-        if(z.hp<=0&&!z.dying){z.dying=0.0001;kills++;sfx.die();
-          burst(z.x-6,z.y-30,'#a8c294',12,110);updateUI();}
+        damageZombie(z,dmg,{direct:true,flame:pea.type==='flame'});
         return false;
       }
     }
@@ -659,31 +2422,73 @@ function update(dt){
   zombies=zombies.filter(function(z){
     if(z.flash>0)z.flash-=dt;
     if(z.dying){z.dying+=dt;return z.dying<0.7;}
-    z.anim+=dt*(z.eating?3.2:2.6);
+    if(z.slowT>0)z.slowT=Math.max(0,z.slowT-dt);
+    z.anim+=dt*(z.eating?3.2:(z.type==='skate'?5.2:2.6))*(z.slowT>0?0.6:1);
+    if(z.type==='boss'){
+      z.summonT-=dt;
+      if(z.summonT<=0){
+        z.summonT=14;
+        var adds=zombies.filter(function(o){return o.type!=='boss'&&!o.dying;}).length;
+        if(adds<10){
+          var kinds=['normal','cone','skate','jumper'];
+          pendingSummons.push(kinds[Math.floor(Math.random()*kinds.length)]);
+          if(Math.random()<0.6)
+            pendingSummons.push(kinds[Math.floor(Math.random()*kinds.length)]);
+          toast('👑 鐵鍋大王召喚了小殭屍！',2000);
+        }
+      }
+    }
     z.groanT-=dt;
     if(z.groanT<=0){z.groanT=6+Math.random()*10;if(Math.random()<0.4)sfx.groan();}
+    // 星跳殭屍：跳過第一株植物（星塔盾除外）
+    if(z.jumping>0){
+      if(Math.random()<dt*22)burst(z.x,z.y-(z.jumpH||0)-6,'#ffd94d',2,60);
+      z.jumping+=dt/0.65;
+      var jt=Math.min(1,z.jumping);
+      z.x=z.jumpFromX+(z.jumpToX-z.jumpFromX)*jt;
+      z.jumpH=Math.sin(jt*Math.PI)*72;
+      z.eating=false;
+      if(jt>=1){z.jumping=0;z.jumpH=0;}
+      if(z.x<GX-34)lost=true;
+      return true;
+    }
     // 找前方植物
     var col=Math.floor((z.x-26-GX)/CW);
     var p=(col>=0&&col<COLS)?plants[z.row+','+col]:null;
+    if(p&&z.type==='jumper'&&!z.jumped&&p.type!=='tower'&&z.x-26<p.x+26&&z.x>p.x){
+      z.jumped=true;z.jumping=0.0001;z.jumpFromX=z.x;z.jumpToX=p.x-62;z.eating=false;
+      burst(z.x,z.y+26,'#ffd94d',12,110);
+      sfx.groan();
+      return true;
+    }
     if(p&&z.x-26<p.x+26){
       z.eating=true;
       z.biteT-=dt;
       if(z.biteT<=0){
-        z.biteT=0.5;p.hp-=16;p.hurt=0.18;sfx.chomp();
+        z.biteT=0.5;p.hp-=(z.type==='boss'?34:16);p.hurt=0.18;sfx.chomp();
         burst(p.x+14,p.y-8,'#4ca63a',3,55);
-        if(p.hp<=0){delete plants[z.row+','+col];
+        if(p.hp<=0){delete plants[z.row+','+col];perGame.plantsLost++;
           burst(p.x,p.y,'#57b83e',14,100);z.eating=false;}
       }
     }else{
       z.eating=false;
-      z.x-=z.speed*dt;
+      z.x-=z.speed*devMul.zSpeed*(z.slowT>0?0.6:1)*dt;
     }
     if(z.x<GX-34)lost=true;
     return true;
   });
+  while(pendingSummons.length) spawnZombie(pendingSummons.shift());
   // 星塵
   suns=suns.filter(function(s){
     s.t+=dt;s.life-=dt;
+    if(s.auto){
+      var tx=46,ty=26,dx=tx-s.x,dy=ty-s.y;
+      var dist=Math.sqrt(dx*dx+dy*dy);
+      var step=620*dt;
+      if(dist<=Math.max(step,26)){ collectSun(tx,ty+18); return false; }
+      s.x+=dx/dist*step; s.y+=dy/dist*step;
+      return true;
+    }
     if(s.fromSky){ if(s.y<s.targetY)s.y+=s.vy*dt; }
     else if(s.arc>0){ s.arc-=dt*1.6;s.x+=s.vx*dt;s.y+=Math.sin(s.arc*Math.PI)*36*dt-14*dt; }
     return s.life>0;
@@ -700,16 +2505,65 @@ function update(dt){
 }
 
 function endGame(win){
+  if(settled||state==='won'||state==='lost') return;
+  settled=true;
   state=win?'won':'lost';
   selected=null;
+  // stats / streak / daily
+  save.stats.games++;
+  if(win){
+    save.stats.wins++;
+    save.stats.winStreak++;
+    if(save.stats.winStreak>save.stats.bestStreak)
+      save.stats.bestStreak=save.stats.winStreak;
+  }else save.stats.winStreak=0;
+  addDaily('games',1);
+  if(win) addDaily('wins',1);
+  // settlement (once)
+  var stageBonus=win?STAGES[currentStage-1].bonus:0;
+  var gain=win?(250+kills*5+stageBonus):Math.min(kills*2,80);
+  save.coins+=gain;
+  var firstClear=false,unlockMsg='';
+  if(win&&!stageCleared(currentStage)){
+    firstClear=true;
+    save.stages.cleared[currentStage]=true;
+    if(currentStage<6){
+      var np=PLANTS[STAGES[currentStage].unlockPlant];
+      unlockMsg='🎉 首次通關！解鎖第 '+(currentStage+1)+' 關・'+STAGES[currentStage].name
+        +'＋新植物「'+np.name+'」！';
+    }else{
+      unlockMsg='🎉 擊敗鐵鍋大王，六關全通關！雙星砲與全部植物自由使用，打過的關卡可自由重玩賺幣！';
+    }
+  }
+  checkAchievements({
+    flawless:win&&perGame.plantsLost===0,
+    noshield:win&&perGame.shields===0
+  });
+  persist(); refreshMetaUI();
   var ov=document.getElementById('ovEnd');
   document.getElementById('endTitle').textContent=win?'🎉 花園守住了！':'🧠 殭屍吃掉了你的腦子！';
   var mins=Math.floor(gameTime/60),secs=Math.floor(gameTime%60);
   document.getElementById('endTxt').textContent=win
     ?'你擊退了全部 '+kills+' 隻殭屍，用時 '+mins+' 分 '+secs+' 秒。花園恢復了平靜！'
     :'你擊退了 '+kills+' 隻殭屍，撐了 '+mins+' 分 '+secs+' 秒。再種多一點星芒花累積星塵試試！';
+  var lines=[];
+  lines.push('第 '+currentStage+' 關・'+STAGES[currentStage-1].name+'　《花園守衛戰》v8');
+  if(win) lines.push('勝利獎勵 250 ＋ 擊敗 '+kills+' 隻 × 5'
+    +(stageBonus?' ＋ 關卡獎勵 '+stageBonus:'')+' = '+gain);
+  else lines.push('擊敗 '+kills+' 隻 × 2'+(kills*2>80?'（上限 80）':'')+' = '+gain);
+  lines.push('<span class="gain">🪙 +'+gain+' 星塵幣</span>（餘額 '+fmt(save.coins)+'）');
+  if(sessionDaily.length)
+    lines.push('📅 每日任務完成：'+sessionDaily.map(function(t){
+      return t.name+' +'+t.reward;}).join('、'));
+  if(sessionAch.length)
+    lines.push('🏆 成就解鎖：'+sessionAch.map(function(a){
+      return a.name+' +'+a.reward;}).join('、'));
+  if(unlockMsg) lines.push(unlockMsg);
+  document.getElementById('settleBox').innerHTML=lines.join('<br>');
+  if(unlockMsg) setTimeout(function(){toast(unlockMsg,3600);},600);
   ov.classList.remove('hidden');
-  if(win)sfx.win();else sfx.lose();
+  if(win){ sfx.win(); companionSay('守住了！你最棒了！'); }
+  else{ sfx.lose(); companionSay('沒關係，再試一次！'); }
   updateUI();
 }
 
@@ -724,19 +2578,36 @@ cv.addEventListener('pointermove',function(e){
   hover=(r>=0&&r<ROWS&&c>=0&&c<COLS)?{r:r,c:c}:null;
 });
 cv.addEventListener('pointerleave',function(){hover=null;});
-cv.addEventListener('contextmenu',function(e){e.preventDefault();selected=null;updateUI();});
+cv.addEventListener('contextmenu',function(e){e.preventDefault();
+  if(shovelMode){ shovelMode=false; toast('已取消星星鏟'); }
+  selected=null;updateUI();});
 cv.addEventListener('pointerdown',function(e){
   audio();
   if(state!=='playing'||paused)return;
   var p=toGame(e);
+  if(shovelMode){
+    var sc=Math.floor((p.x-GX)/CW),sr=Math.floor((p.y-GY)/CH);
+    var skey=sr+','+sc;
+    if(sr>=0&&sr<ROWS&&sc>=0&&sc<COLS&&plants[skey]){
+      var removed=plants[skey];
+      delete plants[skey];
+      burst(removed.x,removed.y+10,'#c9a86a',14,95);
+      sfx.plant();
+      toast('🪏 已挖掉'+PLANTS[removed.type].name+'，格子空出來了（不退星塵）',2200);
+    }else{
+      toast('已取消星星鏟');
+    }
+    shovelMode=false;
+    updateUI();
+    return;
+  }
   // 先點星塵
   for(var i=suns.length-1;i>=0;i--){
     var s=suns[i],dx=p.x-s.x,dy=p.y-s.y;
     if(dx*dx+dy*dy<42*42){
-      suns.splice(i,1);sun+=25;sfx.sun();
-      floats.push({x:s.x,y:s.y-24,txt:'+25',t:0});
-      burst(s.x,s.y,'#ffd94d',8,80);
-      updateUI();return;
+      suns.splice(i,1);
+      collectSun(s.x,s.y);
+      return;
     }
   }
   if(!selected)return;
@@ -748,31 +2619,67 @@ cv.addEventListener('pointerdown',function(e){
   if(cooldowns[selected]>0){toast('還在冷卻中…');sfx.bad();return;}
   sun-=def.cost;cooldowns[selected]=def.cd;
   var ctr=cellCenter(r,c);
+  var hp0=plantHp(selected,def);
   plants[key]={type:selected,row:r,col:c,x:ctr.x,y:ctr.y,
-    hp:def.hp,maxHp:def.hp,sway:Math.random()*6,hurt:0,recoil:0,
+    hp:hp0,maxHp:hp0,sway:Math.random()*6,hurt:0,recoil:0,
     timer:selected==='sunflower'?5:0.4};
+  onPlanted(selected);
   burst(ctr.x,ctr.y+26,'#8a6b42',10,75);
   sfx.plant();
   if(sun<def.cost)selected=null;
   updateUI();
 });
+function cancelSelection(){
+  selected=null;
+  if(shovelMode){ shovelMode=false; toast('已取消星星鏟'); }
+  updateUI();
+}
+function anyPanelOpen(){
+  var wraps=document.querySelectorAll('.panelWrap');
+  for(var i=0;i<wraps.length;i++) if(!wraps[i].classList.contains('hidden')) return true;
+  var dp=document.getElementById('devPanel'), dg=document.getElementById('devGate');
+  return !!((dp&&dp.classList.contains('open'))||(dg&&dg.classList.contains('open')));
+}
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){selected=null;updateUI();}
-  if(e.key===' '&&state==='playing'){e.preventDefault();togglePause();}
-  var idx=['1','2','3'].indexOf(e.key);
-  if(idx>=0&&state==='playing'){
-    var k=ORDER[idx];
-    if(sun>=PLANTS[k].cost&&cooldowns[k]<=0)selected=(selected===k?null:k);
-    updateUI();
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  var t=e.target, tag=t&&t.tagName;
+  var typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable);
+  if(e.key==='Escape'){
+    cancelSelection();
+    ['panelShop','panelDaily','panelAch','panelSave','panelSaveDone'].forEach(closePanel);
+    return;
   }
+  if(typing||anyPanelOpen()) return;
+  var k=(e.key||'').toLowerCase();
+  if(k==='c'){ cancelSelection(); return; }
+  if(e.key===' '){
+    if(state==='playing'){ e.preventDefault(); if(!e.repeat){ audio(); togglePause(); } }
+    return;
+  }
+  var idx=['q','w','e','r','a','s','d','f'].indexOf(k);
+  if(idx<0) idx=['1','2','3','4','5','6','7','8'].indexOf(e.key);
+  if(idx>=0){ audio(); selectPlant(ORDER[idx]); return; }
+  if(e.repeat) return;
+  if(k==='z'){ audio(); toggleShovel(); }
+  else if(k==='x'){ audio(); toggleSpeed(); }
+  else if(k==='v'){ audio(); showSavePopup(); }
+  else if(k==='m'){ audio(); toggleMute(); }
 });
 
 /* ================= 控制按鈕 ================= */
 function startGame(){
-  audio();reset();state='playing';
+  audio();
+  if(!stageUnlocked(selectedStage)){
+    toast('🔒 先通關第 '+(selectedStage-1)+' 關，才能挑戰這一關',2400); sfx.bad();
+    selectedStage=defaultStagePick();
+  }
+  currentStage=selectedStage;
+  reset();state='playing';
+  sessionAch=[];sessionDaily=[];
+  companionSay(currentCompanion().name+'陪你守花園，加油！');
   document.getElementById('ovStart').classList.add('hidden');
   document.getElementById('ovEnd').classList.add('hidden');
-  toast('先種星芒花累積星塵！',2400);
+  toast('第 '+currentStage+' 關・'+STAGES[currentStage-1].name+'：'+STAGES[currentStage-1].teach,3000);
   startMusic();updateUI();
 }
 function togglePause(){
@@ -781,19 +2688,39 @@ function togglePause(){
   document.getElementById('btnPause').textContent=paused?'▶':'⏸';
 }
 document.getElementById('btnStart').addEventListener('click',startGame);
-document.getElementById('btnAgain').addEventListener('click',startGame);
+document.getElementById('btnAgain').addEventListener('click',function(){
+  selectedStage=currentStage; startGame();
+});
 document.getElementById('btnPause').addEventListener('click',function(){audio();togglePause();});
-document.getElementById('btnSpeed').addEventListener('click',function(){
+function toggleSpeed(){
   speed=speed===1?2:1;
-  this.textContent='×'+speed;
-  this.classList.toggle('on',speed===2);
-});
-document.getElementById('btnMute').addEventListener('click',function(){
-  muted=!muted;this.textContent=muted?'🔇':'🔊';
-  this.classList.toggle('on',muted);
-});
+  var b=document.getElementById('btnSpeed');
+  b.textContent='×'+speed;
+  b.classList.toggle('on',speed===2);
+}
+function toggleMute(){
+  muted=!muted;
+  var b=document.getElementById('btnMute');
+  b.textContent=muted?'🔇':'🔊';
+  b.classList.toggle('on',muted);
+  save.settings.muted=muted; persist();
+  toast(muted?'🔇 已靜音':'🔊 已開啟聲音');
+}
+function toggleShovel(){
+  if(state!=='playing'){ toast('開始守衛後才能用星星鏟喔！'); return; }
+  shovelMode=!shovelMode;
+  if(shovelMode){ selected=null; toast('🪏 星星鏟模式：點場上植物挖掉它（不退星塵），點空地取消',2600); }
+  else toast('已取消星星鏟');
+  updateUI();
+}
+document.getElementById('btnSpeed').addEventListener('click',function(){ audio(); toggleSpeed(); });
+document.getElementById('btnMute').addEventListener('click',function(){ audio(); toggleMute(); });
+document.getElementById('btnShovel').addEventListener('click',function(){ audio(); toggleShovel(); });
 document.getElementById('btnRestart').addEventListener('click',function(){
-  if(state==='ready')return;
+  if(state==='ready'){ toast('還沒開始守衛喔，按「開始守衛」吧！'); return; }
+  if(state==='playing'&&!confirm('確定要重新開始嗎？這一局還沒打完，不會結算星塵幣。')){
+    toast('繼續守衛花園！'); return;
+  }
   startGame();
 });
 
@@ -804,8 +2731,7 @@ function loop(ts){
   var dt=Math.min(0.05,(ts-lastTs)/1000||0.016);
   lastTs=ts;
   if(state==='playing'&&!paused){
-    var steps=speed,sub=dt/steps;
-    for(var i=0;i<steps&&state==='playing';i++)update(sub);
+    for(var i=0;i<speed&&state==='playing';i++)update(dt);
   }else{
     // 待機畫面也讓植物輕輕搖曳
     Object.keys(plants).forEach(function(k){plants[k].sway+=dt*2.2;});
@@ -817,10 +2743,231 @@ function loop(ts){
   ctx.restore();
 }
 
+
+/* ================= DEV 面板（密碼門） ================= */
+var devVerified=false;
+var DEV_SALT="bHVjaWZmYXItZ2Vtc3RvbmUtZW5n";
+var DEV_HASH="mcISXcb7yTw8uuISIWU0O1qc68njRhZv1LHMS3WpJMQ=";
+function devB64ToBytes(b64){
+  var bin=atob(b64),out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function devBytesToB64(bytes){
+  var bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin);
+}
+function devVerify(pw){
+  if(!window.crypto||!crypto.subtle)return Promise.resolve(false);
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(km){
+    return crypto.subtle.deriveBits(
+      {name:"PBKDF2",hash:"SHA-256",salt:devB64ToBytes(DEV_SALT),iterations:100000},
+      km,256);
+  }).then(function(bits){
+    return devBytesToB64(new Uint8Array(bits))===DEV_HASH;
+  }).catch(function(){return false;});
+}
+var devPanel=document.createElement("div");
+devPanel.id="devPanel";
+function devSliderHtml(id,label){
+  return '<div class="devSlider"><label><span>'+label+'</span>'
+    +'<output id="devOut_'+id+'">1.00×</output></label>'
+    +'<input type="range" id="devSl_'+id+'" min="0" max="1000" step="1"></div>';
+}
+devPanel.innerHTML='<h3><span>DEV</span><button class="devBtn" id="devClose">✕</button></h3>'
+  +'<div class="devGrid">'
+  +'<button class="devBtn" id="devAddCoins">＋1,000,000 星塵幣</button>'
+  +'<button class="devBtn" id="devUnlockAll">解鎖全部關卡與植物</button>'
+  +'<button class="devBtn" id="devAddSun">局內 +999 星塵</button>'
+  +'<button class="devBtn" id="devWin">立刻獲勝</button>'
+  +'<button class="devBtn" id="devLose">立刻失敗</button>'
+  +'<button class="devBtn" id="devDailyReset">每日任務重置</button>'
+  +'<button class="devBtn" id="devProgressReset">進度全重置</button>'
+  +'</div>'
+  +'<div class="devHead">召喚殭屍</div><div class="devGrid">'
+  +'<button class="devBtn" data-devspawn="normal">普通</button>'
+  +'<button class="devBtn" data-devspawn="cone">鐵鍋</button>'
+  +'<button class="devBtn" data-devspawn="skate">滑板</button>'
+  +'<button class="devBtn" data-devspawn="jumper">星跳</button>'
+  +'<button class="devBtn" data-devspawn="door">鐵門</button>'
+  +'<button class="devBtn" data-devspawn="ice">冰甲</button>'
+  +'<button class="devBtn" data-devspawn="boss">鐵鍋大王</button>'
+  +'</div>'
+  +'<div class="devHead">倍率滑桿</div>'
+  +devSliderHtml('fire','砲類射速倍率（0.1～20×）')
+  +devSliderHtml('dmg','砲類傷害倍率（0.1～20×）')
+  +devSliderHtml('zHp','殭屍血量倍率（0.5～10×）')
+  +devSliderHtml('zSpeed','殭屍速度倍率（0.5～10×）')
+  +devSliderHtml('sky','星塵掉落間隔（0.5～10×）')
+  +'<div class="devGrid">'
+  +'<button class="devBtn" id="devResetMul">重置 1 倍</button>'
+  +'<button class="devBtn" id="devCopyCfg">複製設定</button>'
+  +'</div>'
+  +'<div id="devBal"></div>';
+document.body.appendChild(devPanel);
+var devGate=document.createElement("div");
+devGate.id="devGate";
+devGate.innerHTML='<div class="devGateBox"><div style="color:#ffd94d;font-weight:900;font-size:18px">DEV</div>'
+  +'<input id="devPw" type="password" inputmode="numeric" autocomplete="off" aria-label="密碼">'
+  +'<div><button class="devBtn" id="devOk">確認</button> '
+  +'<button class="devBtn" id="devCancel">取消</button></div>'
+  +'<div id="devMsg"></div></div>';
+document.body.appendChild(devGate);
+function devRefreshBal(){
+  var el=document.getElementById("devBal");
+  if(el)el.textContent="星塵幣餘額：🪙 "+fmt(save.coins);
+}
+function devOpen(){
+  if(devVerified){ devPanel.classList.add("open"); devRefreshBal(); return; }
+  document.getElementById("devMsg").textContent="";
+  document.getElementById("devPw").value="";
+  devGate.classList.add("open");
+  setTimeout(function(){document.getElementById("devPw").focus();},30);
+}
+function devTryLogin(){
+  var pw=document.getElementById("devPw").value;
+  var msg=document.getElementById("devMsg");
+  if(!window.crypto||!crypto.subtle){
+    msg.textContent="這個瀏覽器不支援密碼驗證，請用 https 開啟。";
+    return;
+  }
+  msg.textContent="驗證中…";
+  devVerify(pw).then(function(ok){
+    if(ok){
+      devVerified=true;
+      devGate.classList.remove("open");
+      devPanel.classList.add("open");
+      devRefreshBal();
+    }else{
+      msg.textContent="密碼錯誤。";
+    }
+  });
+}
+document.getElementById("devOk").addEventListener("click",devTryLogin);
+document.getElementById("devCancel").addEventListener("click",function(){
+  devGate.classList.remove("open");
+});
+document.getElementById("devPw").addEventListener("keydown",function(e){
+  if(e.key==="Enter")devTryLogin();
+  if(e.key==="Escape")devGate.classList.remove("open");
+});
+document.getElementById("devClose").addEventListener("click",function(){
+  devPanel.classList.remove("open");
+});
+document.getElementById("devAddCoins").addEventListener("click",function(){
+  save.coins+=1000000;
+  var ok=persist();
+  refreshMetaUI();
+  devRefreshBal();
+  toast(ok?"🪙 +1,000,000 星塵幣，餘額 "+fmt(save.coins)
+          :"⚠ 已加幣但存檔失敗，餘額 "+fmt(save.coins),3000);
+});
+var DEV_RANGE={fire:[0.1,20],dmg:[0.1,20],zHp:[0.5,10],zSpeed:[0.5,10],sky:[0.5,10]};
+function devSliderToMul(k,v){ var r=DEV_RANGE[k]; return r[0]*Math.pow(r[1]/r[0],v/1000); }
+function devMulToSlider(k,m){ var r=DEV_RANGE[k];
+  return Math.round(1000*Math.log(m/r[0])/Math.log(r[1]/r[0])); }
+function devRefreshSliders(){
+  ['fire','dmg','zHp','zSpeed','sky'].forEach(function(k){
+    var sl=document.getElementById('devSl_'+k);
+    var out=document.getElementById('devOut_'+k);
+    if(sl) sl.value=devMulToSlider(k,devMul[k]);
+    if(out) out.textContent=devMul[k].toFixed(2)+'×';
+  });
+}
+['fire','dmg','zHp','zSpeed','sky'].forEach(function(k){
+  document.getElementById('devSl_'+k).addEventListener('input',function(){
+    devMul[k]=devSliderToMul(k,parseFloat(this.value));
+    document.getElementById('devOut_'+k).textContent=devMul[k].toFixed(2)+'×';
+  });
+});
+devRefreshSliders();
+function devNeedGame(action){
+  if(state!=='playing'){ toast('⚠ '+action+'要在守衛進行中才能用，先開始一局吧！',2600); return false; }
+  return true;
+}
+document.getElementById('devUnlockAll').addEventListener('click',function(){
+  save.devUnlock=true; persist();
+  refreshMetaUI(); updateUI();
+  toast('🔓 已解鎖全部關卡與植物',2800);
+});
+document.getElementById('devAddSun').addEventListener('click',function(){
+  if(!devNeedGame('局內加星塵'))return;
+  sun+=999; updateUI();
+  toast('☀ 星塵 +999，目前 '+sun,2200);
+});
+document.getElementById('devWin').addEventListener('click',function(){
+  if(!devNeedGame('立刻獲勝'))return;
+  endGame(true);
+});
+document.getElementById('devLose').addEventListener('click',function(){
+  if(!devNeedGame('立刻失敗'))return;
+  endGame(false);
+});
+document.getElementById('devDailyReset').addEventListener('click',function(){
+  save.daily={date:todayStr(),prog:{games:0,kills:0,planted:0,collected:0,wins:0},claimed:{}};
+  persist(); renderDaily(); refreshMetaUI();
+  toast('📅 每日任務已重置',2200);
+});
+document.getElementById('devProgressReset').addEventListener('click',function(){
+  if(!confirm('確定要進度全重置嗎？星塵幣、物品、成就、關卡進度都會消失，無法復原！')){
+    toast('已取消，進度完好無缺。'); return;
+  }
+  save=defaultSave(); ensureDaily();
+  muted=false; stopMusic();
+  selectedStage=1; currentStage=1;
+  persist(); refreshMetaUI(); renderShop(); renderDaily(); renderAch();
+  document.getElementById('ovEnd').classList.add('hidden');
+  document.getElementById('ovStart').classList.remove('hidden');
+  reset(); demoPlants(); updateUI(); devRefreshBal();
+  toast('🗑 進度已全重置，回到全新花園。',2600);
+});
+devPanel.addEventListener('click',function(e){
+  var t=e.target;
+  var type=t.getAttribute&&t.getAttribute('data-devspawn');
+  if(!type) return;
+  if(!devNeedGame('召喚殭屍'))return;
+  spawnZombie(type);
+  var names={normal:'普通殭屍',cone:'鐵鍋殭屍',skate:'滑板殭屍',jumper:'星跳殭屍',door:'鐵門殭屍',ice:'冰甲殭屍',boss:'鐵鍋大王'};
+  toast('🧟 已召喚'+names[type],1800);
+});
+document.getElementById('devResetMul').addEventListener('click',function(){
+  devMul={fire:1,dmg:1,zHp:1,zSpeed:1,sky:1};
+  devRefreshSliders();
+  toast('倍率已重置為 1 倍',2000);
+});
+document.getElementById('devCopyCfg').addEventListener('click',function(){
+  var text='花園DEV設定 砲類射速倍率='+devMul.fire.toFixed(2)
+    +' 砲類傷害倍率='+devMul.dmg.toFixed(2)
+    +' 殭屍血量倍率='+devMul.zHp.toFixed(2)
+    +' 殭屍速度倍率='+devMul.zSpeed.toFixed(2)
+    +' 星塵掉落間隔倍率='+devMul.sky.toFixed(2);
+  copyCodeText(text,function(){
+    toast('📋 設定已複製，貼回來就能寫成正式預設',2800);
+  },function(){
+    var el=document.getElementById('devBal');
+    if(el) el.textContent=text;
+    toast('⚠ 自動複製失敗，設定文字已顯示在面板下方',3000);
+  });
+});
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey&&e.shiftKey&&(e.key==="E"||e.key==="e")){
+    e.preventDefault();
+    if(devPanel.classList.contains("open"))devPanel.classList.remove("open");
+    else devOpen();
+  }
+});
+
 /* 初始展示：預先種幾株植物讓待機畫面好看 */
+loadSave();
+selectedStage=defaultStagePick(); currentStage=selectedStage;
 buildCards();
+bindMetaUI();
 reset();
-(function demo(){
+refreshMetaUI();
+updateUI();
+function demoPlants(){
   var demoPlants=[['sunflower',0,0],['sunflower',2,0],['sunflower',4,0],
     ['peashooter',1,1],['peashooter',3,1],['wallnut',2,4]];
   demoPlants.forEach(function(d){
@@ -828,7 +2975,8 @@ reset();
     plants[d[1]+','+d[2]]={type:d[0],row:d[1],col:d[2],x:ctr.x,y:ctr.y,
       hp:def.hp,maxHp:def.hp,sway:Math.random()*6,hurt:0,recoil:0,timer:5};
   });
-})();
+}
+demoPlants();
 requestAnimationFrame(loop);
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script><!-- End Cloudflare Web Analytics -->
