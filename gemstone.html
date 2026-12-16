@@ -21,9 +21,9 @@
     overflow-x: hidden;
   }
   .wrap {
-    max-width: 600px;
+    max-width: 700px;
     margin: 0 auto;
-    padding: 14px 14px 28px;
+    padding: 8px 10px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,7 +33,7 @@
   h1 {
     margin: 2px 0 0;
     font-family: "Songti TC", "PMingLiU", "Noto Serif TC", serif;
-    font-size: clamp(30px, 8vw, 42px);
+    font-size: clamp(26px, 6vw, 36px);
     letter-spacing: .18em;
     text-indent: .18em;
     color: #f5c542;
@@ -47,7 +47,7 @@
     color: #7dd3fc;
   }
   .hud {
-    width: min(94vw, 540px);
+    width: min(96vw, 640px);
     display: grid;
     grid-template-columns: 1fr 1fr 1.3fr;
     gap: 8px;
@@ -92,7 +92,7 @@
   }
   .board-box {
     position: relative;
-    width: min(94vw, 540px, max(300px, calc(100dvh - 330px)));
+    width: min(96vw, 640px, max(300px, calc(100dvh - 248px)));
     aspect-ratio: 1 / 1;
   }
   canvas#board {
@@ -108,7 +108,7 @@
   #chainBanner {
     position: absolute; left: 50%; top: 12%;
     transform: translate(-50%, -50%) scale(.8);
-    font-size: clamp(26px, 7vw, 40px); font-weight: 900;
+    font-size: clamp(34px, 9vw, 56px); font-weight: 900;
     letter-spacing: .12em; color: #f5c542;
     text-shadow: 0 0 18px rgba(245,197,66,.8), 0 3px 0 rgba(0,0,0,.55);
     opacity: 0; pointer-events: none; white-space: nowrap;
@@ -155,7 +155,7 @@
   }
   .btn:active { transform: translateY(1px); }
   .controls {
-    width: min(94vw, 540px);
+    width: min(96vw, 640px);
     display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
   }
   .ctl {
@@ -172,7 +172,7 @@
   .ctl:active { transform: translateY(1px); }
   .ctl:disabled { opacity: .45; cursor: default; }
   .legend {
-    width: min(94vw, 540px);
+    width: min(96vw, 640px);
     font-size: 13px; line-height: 1.9; color: #9fb4e8; text-align: center;
   }
   .legend b { color: #f5c542; font-weight: 800; }
@@ -180,13 +180,160 @@
   @media (prefers-reduced-motion: reduce) {
     .stat .value.pop, #chainBanner.show, #timeBonus.show { animation-duration: .01s; }
   }
+
+  .stars { font-size: 44px; letter-spacing: .18em; color:#f5c542; text-shadow:0 0 18px rgba(245,197,66,.7); }
+  .stars .off { color:#33406e; text-shadow:none; }
+  .ver { font-size:11px; color:#7dd3fc; letter-spacing:.2em; }
+  #engPanel { position:fixed; left:10px; bottom:10px; width:320px; height:430px; min-width:250px; min-height:220px;
+    background:rgba(8,12,30,.96); border:1px solid rgba(245,197,66,.6); border-radius:12px; z-index:50;
+    color:#dbe7ff; font-size:13px; display:none; flex-direction:column; overflow:hidden; resize:both; }
+  #engPanel.open { display:flex; }
+  #engHead { padding:8px 10px; background:rgba(30,41,82,.9); cursor:move; display:flex; justify-content:space-between; align-items:center; font-weight:800; color:#f5c542; }
+  #engHead button, .engBtn { background:#1c2a55; color:#dbe7ff; border:1px solid rgba(125,211,252,.5); border-radius:8px; padding:4px 9px; cursor:pointer; font-family:inherit; }
+  #engBody { padding:10px; overflow-y:auto; flex:1; }
+  .engRow { margin:9px 0; }
+  .engRow label { display:flex; justify-content:space-between; margin-bottom:2px; }
+  .engRow input[type=range] { width:100%; }
+  .engBtns { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  #engLog { width:100%; height:90px; background:#05081a; color:#9fb4e8; border:1px solid #2a3a6e; border-radius:8px; font-size:11px; }
+  #pwGate { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:60; display:none; align-items:center; justify-content:center; }
+  #pwGate.open { display:flex; }
+  .pwBox { background:#0d1430; border:1px solid rgba(245,197,66,.6); border-radius:14px; padding:20px; text-align:center; }
+  .pwBox input { font-size:18px; padding:8px; border-radius:8px; border:1px solid #2a3a6e; background:#05081a; color:#fff; text-align:center; }
+  /* v3 難度徽章：主畫面常駐顯示本局難度，玩家不用開設定就知道 */
+  #diffBadge { display:inline-block; margin-top:4px; padding:2px 12px; border-radius:999px;
+    border:1px solid rgba(245,197,66,.65); background:rgba(30,41,82,.85);
+    color:#ffe9ad; font-size:13px; font-weight:800; letter-spacing:.14em; }
+  /* v3 暫停遮罩：蓋住棋盤防偷看找步，半透明看得出是暫停不是結算 */
+  #pauseOverlay { position:absolute; inset:0; border-radius:18px; z-index:4;
+    background:rgba(4,6,16,.62); backdrop-filter:blur(2px);
+    display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; cursor:pointer; }
+  #pauseOverlay.show { display:flex; }
+  #pauseOverlay .pause-title { font-size:clamp(30px,8vw,44px); font-weight:900; letter-spacing:.3em; text-indent:.3em;
+    color:#f5c542; text-shadow:0 0 18px rgba(245,197,66,.65); }
+  #pauseOverlay .pause-hint { font-size:14px; color:#c9d6f5; letter-spacing:.1em; }
+  /* v3 設定面板：置中浮層，手機可捲動，內容含音量／難度／存檔 */
+  #settingsPanel { position:fixed; inset:0; background:rgba(0,0,0,.68); z-index:55;
+    display:none; align-items:center; justify-content:center; padding:12px; }
+  #settingsPanel.open { display:flex; }
+  .settings-box { width:min(94vw,520px); max-height:92dvh; overflow-y:auto;
+    background:linear-gradient(180deg,#101a3e,#0a1028); border:1px solid rgba(245,197,66,.6);
+    border-radius:16px; padding:16px 18px 18px; color:#dbe7ff; }
+  .settings-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .settings-head h2 { margin:0; font-size:20px; letter-spacing:.2em; color:#f5c542; }
+  .settings-box h3 { margin:16px 0 8px; font-size:15px; letter-spacing:.16em; color:#ffe9ad; }
+  .set-row { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:14.5px; }
+  .set-row input[type=range] { flex:1; }
+  .diff-btns { display:flex; gap:8px; flex-wrap:wrap; }
+  .diff-btn { min-height:42px; padding:8px 16px; border-radius:999px; cursor:pointer; font-family:inherit;
+    font-size:14.5px; font-weight:800; letter-spacing:.1em; color:#dbe7ff;
+    background:rgba(16,28,68,.9); border:1px solid rgba(125,211,252,.5); }
+  .diff-btn.selected { background:linear-gradient(180deg,#ffe08a,#f5c542); color:#1a1206; border-color:#ffe9a8; }
+  .diff-red-note { color:#ff5d6c; font-weight:900; font-size:14.5px; margin-top:8px; letter-spacing:.04em; }
+  .save-warning { margin:10px 0 4px; padding:12px 14px; border-radius:14px; text-align:left;
+    background:rgba(127,29,29,.55); border:2px solid #f87171; color:#fff1f2;
+    font-size:13.5px; line-height:1.75; }
+  .save-warning .sw-title { display:block; font-size:15px; font-weight:900; color:#fde68a; letter-spacing:1px; margin-bottom:2px; }
+  .save-warning b { color:#fde68a; }
+  #saveSummary { font-size:13.5px; line-height:1.8; color:#bcd8ff; margin-top:8px; }
+  #saveCodeText { width:100%; margin-top:8px; padding:10px; border-radius:12px; resize:vertical;
+    background:rgba(3,8,30,.85); border:1px solid rgba(120,180,255,.45); color:#dbe8ff;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; line-height:1.5; word-break:break-all; }
+  .save-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+  .savebtn { min-height:44px; padding:8px 14px; border-radius:12px; cursor:pointer; font-family:inherit;
+    font-size:14px; font-weight:900; letter-spacing:1px;
+    background:rgba(16,28,68,.9); border:1px solid rgba(255,217,112,.55); color:#ffe9ad; }
+  .savebtn.armed { background:#b91c1c; color:#fff; border-color:#fca5a5; }
+  /* 比照麻將：手動存檔 .json 紅框＋箭頭字，一眼看到按哪裡 */
+  .manual-save-highlight { display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:8px; max-width:100%; padding:6px 7px; border-radius:18px;
+    border:3px solid #ef4444; background:rgba(127,29,29,.5);
+    box-shadow:0 0 0 2px rgba(239,68,68,.3), 0 0 18px rgba(239,68,68,.45); vertical-align:middle; }
+  .savebtn.json-save { background:linear-gradient(180deg,#ef4444,#b91c1c); border:2px solid #fecaca;
+    color:#fff; font-size:14px; padding:8px 10px; }
+  .manual-save-arrow { color:#fff; background:#dc2626; border-radius:999px; padding:5px 10px;
+    font-size:14px; font-weight:900; letter-spacing:1px; white-space:nowrap; }
+  #saveStatus { margin-top:9px; font-size:13.5px; font-weight:700; line-height:1.65; color:#bcd8ff; min-height:22px; }
+  #saveStatus.ok { color:#86efac; }
+  #saveStatus.err { color:#fca5a5; }
+  #saveStatus.warn { color:#fde68a; }
+  /* v4 錢包徽章＋陪玩女孩列：主畫面常駐，看得到幣與女孩台詞 */
+  #walletBadge { display:inline-block; margin:4px 0 0 6px; padding:2px 12px; border-radius:999px;
+    border:1px solid rgba(125,211,252,.65); background:rgba(16,28,68,.9);
+    color:#ffe9ad; font-size:13px; font-weight:800; letter-spacing:.08em; }
+  #companionBar { width:min(96vw,640px); display:flex; align-items:center; gap:10px;
+    background:linear-gradient(180deg,rgba(30,41,82,.75),rgba(13,18,40,.85));
+    border:1px solid rgba(245,197,66,.4); border-radius:14px; padding:4px 12px 4px 6px; }
+  #girlCanvas { width:56px; height:56px; flex:0 0 56px; }
+  #girlName { font-size:12px; font-weight:800; color:#f5c542; letter-spacing:.1em; white-space:nowrap; }
+  #girlLine { font-size:14px; color:#dbe7ff; line-height:1.5; }
+  /* v4 商城／成就面板：共用一個浮層兩個分頁，手機可捲動（v7 起抽卡下架） */
+  #v4Panel { position:fixed; inset:0; background:rgba(0,0,0,.68); z-index:56;
+    display:none; align-items:center; justify-content:center; padding:12px; }
+  #v4Panel.open { display:flex; }
+  .v4-box { width:min(96vw,620px); max-height:92dvh; overflow-y:auto;
+    background:linear-gradient(180deg,#101a3e,#0a1028); border:1px solid rgba(245,197,66,.6);
+    border-radius:16px; padding:16px 16px 18px; color:#dbe7ff; }
+  .v4-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .v4-head h2 { margin:0; font-size:20px; letter-spacing:.16em; color:#f5c542; }
+  .v4-tabs { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; }
+  .v4-tab { min-height:42px; padding:8px 18px; border-radius:999px; cursor:pointer; font-family:inherit;
+    font-size:15px; font-weight:800; color:#dbe7ff; background:rgba(16,28,68,.9);
+    border:1px solid rgba(125,211,252,.5); }
+  .v4-tab.selected { background:linear-gradient(180deg,#ffe08a,#f5c542); color:#1a1206; border-color:#ffe9a8; }
+  .v4-wallet { font-weight:900; color:#ffe9ad; font-size:15px; }
+  .v4-status { min-height:22px; font-size:13.5px; font-weight:700; color:#bcd8ff; margin:8px 0; line-height:1.6; }
+  .v4-status.ok { color:#86efac; } .v4-status.err { color:#fca5a5; } .v4-status.warn { color:#fde68a; }
+  .cat-btns { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .cat-btn { padding:6px 12px; border-radius:999px; cursor:pointer; font-family:inherit; font-size:13px;
+    font-weight:800; color:#dbe7ff; background:rgba(16,28,68,.9); border:1px solid rgba(125,211,252,.45); }
+  .cat-btn.selected { background:#f5c542; color:#1a1206; }
+  .item-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:10px; }
+  .item-card { background:rgba(16,28,68,.75); border:1px solid rgba(125,211,252,.35);
+    border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:4px; }
+  .item-card .icon { font-size:28px; line-height:1.1; }
+  .item-card .name { font-weight:900; font-size:14.5px; color:#fff; }
+  .item-card .desc { font-size:12px; color:#9fb4e8; line-height:1.55; flex:1; }
+  .rarity { font-size:11px; font-weight:900; letter-spacing:.12em; }
+  .rarity.N { color:#cbd5e1; } .rarity.R { color:#7dd3fc; }
+  .rarity.SR { color:#c4b5fd; } .rarity.SSR { color:#f5c542; text-shadow:0 0 8px rgba(245,197,66,.7); }
+  .limited-tag { color:#fda4af; font-size:11px; font-weight:900; }
+  .item-btn { min-height:40px; border-radius:10px; cursor:pointer; font-family:inherit;
+    font-size:13.5px; font-weight:900; border:1px solid rgba(255,217,112,.55);
+    background:rgba(30,41,82,.95); color:#ffe9ad; }
+  .item-btn.equipped { background:linear-gradient(180deg,#ffe08a,#f5c542); color:#1a1206; }
+  .item-btn.armed { background:#b91c1c; color:#fff; border-color:#fca5a5; }
+  .item-btn:disabled { opacity:.5; cursor:default; }
+  .ach-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:10px; }
+  .ach-card { background:rgba(16,28,68,.75); border:1px solid rgba(125,211,252,.35);
+    border-radius:14px; padding:10px; }
+  .ach-card.locked { opacity:.55; filter:grayscale(.8); }
+  .ach-card .name { font-weight:900; font-size:14.5px; color:#ffe9ad; }
+  .ach-card .desc { font-size:12px; color:#9fb4e8; line-height:1.55; margin-top:2px; }
+  .ach-card .prog { font-size:12px; font-weight:800; color:#7dd3fc; margin-top:4px; }
+  .daily-row { display:flex; justify-content:space-between; gap:8px; padding:7px 10px;
+    background:rgba(16,28,68,.7); border-radius:10px; margin:6px 0; font-size:14px; }
+  .daily-row.done { color:#86efac; font-weight:800; }
+  .gem-atlas { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; }
+  .gem-cell { text-align:center; background:rgba(16,28,68,.7); border-radius:12px; padding:8px 4px;
+    border:1px solid rgba(125,211,252,.3); font-size:12.5px; }
+  .gem-cell.locked { opacity:.5; filter:grayscale(.9); }
+  .gem-cell .dot { font-size:22px; }
+  /* v4 成就／每日任務 toast：畫面上方滑入，不擋棋盤操作 */
+  #toastBox { position:fixed; left:50%; top:14px; transform:translateX(-50%); z-index:70;
+    display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; width:min(94vw,460px); }
+  .toast { background:linear-gradient(180deg,#1c2a55,#101a3e); border:1px solid #f5c542;
+    color:#ffe9ad; font-weight:800; font-size:14.5px; border-radius:14px; padding:10px 16px;
+    box-shadow:0 6px 24px rgba(0,0,0,.5); text-align:center; animation:toastIn .3s ease; }
+  @keyframes toastIn { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>寶石星盤</h1>
-    <div class="sub">GEM ASTROLABE</div>
+    <div class="sub">GEM ASTROLABE</div><div class="ver">v8</div>
+    <div><span id="diffBadge">難度：簡單</span><span id="walletBadge">⭐ 星塵幣 0</span></div>
   </header>
 
   <div class="hud">
@@ -200,21 +347,30 @@
     </div>
     <div class="stat">
       <div class="label">時間</div>
-      <div class="value" id="timeVal">60</div>
+      <div class="value" id="timeVal">90</div>
       <div class="timebar"><div id="timeFill"></div></div>
       <span id="timeBonus"></span>
     </div>
   </div>
 
+  <div id="companionBar">
+    <canvas id="girlCanvas" width="112" height="112" aria-label="陪玩女孩"></canvas>
+    <div><div id="girlName">星野小莓</div><div id="girlLine">今天也要連鎖滿滿喔！</div></div>
+  </div>
+
   <div class="board-box">
     <canvas id="board" aria-label="寶石星盤棋盤，滑動或點選相鄰寶石交換"></canvas>
     <div id="chainBanner"></div>
+    <div id="pauseOverlay"><div class="pause-title">暫停中</div><div class="pause-hint">按空白鍵或點這裡繼續</div></div>
     <div class="overlay" id="overlay">
       <h2 id="ovTitle">寶石星盤</h2>
       <div class="new-record" id="ovRecord" hidden>★ 新紀錄 ★</div>
+      <div class="stars" id="ovStars" hidden></div>
       <div class="final-score" id="ovScore" hidden>0</div>
-      <p id="ovText">滑動交換相鄰寶石，湊滿 3 顆同色消除得分。<br>
-      60 秒內盡量連鎖，衝出最高分！</p>
+      <p id="ovText">💎 高分連擊大放送 💎<br>
+      交換相鄰寶石，湊滿三顆消除，連鎖越長分數越誇張！<br>
+      難易度自由調整：超簡單爽爆連鎖、困難挑戰手速，越難星塵幣倍率越高。<br>
+      賺幣逛商城，收集皮膚與陪玩女孩，成就圖鑑等你點亮！</p>
       <div class="final-stats" id="ovStats" hidden></div>
       <button class="btn" id="ovBtn">開始遊戲</button>
     </div>
@@ -222,21 +378,421 @@
 
   <div class="controls">
     <button class="ctl" id="restartBtn">↻ 重新開始</button>
+    <button class="ctl" id="pauseBtn">⏸ 暫停</button>
     <button class="ctl" id="hintBtn">✦ 提示</button>
     <button class="ctl" id="soundBtn">♪ 音效：開</button>
+    <button class="ctl" id="settingsBtn">⚙ 設定</button>
+    <button class="ctl" id="shopBtn">🛒 商城</button>
+    <button class="ctl" id="achBtn">🏆 成就</button>
   </div>
 
-  <div class="legend">
-    <b>4 連</b> 直線爆破寶石（+2 秒）　<b>5 連</b> 彩虹寶石（+5 秒）<br>
+  <div class="legend" id="legend">
+    <b>4 連</b> 直線爆破寶石　<b>5 連</b> 彩虹寶石（特殊寶石 +3 秒）<br>2 連鎖 +2 秒、3 連鎖以上 +3 秒，越連越久！<br>
     <span class="cyan">T / L 型</span> 星爆寶石，消除時炸開周圍 3×3<br>
     彩虹寶石與任一寶石交換，清除全盤同色寶石
+  </div>
+</div>
+
+<div id="toastBox"></div>
+
+<div id="v4Panel">
+  <div class="v4-box">
+    <div class="v4-head">
+      <h2 id="v4Title">🛒 商城</h2>
+      <span class="v4-wallet" id="v4Wallet">⭐ 星塵幣 0</span>
+      <button class="ctl" id="v4CloseBtn">✕ 關閉</button>
+    </div>
+    <div class="v4-tabs">
+      <button class="v4-tab" data-tab="shop">🛒 商城</button>
+      <button class="v4-tab" data-tab="ach">🏆 成就</button>
+    </div>
+    <div id="v4Shop">
+      <div style="font-size:13.5px;color:#9fb4e8;line-height:1.7">商城只賣外觀與爽感，不賣強度。買了自動裝備；天價慢慢存，入門小物第一天就買得起。<span id="collectInfo"></span></div>
+      <div id="equippedInfo" style="font-size:13px;color:#7ee2a8;line-height:1.7;margin-top:4px"></div>
+      <div style="margin:6px 0"><button class="ctl" id="resetEquipBtn">↩ 全部恢復預設</button></div>
+      <div class="v4-status" id="shopStatus"></div>
+      <div class="cat-btns" id="catBtns"></div>
+      <div class="item-grid" id="shopGrid"></div>
+    </div>
+    <div id="v4Ach" hidden>
+      <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:6px 0">📅 每日任務（上限 150 星塵幣，午夜重置）</h3>
+      <div id="dailyList"></div>
+      <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:16px 0 8px">🏆 成就圖鑑 <span id="achCount"></span></h3>
+      <div class="ach-grid" id="achGrid"></div>
+      <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:16px 0 8px">💎 寶石圖鑑（每種累計消除 100 顆點亮）</h3>
+      <div class="gem-atlas" id="gemAtlas"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settingsPanel">
+  <div class="settings-box">
+    <div class="settings-head"><h2>⚙ 設定</h2><button class="ctl" id="setCloseBtn">✕ 關閉</button></div>
+    <h3>聲音</h3>
+    <div class="set-row"><span>音量</span><input type="range" id="volRange" min="0" max="100" step="1"><b id="volVal">100</b></div>
+    <div class="set-row"><span>音效</span><button class="savebtn" id="sfxToggleBtn">♪ 音效：開</button></div>
+    <div class="set-row"><span>畫面震動</span><button class="savebtn" id="shakeToggleBtn">畫面震動：開</button></div>
+    <div class="set-row"><span>手機震動</span><button class="savebtn" id="vibrateToggleBtn">📳 手機震動：開</button></div>
+    <h3>難易度</h3>
+    <div class="diff-btns" id="diffBtns">
+      <button class="diff-btn" data-diff="超簡單">超簡單</button>
+      <button class="diff-btn" data-diff="簡單">簡單</button>
+      <button class="diff-btn" data-diff="普通">普通</button>
+      <button class="diff-btn" data-diff="困難">困難</button>
+    </div>
+    <div class="diff-red-note">難度變更後，需重新開始才會生效</div>
+    <div style="font-size:12.5px;color:#9fb4e8;margin-top:6px;line-height:1.7">結算換幣倍率：超簡單 ×0.5／簡單 ×1.5／普通 ×2.5／困難 ×4（每日任務不套倍率）</div>
+    <div id="saveSummary"></div>
+    <h3>💾 存檔碼（手動備份／換手機用）</h3>
+    <div class="save-warning">
+      <span class="sw-title">⚠ 重要：清除瀏覽資料，存檔會全部被洗掉！</span>
+      自動存檔只存在<b>這台裝置的瀏覽器</b>裡。一旦清除瀏覽資料（網站資料／Cookie）、換手機，或用無痕模式，<b>最高分、星塵幣、商城收藏、成就、女孩和設定全部歸零，救不回來</b>。<br>
+      <b>一定要手動保存存檔：</b>按「產生匯出碼」→ 複製到備忘錄，或下載 .json 檔自己留著，這是唯一的備份。成績有更新後，也要重新匯出一次。
+    </div>
+    <div style="font-size:12.5px;color:#9fb4e8;margin-top:8px;line-height:1.7">把最高分＋星塵幣＋收藏＋成就＋設定變成一串存檔碼；換手機或清完資料後，貼上存檔碼（或選 .json 檔）就能還原。手機瀏覽器也能用。電腦 Chrome 存檔／讀檔會記住同一個資料夾：第一次選好你的存檔資料夾，之後存和讀都自動開在那裡，不用再到下載資料夾找。</div>
+    <textarea id="saveCodeText" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="按「產生匯出碼」這裡會出現你的存檔碼；要匯入就把存檔碼貼到這裡，再按「匯入存檔」。"></textarea>
+    <div class="save-btns">
+      <button class="savebtn" id="exportCodeBtn">產生匯出碼</button>
+      <button class="savebtn" id="copyCodeBtn">📋 複製存檔碼</button>
+      <span class="manual-save-highlight"><button class="savebtn json-save" id="downloadSaveBtn">⬇ 下載 .json</button><span class="manual-save-arrow">← 手動存檔按這裡</span></span>
+      <button class="savebtn" id="importSaveBtn">📥 匯入存檔</button>
+      <button class="savebtn" id="importFileBtn">選 .json 檔匯入</button>
+      <input type="file" id="importFileInput" accept=".json,.txt,application/json,text/plain" hidden>
+    </div>
+    <div id="saveStatus"></div>
   </div>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var N = 8, TYPES = 6, GAME_TIME = 60, MAX_TIME = 75;
+  var N = 8;
+  var PRESETS = {
+    "超簡單": { chainBias: 55, time: 120, types: 4, chainTime: 3, specialRate: 5, scoreMult: 1.5, hintDelay: 3, timeCap: 180 },
+    "簡單":   { chainBias: 35, time: 90,  types: 5, chainTime: 2, specialRate: 2, scoreMult: 1,   hintDelay: 5, timeCap: 90 },
+    "普通":   { chainBias: 15, time: 75,  types: 6, chainTime: 1, specialRate: 0, scoreMult: 1,   hintDelay: 6, timeCap: 60 },
+    "原版":   { chainBias: 0,  time: 60,  types: 6, chainTime: 0, specialRate: 0, scoreMult: 1,   hintDelay: 6, timeCap: 30 }
+  };
+  /* ============================================================
+     v3 玩家難度與自動存檔
+     - 為什麼：玩家要能自己選難度，且最高分／星星／設定要留得住，
+       還要能用存檔碼備份（比照麻將）。
+     - 改成什麼：四檔難度沿用工程預設數值（困難＝原版那組），
+       簡單與 v2 正式預設完全相同；存檔放 localStorage 一個 key，
+       舊版 gemstoneBest 自動併入「簡單」最高分，不遺失舊成績。
+     - 怎麼測：重新整理後難度／音量／最高分還在；舊最高分出現在
+       簡單；匯出碼貼回匯入後數字一模一樣；改一個字匯入被拒絕。
+     ============================================================ */
+  var DIFF_NAMES = ["超簡單", "簡單", "普通", "困難"];
+  var DIFF_PRESETS = {
+    "超簡單": PRESETS["超簡單"],
+    "簡單": PRESETS["簡單"],
+    "普通": PRESETS["普通"],
+    "困難": PRESETS["原版"]
+  };
+  /* ============================================================
+     v4 商城／成就 資料目錄（v7 起抽卡下架）
+     - 為什麼：商城、存檔驗證共用同一份商品清單，
+       避免三邊各寫一份、價格或 id 對不起來。
+     - 改成什麼：全部原創星盤金藍主題、程式繪圖、合成音效；
+       商城只賣外觀與爽感，不賣強度。價格天價慢慢存，
+       入門小物 100／150 第一天就買得起。
+     - 怎麼測：商城每件買了立刻看得到變化（皮膚換色、邊框換
+       背景、特效換粒子、女孩換人、稱號出現在結算、BGM 換曲）；
+     ============================================================ */
+  /* ============================================================
+     v5 結算換幣倍率調高
+     - 為什麼：玩家實測超簡單一局 110,040 分換 550 幣，困難估
+       20,000 分只換 400 幣，敢打難的反而賺得少，不合理。
+     - 改成什麼：超簡單維持 0.5 倍，簡單調到 1.5 倍、普通
+       調到 2.5 倍、困難調到 4 倍；四檔賺幣約 550–800，越難
+       賺越多一點。每日任務仍不套倍率。
+     - 怎麼測：各難度結算明細倍率分別顯示 0.5／1.5／2.5／4，
+       入帳 = 分數÷100（捨去）× 倍率（捨去）。
+     ============================================================ */
+  /* ============================================================
+     v7 抽卡下架
+     - 為什麼：抽卡池與商城共用清單，一抽 100 幣期望值約
+       8,078 幣，商城天價失去意義；獎勵系統重新設計前先拿掉。
+     - 改成什麼：抽卡按鈕/分頁/面板/邏輯與 4 個抽卡成就移除；
+       已抽到的物品、已領獎勵、星塵幣不沒收。存檔的 gacha
+       欄位保留容忍（舊碼匯入不拒絕），只是不再使用。
+     - 怎麼測：畫面找不到抽卡入口；成就總數少 4；v6 存檔碼
+       匯入後幣/收藏/裝備都在，商城照常買賣裝備。
+     ============================================================ */
+  var COIN_MULT = { "超簡單": 0.5, "簡單": 1.5, "普通": 2.5, "困難": 4 };
+  var RARITY_ORDER = ["N", "R", "SR", "SSR"];
+  var CAT_NAMES = {
+    entry: "✨ 入門小物", skin: "💎 寶石皮膚", frame: "🖼 邊框背景",
+    effect: "💥 爆炸特效", girl: "👧 陪玩女孩", title: "🏅 稱號",
+    bgm: "🎵 背景音樂", dialogue: "💬 台詞包"
+  };
+  var SHOP_ITEMS = [
+    { id: "entry_hairpin", cat: "entry", name: "星塵髮夾", price: 100, rarity: "N", icon: "⭐", desc: "別在陪玩女孩頭上的金色星星髮夾" },
+    { id: "entry_mat", cat: "entry", name: "櫻花棋盤墊", price: 150, rarity: "N", icon: "🌸", desc: "棋盤底下鋪一層淡淡櫻花粉" },
+    { id: "skin_starlight", cat: "skin", name: "星夜寶石", price: 4000, rarity: "N", icon: "🌌", desc: "寶石換上深藍星夜配色" },
+    { id: "skin_sakura", cat: "skin", name: "櫻花寶石", price: 8000, rarity: "R", icon: "🌸", desc: "整組寶石染上櫻花粉色系" },
+    { id: "skin_ice", cat: "skin", name: "冰藍寶石", price: 15000, rarity: "R", icon: "❄️", desc: "清透冰藍與雪白的寶石組" },
+    { id: "skin_xmas", cat: "skin", name: "聖誕寶石", price: 20000, rarity: "SR", icon: "🎄", desc: "期間限定：紅綠金聖誕配色", limited: "期間限定" },
+    { id: "skin_newyear", cat: "skin", name: "新年紅包寶石", price: 20000, rarity: "SR", icon: "🧧", desc: "期間限定：紅金喜氣配色", limited: "期間限定" },
+    { id: "skin_luciffar", cat: "skin", name: "路西法黑金寶石", price: 60000, rarity: "SSR", icon: "👑", desc: "黑底金邊，路西法遊戲廳招牌配色" },
+    { id: "frame_gold", cat: "frame", name: "星盤金框", price: 6000, rarity: "R", icon: "🟡", desc: "棋盤邊框換成閃亮金框" },
+    { id: "frame_ice", cat: "frame", name: "冰藍邊框", price: 10000, rarity: "R", icon: "🧊", desc: "冰藍光暈邊框與冷色背景" },
+    { id: "frame_galaxy", cat: "frame", name: "銀河背景", price: 15000, rarity: "SR", icon: "🌠", desc: "棋盤背景變成紫藍銀河" },
+    { id: "frame_sakura", cat: "frame", name: "櫻花雨背景", price: 25000, rarity: "SR", icon: "🌸", desc: "背景櫻花瓣緩緩飄落" },
+    { id: "effect_golddust", cat: "effect", name: "金粉爆炸", price: 7000, rarity: "R", icon: "✨", desc: "消除粒子全變金粉" },
+    { id: "effect_petal", cat: "effect", name: "櫻花瓣爆炸", price: 15000, rarity: "SR", icon: "🌸", desc: "消除時櫻花瓣飛散" },
+    { id: "effect_ice", cat: "effect", name: "冰晶爆炸", price: 18000, rarity: "SR", icon: "❄️", desc: "消除時冰晶碎片四射" },
+    { id: "effect_firework", cat: "effect", name: "星芒煙火", price: 35000, rarity: "SSR", icon: "🎆", desc: "消除粒子變成彩色煙火" },
+    { id: "girl_sakura", cat: "girl", name: "櫻花巫女・小櫻", price: 10000, rarity: "SR", icon: "🌸", desc: "陪你打寶石，連鎖時幫你歡呼" },
+    { id: "girl_rin", cat: "girl", name: "冰藍騎士・凜", price: 30000, rarity: "SSR", icon: "⚔️", desc: "冷靜的騎士少女，台詞很帥" },
+    { id: "girl_alice", cat: "girl", name: "金髮大小姐・愛麗絲", price: 50000, rarity: "SSR", icon: "🎀", desc: "大小姐陪玩，誇獎也帶著傲氣" },
+    { id: "girl_lilith", cat: "girl", name: "路西法女王・莉莉絲", price: 100000, rarity: "SSR", icon: "👑", desc: "遊戲廳女王親自陪玩，最高榮耀" },
+    { id: "title_rookie", cat: "title", name: "稱號・連鎖新星", price: 1000, rarity: "N", icon: "🌟", desc: "結算畫面顯示你的稱號" },
+    { id: "title_collector", cat: "title", name: "稱號・寶石收藏家", price: 6000, rarity: "R", icon: "💎", desc: "結算畫面顯示你的稱號" },
+    { id: "title_star3", cat: "title", name: "稱號・三星大師", price: 12000, rarity: "R", icon: "★★★", desc: "結算畫面顯示你的稱號" },
+    { id: "title_queen", cat: "title", name: "稱號・連鎖女王", price: 25000, rarity: "SR", icon: "👸", desc: "結算畫面顯示你的稱號" },
+    { id: "title_friend", cat: "title", name: "稱號・路西法之友", price: 50000, rarity: "SSR", icon: "😈", desc: "結算畫面顯示你的稱號" },
+    { id: "bgm_piano", cat: "bgm", name: "星空鋼琴", price: 4000, rarity: "N", icon: "🎹", desc: "合成鋼琴感 BGM" },
+    { id: "bgm_sakura", cat: "bgm", name: "櫻花風 BGM", price: 8000, rarity: "R", icon: "🌸", desc: "輕快櫻花旋律" },
+    { id: "bgm_jazz", cat: "bgm", name: "星夜爵士", price: 20000, rarity: "SR", icon: "🎷", desc: "慵懶爵士風合成 BGM" },
+    { id: "bgm_organ", cat: "bgm", name: "路西法勝利戰歌", price: 40000, rarity: "SSR", icon: "🎺", desc: "快速弦樂＋戰鼓銅管合唱，史詩勝利戰歌（原創合成）" },
+    { id: "dlg_cheer", cat: "dialogue", name: "元氣應援台詞包", price: 5000, rarity: "R", icon: "📣", desc: "女孩歡呼台詞變多" },
+    { id: "dlg_tsundere", cat: "dialogue", name: "傲嬌台詞包", price: 15000, rarity: "SR", icon: "💢", desc: "嘴上不饒人，心裡很開心" },
+    { id: "dlg_queen", cat: "dialogue", name: "女王台詞包", price: 30000, rarity: "SSR", icon: "👑", desc: "霸氣女王式碎碎念" }
+  ];
+  var ITEM_BY_ID = {};
+  SHOP_ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
+  var DEFAULT_EQUIP = {
+    skin: "skin_default", frame: "frame_default", effect: "effect_default",
+    girl: "girl_momei", title: "title_none", bgm: "bgm_default", dialogue: "dlg_default"
+  };
+  var SKIN_PALETTES = {
+    skin_starlight: [["#7c3aed", "#c4b5fd", "#4c1d95"], ["#2563eb", "#93c5fd", "#1e3a8a"], ["#0ea5e9", "#7dd3fc", "#075985"], ["#facc15", "#fde68a", "#a16207"], ["#db2777", "#f9a8d4", "#831843"], ["#14b8a6", "#5eead4", "#115e59"]],
+    skin_sakura: [["#fb7185", "#fecdd3", "#be123c"], ["#f472b6", "#fbcfe8", "#be185d"], ["#fda4af", "#ffe4e6", "#e11d48"], ["#fbbf24", "#fde68a", "#b45309"], ["#e879f9", "#f5d0fe", "#a21caf"], ["#38bdf8", "#bae6fd", "#0369a1"]],
+    skin_ice: [["#38bdf8", "#e0f2fe", "#0369a1"], ["#60a5fa", "#dbeafe", "#1d4ed8"], ["#2dd4bf", "#ccfbf1", "#0f766e"], ["#a5f3fc", "#ecfeff", "#0e7490"], ["#818cf8", "#e0e7ff", "#4338ca"], ["#f0abfc", "#fae8ff", "#a21caf"]],
+    skin_xmas: [["#dc2626", "#fca5a5", "#7f1d1d"], ["#16a34a", "#86efac", "#14532d"], ["#f59e0b", "#fde68a", "#92400e"], ["#f8fafc", "#ffffff", "#94a3b8"], ["#b91c1c", "#fecaca", "#450a0a"], ["#15803d", "#bbf7d0", "#052e16"]],
+    skin_newyear: [["#dc2626", "#fca5a5", "#7f1d1d"], ["#f59e0b", "#fde68a", "#92400e"], ["#ea580c", "#fed7aa", "#7c2d12"], ["#facc15", "#fef08a", "#a16207"], ["#be123c", "#fecdd3", "#4c0519"], ["#d97706", "#fde68a", "#78350f"]],
+    skin_luciffar: [["#1f2937", "#f5c542", "#030712"], ["#111827", "#7dd3fc", "#000000"], ["#292524", "#fde68a", "#0c0a09"], ["#f5c542", "#fff7d6", "#92400e"], ["#1e1b4b", "#c4b5fd", "#020617"], ["#0f172a", "#67e8f9", "#020617"]]
+  };
+  var FRAME_THEMES = {
+    frame_default: { bg: ["#16224d", "#0b1230", "#05081a"], border: "rgba(245,197,66,.65)", glow: "rgba(56,130,246,.35)" },
+    frame_gold: { bg: ["#2a2110", "#171106", "#0a0702"], border: "#f5c542", glow: "rgba(245,197,66,.55)" },
+    frame_ice: { bg: ["#0c2a44", "#081c30", "#04101e"], border: "#7dd3fc", glow: "rgba(125,211,252,.55)" },
+    frame_galaxy: { bg: ["#2e1065", "#1e1b4b", "#07031a"], border: "#a78bfa", glow: "rgba(167,139,250,.55)" },
+    frame_sakura: { bg: ["#3b1530", "#241026", "#120714"], border: "#f9a8d4", glow: "rgba(249,168,212,.5)", petals: true }
+  };
+  var EFFECT_PALETTES = {
+    effect_golddust: ["#f5c542", "#ffe9a8", "#fff7d6", "#d99a16"],
+    effect_petal: ["#f9a8d4", "#f472b6", "#fbcfe8", "#fff1f2"],
+    effect_ice: ["#7dd3fc", "#bae6fd", "#e0f2fe", "#38bdf8"],
+    effect_firework: ["#ff4757", "#f5c542", "#22c55e", "#3b82f6", "#a855f7", "#06b6d4"]
+  };
+  var GIRLS = {
+    girl_momei: { name: "星野小莓", hair: "#f472b6", hairDark: "#be185d", dress: "#1d4fb8", eye: "#7c2d12",
+      idle: ["今天也要連鎖滿滿喔！", "盯著棋盤看，機會就來了～", "星塵幣存起來可以買好東西！", "慢慢來，我陪你。"],
+      cheer: ["哇！連鎖！好厲害！", "就是這樣，繼續繼續！", "星盤在發光了！"],
+      rainbow: ["彩虹寶石！快交換它！"], over: ["辛苦了！再來一局嗎？"] },
+    girl_sakura: { name: "櫻花巫女・小櫻", hair: "#fda4af", hairDark: "#e11d48", dress: "#f8fafc", eye: "#9f1239",
+      idle: ["櫻花開了，運氣也會開喔。", "神社的籤說今天大吉。", "慢慢消，不用急。"],
+      cheer: ["櫻花吹雪般的連鎖！", "好漂亮的一手！"], rainbow: ["彩虹是神明的祝福！"], over: ["謝謝你陪我玩。"] },
+    girl_rin: { name: "冰藍騎士・凜", hair: "#93c5fd", hairDark: "#1d4ed8", dress: "#0f2a5c", eye: "#1e3a8a",
+      idle: ["保持冷靜，看準再出手。", "騎士的劍與你的寶石同在。", "連鎖是紀律的成果。"],
+      cheer: ["漂亮的連擊。", "這就是騎士的節奏。"], rainbow: ["彩虹寶石，時機到了。"], over: ["很好的戰鬥。"] },
+    girl_alice: { name: "金髮大小姐・愛麗絲", hair: "#fde68a", hairDark: "#d97706", dress: "#7c3aed", eye: "#065f46",
+      idle: ["哼，本小姐看著你呢。", "紅茶都涼了，快點連鎖。", "還算有品味的棋盤。"],
+      cheer: ["哦？還不錯嘛！", "本小姐認可這一手！"], rainbow: ["彩虹寶石，配得上本小姐！"], over: ["下次要更華麗喔。"] },
+    girl_lilith: { name: "路西法女王・莉莉絲", hair: "#1f2937", hairDark: "#000000", dress: "#7f1d1d", eye: "#dc2626",
+      idle: ["吾的星盤，任你揮灑。", "連鎖吧，讓星辰臣服。", "星塵幣？吾的國庫很多。"],
+      cheer: ["哈哈！星辰在顫抖！", "這才是吾看中的人！"], rainbow: ["彩虹寶石，獻給吾吧！"], over: ["吾很滿意，再來。"] }
+  };
+  var DIALOGUE_PACKS = {
+    dlg_cheer: { idle: ["加油加油！你是最棒的！", "衝呀衝呀！"], cheer: ["太強了太強了！", "連鎖女王誕生！"] },
+    dlg_tsundere: { idle: ["才、才不是在等你玩呢。", "哼，隨便你啦。"], cheer: ["勉、勉強及格啦！", "不要得意忘形喔！"] },
+    dlg_queen: { idle: ["跪安吧，星盤的子民。", "吾准你繼續連鎖。"], cheer: ["臣服於這連鎖吧！", "吾的星盤無人能敵！"] }
+  };
+  var BGM_PACKS = {
+    bgm_default: { notes: null, tempo: 230, wave: "sine", bass: 110 },
+    bgm_piano: { notes: [659.25, 0, 783.99, 0, 1046.5, 0, 783.99, 0, 587.33, 0, 739.99, 0, 880, 0, 739.99, 0], tempo: 260, wave: "triangle", bass: 130.81 },
+    bgm_sakura: { notes: [523.25, 587.33, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 587.33, 440, 0, 523.25, 0], tempo: 200, wave: "sine", bass: 146.83 },
+    bgm_jazz: { notes: [349.23, 0, 440, 523.25, 0, 466.16, 440, 0, 311.13, 0, 392, 466.16, 0, 440, 392, 0], tempo: 300, wave: "triangle", bass: 87.31 },
+    // v8 路西法勝利戰歌：原創史詩戰歌（非任何現有曲目旋律）。
+    // 為什麼：使用者嫌舊曲難聽，要快速勝利戰歌感；用小調 i-VI-III-VII
+    // 進行＋十六分音符弦樂 ostinato＋戰鼓＋低音銅管＋合唱墊，程式合成。
+    // tempo 105ms = 十六分音符（約 143 BPM）；chords 每小節一和弦（根音＋三和音）。
+    bgm_organ: { war: true, tempo: 105, wave: "sawtooth", bass: 73.42,
+      chords: [
+        { root: 73.42, triad: [146.83, 174.61, 220] },
+        { root: 58.27, triad: [116.54, 146.83, 174.61] },
+        { root: 87.31, triad: [174.61, 220, 261.63] },
+        { root: 65.41, triad: [130.81, 164.81, 196] }
+      ] }
+  };
+  var DAILY_TASKS = [
+    { id: "games", name: "玩 3 局", target: 3, reward: 30 },
+    { id: "chain5", name: "達成 5 連鎖", target: 1, reward: 30 },
+    { id: "rainbow", name: "做出彩虹寶石", target: 1, reward: 30 },
+    { id: "star3", name: "三星結算一次", target: 1, reward: 40 }
+  ];
+  var ACHIEVEMENTS = [
+    { id: "chain3", name: "連鎖入門", desc: "達成 3 連鎖", reward: 30, metric: "maxChain", target: 3 },
+    { id: "chain5", name: "連鎖高手", desc: "達成 5 連鎖", reward: 60, metric: "maxChain", target: 5 },
+    { id: "chain7", name: "連鎖大師", desc: "達成 7 連鎖", reward: 120, metric: "maxChain", target: 7 },
+    { id: "chain10", name: "連鎖傳說", desc: "達成 10 連鎖", reward: 300, metric: "maxChain", target: 10 },
+    { id: "line1", name: "直線爆破手", desc: "做出直線爆破寶石", reward: 30, metric: "lineMade", target: 1 },
+    { id: "bomb1", name: "星爆專家", desc: "做出星爆寶石", reward: 50, metric: "bombMade", target: 1 },
+    { id: "rainbow1", name: "彩虹收藏家", desc: "做出彩虹寶石", reward: 80, metric: "rainbowMade", target: 1 },
+    { id: "rainbow2", name: "雙彩虹全屏爆發", desc: "兩顆彩虹寶石互相交換", reward: 300, metric: "doubleRainbow", target: 1 },
+    { id: "score5k", name: "五千分", desc: "單局最高分達 5,000", reward: 50, metric: "scoreBest", target: 5000 },
+    { id: "score10k", name: "一萬分", desc: "單局最高分達 10,000", reward: 120, metric: "scoreBest", target: 10000 },
+    { id: "score20k", name: "兩萬分", desc: "單局最高分達 20,000", reward: 300, metric: "scoreBest", target: 20000 },
+    { id: "star3", name: "三星全滿", desc: "三星結算一次", reward: 60, metric: "star3Games", target: 1 },
+    { id: "clear1k", name: "消除千顆", desc: "累計消除 1,000 顆寶石", reward: 60, metric: "totalCleared", target: 1000 },
+    { id: "clear10k", name: "消除萬顆", desc: "累計消除 10,000 顆寶石", reward: 250, metric: "totalCleared", target: 10000 },
+    { id: "games10", name: "常客", desc: "遊玩 10 局", reward: 50, metric: "gamesPlayed", target: 10 },
+    { id: "games50", name: "星盤住民", desc: "遊玩 50 局", reward: 150, metric: "gamesPlayed", target: 50 },
+    { id: "games100", name: "星盤傳奇", desc: "遊玩 100 局", reward: 400, metric: "gamesPlayed", target: 100 },
+    { id: "normal3", name: "普通三星", desc: "普通難度三星結算", reward: 120, metric: "normalStar3", target: 1 },
+    { id: "hard3", name: "困難三星", desc: "困難難度三星結算", reward: 300, metric: "hardStar3", target: 1 },
+    { id: "pause10", name: "休息一下", desc: "隱藏：暫停 10 次", reward: 50, metric: "pauses", target: 10, hidden: true },
+    { id: "shuffle3", name: "無路可走", desc: "隱藏：一局內星盤重排 3 次", reward: 80, metric: "maxShuffleGame", target: 3, hidden: true },
+    { id: "hint10", name: "提示依賴症", desc: "隱藏：按提示 10 次", reward: 50, metric: "hintUsed", target: 10, hidden: true },
+    { id: "collect10", name: "收藏家", desc: "收集 10 件商品", reward: 150, metric: "ownedCount", target: 10 },
+    { id: "coins1k", name: "小富翁", desc: "星塵幣餘額達 1,000", reward: 80, metric: "coins", target: 1000 }
+  ];
+  var SAVE_KEY = "luciffar-gemstone-save-v1";
+  function clampNum(v, lo, hi, dflt) {
+    var n = Math.floor(+v);
+    return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+  }
+  function sanitizeSaveData(raw) {
+    var out = {
+      v: 1,
+      best: { "超簡單": 0, "簡單": 0, "普通": 0, "困難": 0 },
+      totalStars: 0,
+      gamesPlayed: 0,
+      settings: { volume: 100, sfx: true, vibrate: true, screenShake: true, difficulty: "簡單" },
+      coins: 0,
+      owned: [],
+      equipped: { entry: [], skin: DEFAULT_EQUIP.skin, frame: DEFAULT_EQUIP.frame,
+        effect: DEFAULT_EQUIP.effect, girl: DEFAULT_EQUIP.girl, title: DEFAULT_EQUIP.title,
+        bgm: DEFAULT_EQUIP.bgm, dialogue: DEFAULT_EQUIP.dialogue },
+      achievements: [],
+      stats: { totalCleared: 0, gemCounts: [0, 0, 0, 0, 0, 0], maxChain: 0,
+        lineMade: 0, bombMade: 0, rainbowMade: 0, rainbowUsed: 0, doubleRainbow: 0,
+        pauses: 0, shuffles: 0, maxShuffleGame: 0, hintUsed: 0, hintShown: 0,
+        star3Games: 0, normalStar3: 0, hardStar3: 0 },
+      daily: null,
+      gacha: { sinceSR: 0, sinceSSR: 0 }
+    };
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    if (raw.best && typeof raw.best === "object") {
+      DIFF_NAMES.forEach(function (name) {
+        out.best[name] = clampNum(raw.best[name], 0, 99999999, 0);
+      });
+    }
+    out.totalStars = clampNum(raw.totalStars, 0, 999999, 0);
+    out.gamesPlayed = clampNum(raw.gamesPlayed, 0, 999999, 0);
+    if (raw.settings && typeof raw.settings === "object") {
+      out.settings.volume = clampNum(raw.settings.volume, 0, 100, 100);
+      out.settings.sfx = raw.settings.sfx !== false;
+      // v5 欄位：舊存檔碼沒有震動設定，缺欄位預設開，不拒絕匯入。
+      out.settings.vibrate = raw.settings.vibrate !== false;
+      // v6 欄位：v5 以前存檔碼沒有畫面震動設定，缺欄位預設開，不拒絕匯入。
+      out.settings.screenShake = raw.settings.screenShake !== false;
+      if (DIFF_NAMES.indexOf(raw.settings.difficulty) >= 0)
+        out.settings.difficulty = raw.settings.difficulty;
+    }
+    // v4 欄位：舊 v3 存檔碼沒有這些欄位，全部補預設，不拒絕匯入。
+    // 怎麼測：貼 v3 存檔碼匯入成功，幣 0、收藏空、其他數字不變。
+    out.coins = clampNum(raw.coins, 0, 99999999, 0);
+    if (Array.isArray(raw.owned)) {
+      raw.owned.forEach(function (id) {
+        if (ITEM_BY_ID[id] && out.owned.indexOf(id) < 0) out.owned.push(id);
+      });
+    }
+    if (raw.equipped && typeof raw.equipped === "object") {
+      if (Array.isArray(raw.equipped.entry)) {
+        raw.equipped.entry.forEach(function (id) {
+          if (ITEM_BY_ID[id] && ITEM_BY_ID[id].cat === "entry" &&
+              out.owned.indexOf(id) >= 0 && out.equipped.entry.indexOf(id) < 0)
+            out.equipped.entry.push(id);
+        });
+      }
+      ["skin", "frame", "effect", "title", "bgm", "dialogue"].forEach(function (slot) {
+        var id = raw.equipped[slot];
+        if (id === DEFAULT_EQUIP[slot] ||
+            (ITEM_BY_ID[id] && ITEM_BY_ID[id].cat === slot && out.owned.indexOf(id) >= 0))
+          out.equipped[slot] = id;
+      });
+      var girlId = raw.equipped.girl;
+      if (girlId === DEFAULT_EQUIP.girl ||
+          (GIRLS[girlId] && out.owned.indexOf(girlId) >= 0))
+        out.equipped.girl = girlId;
+    }
+    if (Array.isArray(raw.achievements)) {
+      var achIds = {};
+      ACHIEVEMENTS.forEach(function (a) { achIds[a.id] = true; });
+      raw.achievements.forEach(function (id) {
+        if (achIds[id] && out.achievements.indexOf(id) < 0) out.achievements.push(id);
+      });
+    }
+    if (raw.stats && typeof raw.stats === "object") {
+      Object.keys(out.stats).forEach(function (k) {
+        if (k === "gemCounts") return;
+        out.stats[k] = clampNum(raw.stats[k], 0, 99999999, 0);
+      });
+      if (Array.isArray(raw.stats.gemCounts)) {
+        for (var gi = 0; gi < 6; gi++)
+          out.stats.gemCounts[gi] = clampNum(raw.stats.gemCounts[gi], 0, 99999999, 0);
+      }
+    }
+    if (raw.daily && typeof raw.daily === "object" &&
+        typeof raw.daily.date === "string") {
+      out.daily = { date: raw.daily.date, progress: {}, claimed: {},
+        allClaimed: raw.daily.allClaimed === true };
+      DAILY_TASKS.forEach(function (t) {
+        if (raw.daily.progress && typeof raw.daily.progress === "object")
+          out.daily.progress[t.id] = clampNum(raw.daily.progress[t.id], 0, t.target, 0);
+        if (raw.daily.claimed && raw.daily.claimed[t.id] === true)
+          out.daily.claimed[t.id] = true;
+      });
+    }
+    if (raw.gacha && typeof raw.gacha === "object") {
+      out.gacha.sinceSR = clampNum(raw.gacha.sinceSR, 0, 29, 0);
+      out.gacha.sinceSSR = clampNum(raw.gacha.sinceSSR, 0, 99, 0);
+    }
+    return out;
+  }
+  function loadSaveData() {
+    var data = null;
+    try {
+      var rawText = localStorage.getItem(SAVE_KEY);
+      if (rawText) data = sanitizeSaveData(JSON.parse(rawText));
+    } catch (e) { data = null; }
+    if (!data) {
+      data = sanitizeSaveData(null);
+      try {
+        var legacyBest = parseInt(localStorage.getItem("gemstoneBest") || "0", 10) || 0;
+        if (legacyBest > data.best["簡單"]) data.best["簡單"] = legacyBest;
+      } catch (e) {}
+    }
+    return data;
+  }
+  var SAVE = loadSaveData();
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+    try { localStorage.setItem("gemstoneBest", SAVE.best["簡單"]); } catch (e) {}
+  }
+  persistSave();
+  var selectedDifficulty = SAVE.settings.difficulty;
+  var currentDifficulty = selectedDifficulty;
+  var engCustom = false;
+  var cfg = Object.assign({}, DIFF_PRESETS[currentDifficulty]);
+  var presetName = currentDifficulty;
+  function TYPES() { return cfg.types; }
+  function GAME_TIME() { return cfg.time; }
+  function MAX_TIME() { return cfg.time + 30; }
   var GEMS = [
     { name: "紅寶石", main: "#ff4757", light: "#ff8fa0", dark: "#b81f31", shape: "hex" },
     { name: "藍寶石", main: "#3b82f6", light: "#93c5fd", dark: "#1d4fb8", shape: "diamond" },
@@ -264,20 +820,30 @@
   var hintBtn = document.getElementById("hintBtn");
   var soundBtn = document.getElementById("soundBtn");
   var restartBtn = document.getElementById("restartBtn");
+  var pauseBtn = document.getElementById("pauseBtn");
+  var settingsBtn = document.getElementById("settingsBtn");
+  var pauseOverlay = document.getElementById("pauseOverlay");
+  var diffBadge = document.getElementById("diffBadge");
+  var legendEl = document.getElementById("legend");
+  var settingsPanel = document.getElementById("settingsPanel");
 
   var board = [];
   var nextId = 1;
   var state = "ready";           // ready | playing | over
   var busy = false;
+  var paused = false;
+  var pausePending = false;
+  var settingsAutoPaused = false;
   var session = 0;
-  var score = 0, best = 0;
-  var timeLeft = GAME_TIME;
-  var clearedTotal = 0, maxChain = 0, specialsMade = 0;
+  var score = 0, best = SAVE.best[currentDifficulty];
+  var timeLeft = GAME_TIME();
+  var clearedTotal = 0, maxChain = 0, specialsMade = 0, bonusEarned = 0;
   var selected = null;           // {r,c}
   var cursor = { r: 3, c: 3 }, cursorVisible = false;
   var hintCells = null, hintUntil = 0;
-  var lastActionAt = 0, lastTickSecond = GAME_TIME;
-  var particles = [], floaters = [], beams = [];
+  var lastActionAt = 0, lastTickSecond = GAME_TIME();
+  var particles = [], floaters = [], beams = [], rings = [];
+  var shakeUntil = 0, shakeMag = 0, flashUntil = 0;
   var clock = 0;                 // ms, advances with capped dt
   var tweens = [];
   var stars = [];
@@ -286,14 +852,77 @@
   }
 
   /* ---------- audio (synthesized) ---------- */
-  var audioCtx = null, masterGain = null, soundOn = true, bgmTimer = null, bgmStep = 0;
+  var audioCtx = null, masterGain = null, bgmTimer = null, bgmStep = 0;
+  var soundOn = SAVE.settings.sfx;
+  var volume = SAVE.settings.volume;
+  /* ============================================================
+     v5 震動開關（手機）
+     - 為什麼：連鎖與特殊寶石爆炸只有畫面震屏，手機本身沒回饋，
+       爽感少一截；但有人不喜歡震動，要能關。
+     - 改成什麼：設定面板加「震動」開關，預設開，存進自動存檔
+       與存檔碼；連鎖消除短震、連鎖越大震越久（上限約 200ms），
+       特殊寶石／彩虹爆炸用較強的震動節奏。不支援震動的裝置
+       （桌機、iOS Safari）直接略過，不報錯。
+     - 怎麼測：手機開震動打 2 連鎖以上有短震、彩虹爆炸震更強；
+       關掉後完全不震；重新整理後開關狀態還在。
+     ============================================================ */
+  var vibrateOn = SAVE.settings.vibrate !== false;
+  function applyVibrateSettings() {
+    var tgl = document.getElementById("vibrateToggleBtn");
+    if (tgl) tgl.textContent = vibrateOn ? "📳 手機震動：開" : "📳 手機震動：關";
+  }
+  function buzz(pattern) {
+    if (!vibrateOn) return;
+    try {
+      if (navigator && typeof navigator.vibrate === "function")
+        navigator.vibrate(pattern);
+    } catch (e) {}
+  }
+  function buzzChain(chain) {
+    if (chain < 2) return;
+    buzz(Math.min(30 + (chain - 2) * 25, 200));
+  }
+  function buzzSpecial() {
+    buzz([60, 40, 120]);
+  }
+  /* ============================================================
+     v6 畫面震動開關
+     - 為什麼：使用者說的「震動」是連鎖時畫面抖動（震屏），v5 做成
+       手機震動會錯意；有人看久會暈，要能關，且與手機震動分開。
+     - 改成什麼：設定面板加「畫面震動：開／關」預設開，存進自動
+       存檔與存檔碼／.json；所有震屏觸發改走 triggerShake()，
+       關掉時連鎖／彩虹都不抖畫面，粒子與連鎖大字照常。v5 的
+       手機震動改名「手機震動」，行為與存檔欄位不變。
+     - 怎麼測：關掉畫面震動打 2 連鎖以上，畫面不抖但大字粒子還在；
+       打開恢復抖動；重新整理後開關狀態還在；v5 存檔碼匯入成功。
+     ============================================================ */
+  var shakeOn = SAVE.settings.screenShake !== false;
+  function applyShakeSettings() {
+    var tgl = document.getElementById("shakeToggleBtn");
+    if (tgl) tgl.textContent = shakeOn ? "畫面震動：開" : "畫面震動：關";
+  }
+  function triggerShake(durMs, mag) {
+    if (!shakeOn) return;
+    shakeUntil = clock + durMs;
+    shakeMag = mag;
+  }
+  function applyAudioSettings() {
+    if (masterGain) masterGain.gain.value = soundOn ? (volume / 100) * 0.9 : 0;
+    soundBtn.textContent = soundOn ? "♪ 音效：開" : "♪ 音效：關";
+    var tgl = document.getElementById("sfxToggleBtn");
+    if (tgl) tgl.textContent = soundOn ? "♪ 音效：開" : "♪ 音效：關";
+    var vr = document.getElementById("volRange");
+    if (vr) vr.value = volume;
+    var vv = document.getElementById("volVal");
+    if (vv) vv.textContent = volume;
+  }
   function initAudio() {
     if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     audioCtx = new AC();
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = soundOn ? 0.9 : 0;
+    masterGain.gain.value = soundOn ? (volume / 100) * 0.9 : 0;
     masterGain.connect(audioCtx.destination);
   }
   function tone(freq, dur, type, vol, delay, slideTo) {
@@ -329,8 +958,10 @@
     invalid: function () { tone(196, .16, "square", .06); tone(165, .18, "square", .06, .07); },
     clear: function (chain) {
       var base = Math.min(chain - 1, 4);
-      for (var k = 0; k < 3; k++) tone(PENTA[base + k], .22, "triangle", .16, k * .055);
-      tone(PENTA[base + 3] * 2, .3, "sine", .07, .16);
+      var lift = Math.pow(2, Math.min(chain - 1, 6) / 6);
+      for (var k = 0; k < 3; k++) tone(PENTA[base + k] * lift, .22, "triangle", .16, k * .055);
+      tone(PENTA[base + 3] * 2 * lift, .3, "sine", .07, .16);
+      if (chain >= 2) noiseBurst(.25, .12 + chain * .02);
     },
     create: function () { tone(1318.5, .25, "sine", .14); tone(1760, .35, "sine", .12, .08); },
     blast: function () { noiseBurst(.35, .3); tone(140, .35, "sine", .28, 0, 55); },
@@ -345,22 +976,48 @@
   };
   var BGM_NOTES = [440, 0, 523.25, 0, 659.25, 0, 523.25, 0, 392, 0, 493.88, 0, 587.33, 0, 493.88, 0,
                    349.23, 0, 440, 0, 523.25, 0, 440, 0, 392, 0, 493.88, 0, 659.25, 0, 587.33, 0];
+  // v8 勝利戰歌 ostinato 型態（半音偏移，原創）：根音連打＋八度/五度跳躍推進。
+  var WAR_PATTERN = [0, 0, 12, 0, 0, 7, 0, 12, 0, 0, 12, 0, 15, 12, 7, 12];
+  function playWarStep(pack, step) {
+    var bar = Math.floor(step / 16) % pack.chords.length;
+    var chord = pack.chords[bar];
+    var inBar = step % 16;
+    // 弦樂 ostinato：雙鋸齒微 detune 模擬弦樂群，音量壓低不蓋音效
+    var f = chord.triad[0] * 2 * Math.pow(2, WAR_PATTERN[inBar] / 12);
+    tone(f, .16, "sawtooth", .026);
+    tone(f * 1.004, .16, "sawtooth", .02);
+    // 戰鼓：每拍重鼓（太鼓感低頻下滑＋噪聲），拍間輕敲
+    if (inBar % 4 === 0) { tone(96, .34, "sine", .2, 0, 46); noiseBurst(.16, .1); }
+    else if (inBar % 4 === 2) noiseBurst(.08, .045);
+    // 小節頭：低音銅管長音＋合唱墊＋根音貝斯
+    if (inBar === 0) {
+      tone(chord.root * 2, 1.7, "sawtooth", .032);
+      tone(chord.root * 3, 1.7, "sawtooth", .018);
+      chord.triad.forEach(function (cf) { tone(cf * 2, 1.8, "triangle", .02); });
+      tone(chord.root, 1.8, "sine", .075);
+    }
+    // 小節後半銅管短促推進
+    if (inBar === 12) tone(chord.triad[2] * 2, .42, "sawtooth", .03);
+  }
   function startBgm() {
     stopBgm();
+    var pack = BGM_PACKS[SAVE.equipped.bgm] || BGM_PACKS.bgm_default;
+    var notes = pack.notes || BGM_NOTES;
     bgmTimer = setInterval(function () {
-      if (!audioCtx || !soundOn || state !== "playing") return;
-      var f = BGM_NOTES[bgmStep % BGM_NOTES.length];
-      if (f) tone(f, .5, "sine", .045);
-      if (bgmStep % 8 === 0) tone(110, 1.4, "sine", .07);
+      if (!audioCtx || !soundOn || state !== "playing" || paused) return;
+      if (pack.war) { playWarStep(pack, bgmStep); bgmStep++; return; }
+      var f = notes[bgmStep % notes.length];
+      if (f) tone(f, .5, pack.wave, .045);
+      if (bgmStep % 8 === 0) tone(pack.bass, 1.4, "sine", .07);
       bgmStep++;
-    }, 230);
+    }, pack.tempo);
   }
   function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
   /* ---------- helpers ---------- */
   function key(r, c) { return r * N + c; }
   function inBoard(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
-  function randType() { return Math.floor(Math.random() * TYPES); }
+  function randType() { return Math.floor(Math.random() * TYPES()); }
   function makeGem(type, r, c, y) {
     return { id: nextId++, type: type, special: "none", r: r, c: c, x: c, y: (y === undefined ? r : y), scale: 1, alpha: 1 };
   }
@@ -388,19 +1045,21 @@
   function addFloater(x, y, text, color, size) {
     floaters.push({ x: x, y: y, text: text, color: color || "#fff", size: size || .42, life: 0, max: 1.05 });
   }
+  function ring(x, y, color, maxR) { rings.push({ x: x, y: y, color: color, life: 0, max: .45, maxR: maxR || .9 }); }
   function burst(x, y, color, count, speed) {
     for (var k = 0; k < count; k++) {
       var a = Math.random() * Math.PI * 2, v = (speed || 2.6) * (.35 + Math.random() * .85);
       particles.push({
         x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2,
         life: 0, max: .45 + Math.random() * .4,
-        color: color, size: .05 + Math.random() * .075
+        color: effectColor(color), size: .05 + Math.random() * .09, shard: Math.random() < .45,
+        petal: SAVE.equipped.effect === "effect_petal", rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14
       });
     }
   }
 
   /* ---------- board logic ---------- */
-  function typeAt(r, c) { var g = board[r][c]; return g ? g.type : -99; }
+  function typeAt(r, c) { if (!inBoard(r, c)) return -99; var g = board[r][c]; return g ? g.type : -99; }
   function fillTypesAvoidingMatches() {
     for (var r = 0; r < N; r++) {
       board[r] = [];
@@ -570,7 +1229,7 @@
         beams.push({ dir: "col", index: cell.c, start: clock });
         for (i = 0; i < N; i++) addCell(i, cell.c);
       } else if (g.special === "bomb") {
-        burst(cell.c + .5, cell.r + .5, "#f5c542", 26, 4);
+        burst(cell.c + .5, cell.r + .5, "#f5c542", 64, 4.6); ring(cell.c + .5, cell.r + .5, "#ffe9a8", 1.8);
         for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) addCell(cell.r + i, cell.c + j);
       } else if (g.special === "rainbow") {
         var counts = [0, 0, 0, 0, 0, 0];
@@ -579,7 +1238,7 @@
           if (t >= 0) counts[t]++;
         }
         var bestT = 0;
-        for (i = 1; i < TYPES; i++) if (counts[i] > counts[bestT]) bestT = i;
+        for (i = 1; i < TYPES(); i++) if (counts[i] > counts[bestT]) bestT = i;
         for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
           if (typeAt(i, j) === bestT) addCell(i, j);
         }
@@ -588,7 +1247,31 @@
     return blasted;
   }
 
+  // 連環爆炸偏向：補位時以 cfg.chainBias% 機率挑能與鄰居湊成消除的顏色
+  function biasedType(r, c) {
+    if (cfg.chainBias > 0 && biasBudget > 0) {
+      var cand = [], pair = [];
+      for (var t = 0; t < TYPES(); t++) {
+        var forms =
+          (typeAt(r + 1, c) === t && typeAt(r + 2, c) === t) ||
+          (typeAt(r - 1, c) === t && typeAt(r - 2, c) === t) ||
+          (typeAt(r, c - 1) === t && typeAt(r, c - 2) === t) ||
+          (typeAt(r, c + 1) === t && typeAt(r, c + 2) === t) ||
+          (typeAt(r - 1, c) === t && typeAt(r + 1, c) === t) ||
+          (typeAt(r, c - 1) === t && typeAt(r, c + 1) === t);
+        if (forms) cand.push(t);
+        else if (typeAt(r + 1, c) === t || typeAt(r, c - 1) === t || typeAt(r, c + 1) === t) pair.push(t);
+      }
+      if (cand.length) { biasBudget--; return cand[Math.floor(Math.random() * cand.length)]; }
+      // 沒現成消除時，偏向跟下方/左右同色，先湊對等下一顆補位接上
+      if (pair.length && Math.random() < .3) { biasBudget--; return pair[Math.floor(Math.random() * pair.length)]; }
+    }
+    return randType();
+  }
+  var biasBudget = 0;
   function applyGravity() {
+    // 每批補位最多偏向 1 顆，機率 = 連環爆炸機率，避免無限連鎖
+    biasBudget = (cfg.chainBias > 0 && Math.random() * 100 < cfg.chainBias) ? 1 : 0;
     for (var c = 0; c < N; c++) {
       var write = N - 1, r;
       for (r = N - 1; r >= 0; r--) {
@@ -602,7 +1285,11 @@
       }
       var missing = write + 1;
       for (r = write; r >= 0; r--) {
-        board[r][c] = makeGem(randType(), r, c, r - missing - Math.random() * .6);
+        var ng = makeGem(biasedType(r, c), r, c, r - missing - Math.random() * .6);
+        if (cfg.specialRate > 0 && Math.random() * 100 < cfg.specialRate) {
+          ng.special = ["row", "col", "bomb"][Math.floor(Math.random() * 3)];
+        }
+        board[r][c] = ng;
       }
     }
   }
@@ -613,11 +1300,23 @@
     scoreVal.classList.remove("pop");
     void scoreVal.offsetWidth;
     scoreVal.classList.add("pop");
-    if (score > best) { best = score; bestVal.textContent = best; }
+    if (score > best) {
+      best = score;
+      bestVal.textContent = best;
+      SAVE.best[currentDifficulty] = best;
+      persistSave();
+    }
   }
   function addTime(sec) {
     if (state !== "playing" || sec <= 0) return;
-    timeLeft = Math.min(MAX_TIME, timeLeft + sec);
+    // 累計加時上限依難度（v4：超簡單 180／簡單 90／普通 60／困難 30）。
+    // 為什麼：超簡單玩家一局能打八萬分、12 連鎖，舊上限 60 秒太早填滿，
+    // 後段連鎖加不到時間、局還是結束，爽感被截斷；困難則維持緊張感。
+    // 怎麼測：超簡單狂連鎖，加時累計可到 180 秒才停；困難到 30 秒就停。
+    sec = Math.min(sec, Math.max(0, (cfg.timeCap || 60) - bonusEarned));
+    if (sec <= 0) return;
+    bonusEarned += sec;
+    timeLeft = Math.min(MAX_TIME(), timeLeft + sec);
     timeBonusEl.textContent = "+" + sec + " 秒";
     timeBonusEl.classList.remove("show");
     void timeBonusEl.offsetWidth;
@@ -625,7 +1324,9 @@
   }
   function showChain(chain) {
     if (chain < 2) return;
-    chainBanner.textContent = chain + " 連鎖 ×" + chain;
+    triggerShake(220 + chain * 60, Math.min(3 + chain * 2.2, 14));
+    chainBanner.style.fontSize = Math.min(34 + chain * 9, 84) + "px";
+    chainBanner.textContent = chain + " 連鎖！";
     chainBanner.classList.remove("show");
     void chainBanner.offsetWidth;
     chainBanner.classList.add("show");
@@ -643,26 +1344,37 @@
       if (!g) return;
       g.special = cr.kind;
       if (cr.kind === "rainbow") g.type = -1;
-      burst(cr.c + .5, cr.r + .5, "#f5c542", 18, 3);
+      burst(cr.c + .5, cr.r + .5, "#f5c542", 42, 3.6); ring(cr.c + .5, cr.r + .5, "#f5c542", 1.3);
       var label = cr.kind === "rainbow" ? "彩虹寶石！" : cr.kind === "bomb" ? "星爆寶石！" : "直線爆破！";
       addFloater(cr.c + .5, cr.r + .1, label, "#f5c542", .4);
     });
     specialsMade += creations.length;
+    creations.forEach(function (cr) {
+      if (cr.kind === "rainbow") { SAVE.stats.rainbowMade++; dailyEvent("rainbow"); }
+      else if (cr.kind === "bomb") SAVE.stats.bombMade++;
+      else SAVE.stats.lineMade++;
+    });
 
     // score
     var count = clearSet.size;
-    var pts = count * 10 * chain;
+    var pts = Math.round(count * 10 * chain * cfg.scoreMult);
     creations.forEach(function (cr) {
-      pts += (cr.kind === "rainbow" ? 150 : cr.kind === "bomb" ? 80 : 40) * chain;
+      pts += Math.round((cr.kind === "rainbow" ? 150 : cr.kind === "bomb" ? 80 : 40) * chain * cfg.scoreMult);
     });
     clearedTotal += count;
+    SAVE.stats.totalCleared += count;
+    clearSet.forEach(function (cell) {
+      var cg = board[cell.r][cell.c];
+      if (cg && cg.type >= 0) SAVE.stats.gemCounts[cg.type]++;
+    });
     addScore(pts);
 
     // time bonus
     var bonus = 0;
-    creations.forEach(function (cr) { bonus += cr.kind === "rainbow" ? 5 : 2; });
-    if (chain >= 3) bonus += 1;
-    if (bonus > 0) addTime(Math.min(bonus, 8));
+    creations.forEach(function (cr) { bonus += 3; });
+    if (chain === 2) bonus += cfg.chainTime;
+    else if (chain >= 3) bonus += cfg.chainTime + 1;
+    if (bonus > 0) addTime(Math.min(bonus, 12));
 
     // particles + centroid floater
     var sx = 0, sy = 0;
@@ -672,16 +1384,27 @@
       if (!g) return;
       clearing.push(g);
       sx += cell.c + .5; sy += cell.r + .5;
-      var col = g.type >= 0 ? GEMS[g.type].main : "#ffffff";
-      burst(g.x + .5, g.y + .5, col, g.special === "none" ? 7 : 14, 2.8);
+      var col = g.type >= 0 ? gemDef(g.type).main : "#ffffff";
+      burst(g.x + .5, g.y + .5, col, g.special === "none" ? 21 : 40, 3.4); if (g.special !== "none") ring(g.x + .5, g.y + .5, col, 1.2);
     });
     if (count > 0) {
       addFloater(sx / count, sy / count - .15, "+" + pts, chain >= 2 ? "#f5c542" : "#ffffff", chain >= 2 ? .52 : .42);
     }
     showChain(chain);
+    if (chain > SAVE.stats.maxChain) SAVE.stats.maxChain = chain;
+    if (chain >= 5) dailyEvent("chain5");
+    if (chain >= 3) girlSay("cheer");
+    persistSave();
+    checkAchievements();
     sfx.clear(chain);
     if (blasted) sfx.blast();
     if (creations.length) sfx.create();
+    // v5 震動：特殊爆炸用強節奏蓋過連鎖短震，避免兩段震動打架。
+    var madeBigSpecial = creations.some(function (cr) {
+      return cr.kind === "rainbow" || cr.kind === "bomb";
+    });
+    if (blasted || madeBigSpecial) buzzSpecial();
+    else buzzChain(chain);
 
     var creationGems = creations.map(function (cr) { return board[cr.r][cr.c]; }).filter(Boolean);
     return tween(240, function (t) {
@@ -727,6 +1450,11 @@
   }
 
   function shuffleBoard(sid) {
+    SAVE.stats.shuffles++;
+    gameShuffles++;
+    if (gameShuffles > SAVE.stats.maxShuffleGame) SAVE.stats.maxShuffleGame = gameShuffles;
+    persistSave();
+    checkAchievements();
     addFloater(N / 2, N / 2 - .5, "無路可走，星盤重排！", "#7dd3fc", .5);
     sfx.shuffle();
     var gems = [];
@@ -775,7 +1503,7 @@
   }
 
   function trySwap(a, b) {
-    if (busy || state !== "playing" || timeLeft <= 0) return;
+    if (busy || paused || state !== "playing" || timeLeft <= 0) return;
     if (!inBoard(b.r, b.c)) return;
     if (Math.abs(a.r - b.r) + Math.abs(a.c - b.c) !== 1) return;
     busy = true;
@@ -799,13 +1527,18 @@
         if (partner.special === "rainbow") {
           for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) clearSet.set(key(r, c), { r: r, c: c });
           addFloater(N / 2, N / 2 - .5, "雙彩虹全屏爆發！", "#f5c542", .58);
+          SAVE.stats.doubleRainbow++;
         } else if (partner.type >= 0) {
           for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
             if (typeAt(r2, c2) === partner.type) clearSet.set(key(r2, c2), { r: r2, c: c2 });
           }
           addFloater(N / 2, 1, GEMS[partner.type].name + "全清！", GEMS[partner.type].light, .52);
         }
-        sfx.rainbow();
+        SAVE.stats.rainbowUsed++;
+        girlSay("rainbow");
+        persistSave();
+        checkAchievements();
+        sfx.rainbow(); flashUntil = clock + 420; triggerShake(380, 12);
         if (maxChain < 1) maxChain = 1;
         addTime(3);
         return performClear(clearSet, [], 1, sid).then(function () {
@@ -822,9 +1555,9 @@
     }).then(function () {
       return postMove(sid);
     }).then(function () {
-      if (sid === session) busy = false;
+      if (sid === session) { busy = false; checkPausePending(); }
     }).catch(function () {
-      if (sid === session) busy = false;
+      if (sid === session) { busy = false; checkPausePending(); }
     });
   }
 
@@ -833,30 +1566,70 @@
     var t = Math.max(0, Math.ceil(timeLeft));
     timeVal.textContent = t;
     timeVal.classList.toggle("danger", state === "playing" && t <= 10);
-    timeFill.style.width = Math.min(100, (timeLeft / GAME_TIME) * 100) + "%";
+    timeFill.style.width = Math.min(100, (timeLeft / GAME_TIME()) * 100) + "%";
     timeFill.classList.toggle("danger", state === "playing" && t <= 10);
+  }
+  function updateDiffBadge() {
+    diffBadge.textContent = "難度：" + currentDifficulty;
+  }
+  function updateLegend() {
+    var chain2 = cfg.chainTime;
+    var chain3 = cfg.chainTime + 1;
+    legendEl.innerHTML =
+      "<b>4 連</b> 直線爆破寶石　<b>5 連</b> 彩虹寶石（特殊寶石 +3 秒）<br>" +
+      (chain2 > 0 ? "2 連鎖 +" + chain2 + " 秒、" : "") +
+      (chain3 > 0 ? "3 連鎖以上 +" + chain3 + " 秒，越連越久！" : "連鎖不加時間，靠特殊寶石 +3 秒！") + "<br>" +
+      "累計加時上限 " + (cfg.timeCap || 60) + " 秒（依難度）<br>" +
+      '<span class="cyan">T / L 型</span> 星爆寶石，消除時炸開周圍 3×3<br>' +
+      "彩虹寶石與任一寶石交換，清除全盤同色寶石";
+  }
+  // v6 開場介紹文案：為什麼：玩家第一眼要知道賣點（高分連擊、難易度自由調整、商城）。
+  // 改成什麼：開場 overlay 固定顯示四行介紹，不再顯示秒數／星星門檻（結算畫面仍有星星）。
+  // 怎麼測：重新整理進遊戲，棋盤上方 overlay 直接看到四行文案，手機不溢出、開始按鈕可點。
+  function updateIntro() {
+    ovText.innerHTML = "💎 高分連擊大放送 💎<br>" +
+      "交換相鄰寶石，湊滿三顆消除，連鎖越長分數越誇張！<br>" +
+      "難易度自由調整：超簡單爽爆連鎖、困難挑戰手速，越難星塵幣倍率越高。<br>" +
+      "賺幣逛商城，收集皮膚與陪玩女孩，成就圖鑑等你點亮！";
   }
   function startGame() {
     initAudio();
     session++;
+    if (!engCustom) {
+      currentDifficulty = selectedDifficulty;
+      cfg = Object.assign({}, DIFF_PRESETS[currentDifficulty]);
+      presetName = currentDifficulty;
+    }
+    best = SAVE.best[currentDifficulty];
+    paused = false;
+    pausePending = false;
+    settingsAutoPaused = false;
+    pauseOverlay.classList.remove("show");
+    pauseBtn.textContent = "⏸ 暫停";
+    updateDiffBadge();
+    updateLegend();
     var sid = session;
-    score = 0; clearedTotal = 0; maxChain = 0; specialsMade = 0;
-    timeLeft = GAME_TIME; lastTickSecond = GAME_TIME;
+    score = 0; clearedTotal = 0; maxChain = 0; specialsMade = 0; bonusEarned = 0;
+    gameShuffles = 0;
+    settledThisGame = false;
+    timeLeft = GAME_TIME(); lastTickSecond = GAME_TIME();
     selected = null; hintCells = null;
-    particles = []; floaters = []; beams = []; tweens = [];
+    particles = []; floaters = []; beams = []; rings = []; tweens = [];
     scoreVal.textContent = "0";
     bestVal.textContent = best;
     initBoard();
     state = "playing";
     busy = true;
     overlay.classList.add("hidden");
+    document.getElementById("ovStars").hidden = true;
     lastActionAt = clock;
     updateHud();
-    sfx.start();
+    sfx.start(); engLog("開局 preset=" + presetName + " 時間=" + cfg.time + " 種類=" + cfg.types + " 連環機率=" + cfg.chainBias + "%");
     startBgm();
     animatePositions(560, easeOutCubic).then(function () {
       if (sid !== session) return null;
       busy = false;
+      checkPausePending();
       if (!findMove()) return shuffleBoard(sid);
       return null;
     });
@@ -865,22 +1638,61 @@
     if (state !== "playing") return;
     state = "over";
     busy = false;
+    paused = false;
+    pausePending = false;
+    settingsAutoPaused = false;
+    pauseOverlay.classList.remove("show");
+    pauseBtn.textContent = "⏸ 暫停";
     selected = null; hintCells = null;
     stopBgm();
     sfx.over();
     var isRecord = score >= best && score > 0;
     if (score > best) best = score;
     bestVal.textContent = best;
+    SAVE.best[currentDifficulty] = Math.max(SAVE.best[currentDifficulty], best);
     ovTitle.textContent = "時間到！";
+    var starsN = score >= 5000 ? 3 : score >= 2500 ? 2 : score >= 1000 ? 1 : 0;
+    var ovStars = document.getElementById("ovStars");
+    ovStars.hidden = false;
+    ovStars.innerHTML = [1,2,3].map(function (i) {
+      return i <= starsN ? "★" : '<span class="off">★</span>';
+    }).join("");
+    SAVE.gamesPlayed += 1;
+    SAVE.totalStars += starsN;
+    var settle = settlementCoins(score, currentDifficulty);
+    if (!settledThisGame) {
+      settledThisGame = true;
+      SAVE.coins += settle.coins;
+      if (starsN >= 3) {
+        SAVE.stats.star3Games++;
+        if (currentDifficulty === "普通") SAVE.stats.normalStar3++;
+        if (currentDifficulty === "困難") SAVE.stats.hardStar3++;
+      }
+    }
+    persistSave();
+    updateWalletUI();
+    dailyEvent("games");
+    if (starsN >= 3) dailyEvent("star3");
+    checkAchievements();
+    girlSay("over");
+    refreshSaveSummary();
+    engLog("結算 分數=" + score + " 星星=" + starsN + " 最高連鎖=" + maxChain);
     ovRecord.hidden = !isRecord;
     ovScore.hidden = false;
     ovScore.textContent = score;
     ovText.hidden = true;
     ovStats.hidden = false;
+    var titleName = equippedTitleName();
     ovStats.innerHTML =
+      (titleName ? "🏅 " + titleName + "<br>" : "") +
       "消除寶石 " + clearedTotal + " 顆　·　最高連鎖 " + maxChain + " 連鎖<br>" +
-      "打造特殊寶石 " + specialsMade + " 顆　·　最高分 " + best;
+      "打造特殊寶石 " + specialsMade + " 顆　·　最高分 " + best + "<br>" +
+      "⭐ 星塵幣：分數 " + score + " ÷ 100 = " + settle.base +
+      " × " + currentDifficulty + "倍率 " + settle.mult +
+      " = <b>+" + settle.coins + "</b>（餘額 " + SAVE.coins + "）";
     ovBtn.textContent = "再玩一局";
+    ovText.hidden = false;
+    ovText.innerHTML = starsN >= 3 ? "三星全滿，星盤大師！" : starsN === 2 ? "兩星！再連鎖一點就三星了" : starsN === 1 ? "一星到手，連鎖加時間越打越久" : "差一點就一星了，試著湊 4 連特殊寶石";
     overlay.classList.remove("hidden");
     updateHud();
   }
@@ -897,7 +1709,7 @@
   }
   canvas.addEventListener("pointerdown", function (e) {
     initAudio();
-    if (state !== "playing" || busy) return;
+    if (state !== "playing" || busy || paused) return;
     var cell = cellFromEvent(e);
     if (!cell) return;
     downCell = cell; downX = e.clientX; downY = e.clientY;
@@ -906,7 +1718,7 @@
     e.preventDefault();
   });
   canvas.addEventListener("pointermove", function (e) {
-    if (!downCell || busy || state !== "playing") return;
+    if (!downCell || busy || paused || state !== "playing") return;
     var rect = canvas.getBoundingClientRect();
     var threshold = rect.width / N * .32;
     var dx = e.clientX - downX, dy = e.clientY - downY;
@@ -922,7 +1734,7 @@
     if (!downCell) return;
     var cell = downCell;
     downCell = null;
-    if (state !== "playing" || busy) return;
+    if (state !== "playing" || busy || paused) return;
     if (selected && Math.abs(selected.r - cell.r) + Math.abs(selected.c - cell.c) === 1) {
       trySwap(selected, cell);
     } else if (selected && selected.r === cell.r && selected.c === cell.c) {
@@ -934,17 +1746,33 @@
   });
   canvas.addEventListener("pointercancel", function () { downCell = null; });
 
+  function isTypingTarget(e) {
+    var t = e.target;
+    if (!t) return false;
+    var tag = t.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable;
+  }
   document.addEventListener("keydown", function (e) {
+    if (isTypingTarget(e)) return;
+    if (settingsPanel.classList.contains("open")) return;
+    if (v4Panel.classList.contains("open")) return;
     if (state !== "playing") {
       if (e.key === "Enter" || e.key === " ") { initAudio(); startGame(); e.preventDefault(); }
       return;
     }
+    if (e.key === " ") {
+      initAudio();
+      togglePause();
+      e.preventDefault();
+      return;
+    }
+    if (paused) return;
     var handled = true;
     if (e.key === "ArrowUp") cursor.r = Math.max(0, cursor.r - 1);
     else if (e.key === "ArrowDown") cursor.r = Math.min(N - 1, cursor.r + 1);
     else if (e.key === "ArrowLeft") cursor.c = Math.max(0, cursor.c - 1);
     else if (e.key === "ArrowRight") cursor.c = Math.min(N - 1, cursor.c + 1);
-    else if (e.key === "Enter" || e.key === " ") {
+    else if (e.key === "Enter") {
       initAudio();
       if (!busy) {
         if (selected && Math.abs(selected.r - cursor.r) + Math.abs(selected.c - cursor.c) === 1) {
@@ -964,20 +1792,926 @@
   restartBtn.addEventListener("click", startGame);
   hintBtn.addEventListener("click", function () {
     initAudio();
-    if (state !== "playing" || busy) return;
+    if (state !== "playing" || busy || paused) return;
     var mv = findMove();
     if (mv) {
+      SAVE.stats.hintUsed++;
+      persistSave();
+      checkAchievements();
       hintCells = mv;
       hintUntil = clock + 1800;
       lastActionAt = clock;
       sfx.select();
     }
   });
-  soundBtn.addEventListener("click", function () {
+  function toggleSound() {
     soundOn = !soundOn;
-    soundBtn.textContent = soundOn ? "♪ 音效：開" : "♪ 音效：關";
-    if (soundOn) { initAudio(); if (state === "playing") startBgm(); }
-    if (masterGain) masterGain.gain.value = soundOn ? .9 : 0;
+    SAVE.settings.sfx = soundOn;
+    persistSave();
+    if (soundOn) { initAudio(); if (state === "playing" && !paused) startBgm(); }
+    applyAudioSettings();
+  }
+  soundBtn.addEventListener("click", function () { toggleSound(); this.blur(); });
+
+  /* ============================================================
+     v3 暫停
+     - 為什麼：玩家中途離開不能讓計時繼續跑，也不能偷看棋盤找步。
+     - 改成什麼：空白鍵或 ⏸ 按鈕切換；暫停時計時停、遮罩蓋棋盤、
+       不能選／交換；連鎖動畫中按下先記著，動畫跑完才真的停，
+       不凍結半路動畫、不弄壞盤面狀態。
+     - 怎麼測：連鎖中按空白，動畫結束後才出現「暫停中」且時間不動；
+       再按空白繼續，時間接著扣、寶石可正常交換。
+     ============================================================ */
+  function enterPause() {
+    SAVE.stats.pauses++;
+    persistSave();
+    checkAchievements();
+    paused = true;
+    pausePending = false;
+    selected = null;
+    downCell = null;
+    hintCells = null;
+    pauseOverlay.classList.add("show");
+    pauseBtn.textContent = "▶ 繼續";
+  }
+  function exitPause() {
+    paused = false;
+    pausePending = false;
+    settingsAutoPaused = false;
+    lastActionAt = clock;
+    pauseOverlay.classList.remove("show");
+    pauseBtn.textContent = "⏸ 暫停";
+    if (state === "playing") startBgm();
+  }
+  function togglePause() {
+    if (state !== "playing") return;
+    if (paused) { exitPause(); return; }
+    if (pausePending) {
+      pausePending = false;
+      pauseBtn.textContent = "⏸ 暫停";
+      return;
+    }
+    if (busy) {
+      pausePending = true;
+      pauseBtn.textContent = "⏸ 動畫後暫停";
+      return;
+    }
+    enterPause();
+  }
+  function checkPausePending() {
+    if (pausePending && state === "playing" && !busy && !paused) enterPause();
+  }
+  pauseBtn.addEventListener("click", function () {
+    initAudio();
+    togglePause();
+    this.blur();
+  });
+  pauseOverlay.addEventListener("click", function () {
+    initAudio();
+    if (paused) exitPause();
+  });
+
+  /* ============================================================
+     v3 設定面板（音量／音效／難度）＋存檔碼（比照麻將）
+     - 為什麼：玩家要自己調音量與難度，成績要能備份換裝置。
+     - 改成什麼：音量與音效即時生效並存檔；難度選了先記著，
+       紅字提醒重新開始才生效，本局不被打亂；存檔碼一串明碼可
+       複製貼上（混淆＋校驗碼，抄錯或改過會被拒絕），也可下載
+       .json，存／讀共用同一個資料夾記憶，匯入先看摘要再確認。
+     - 怎麼測：改難度後本局時間不變、重開才變；匯出碼改一字
+       匯入被擋；正確碼匯入先顯示摘要，再按一次才覆蓋。
+     ============================================================ */
+  function refreshDiffButtons() {
+    var btns = document.querySelectorAll("#diffBtns .diff-btn");
+    btns.forEach(function (b) {
+      b.classList.toggle("selected", b.getAttribute("data-diff") === selectedDifficulty);
+    });
+  }
+  function refreshSaveSummary() {
+    var el = document.getElementById("saveSummary");
+    if (!el) return;
+    el.innerHTML =
+      "目前難度：" + currentDifficulty +
+      (selectedDifficulty !== currentDifficulty ? "（已選 " + selectedDifficulty + "，重新開始後生效）" : "") + "<br>" +
+      "最高分　超簡單 " + SAVE.best["超簡單"] + "　簡單 " + SAVE.best["簡單"] +
+      "　普通 " + SAVE.best["普通"] + "　困難 " + SAVE.best["困難"] + "<br>" +
+      "累計星星 ★ " + SAVE.totalStars + "　·　遊玩局數 " + SAVE.gamesPlayed + "<br>" +
+      "⭐ 星塵幣 " + SAVE.coins + "　·　收藏 " + SAVE.owned.length + "／" + SHOP_ITEMS.length +
+      "　·　成就 " + SAVE.achievements.length + "／" + ACHIEVEMENTS.length;
+  }
+  function refreshSettingsUI() {
+    applyAudioSettings();
+    applyVibrateSettings();
+    applyShakeSettings();
+    refreshDiffButtons();
+    refreshSaveSummary();
+  }
+  function openSettings() {
+    initAudio();
+    if (state === "playing" && !paused && !pausePending) {
+      togglePause();
+      settingsAutoPaused = true;
+    }
+    refreshSettingsUI();
+    settingsPanel.classList.add("open");
+  }
+  function closeSettings() {
+    settingsPanel.classList.remove("open");
+    if (settingsAutoPaused && paused) exitPause();
+    else if (settingsAutoPaused && pausePending) {
+      pausePending = false;
+      pauseBtn.textContent = "⏸ 暫停";
+    }
+    settingsAutoPaused = false;
+  }
+  settingsBtn.addEventListener("click", function () { openSettings(); this.blur(); });
+  document.getElementById("setCloseBtn").addEventListener("click", function () { closeSettings(); this.blur(); });
+  settingsPanel.addEventListener("click", function (e) {
+    if (e.target === settingsPanel) closeSettings();
+  });
+  document.getElementById("volRange").addEventListener("input", function () {
+    volume = clampNum(this.value, 0, 100, 100);
+    SAVE.settings.volume = volume;
+    persistSave();
+    initAudio();
+    applyAudioSettings();
+  });
+  document.getElementById("sfxToggleBtn").addEventListener("click", function () { toggleSound(); this.blur(); });
+  document.getElementById("vibrateToggleBtn").addEventListener("click", function () {
+    vibrateOn = !vibrateOn;
+    SAVE.settings.vibrate = vibrateOn;
+    persistSave();
+    applyVibrateSettings();
+    if (vibrateOn) buzz(30);
+    this.blur();
+  });
+  document.getElementById("shakeToggleBtn").addEventListener("click", function () {
+    shakeOn = !shakeOn;
+    SAVE.settings.screenShake = shakeOn;
+    if (!shakeOn) shakeUntil = 0;
+    persistSave();
+    applyShakeSettings();
+    this.blur();
+  });
+  document.querySelectorAll("#diffBtns .diff-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      selectedDifficulty = b.getAttribute("data-diff");
+      SAVE.settings.difficulty = selectedDifficulty;
+      persistSave();
+      engCustom = false;
+      refreshDiffButtons();
+      refreshSaveSummary();
+      this.blur();
+    });
+  });
+
+  var SAVE_CODE_PREFIX = "LUCIGEM1.";
+  var SAVE_CODE_KEY = "LuciffarPlay|Gemstone|Starplate|路西法遊戲廳";
+  function saveCodeChecksum(bytes) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  function utf8ToBytes(str) {
+    var bin = unescape(encodeURIComponent(str)), out = [];
+    for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+    return out;
+  }
+  function bytesToUtf8(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 8192)
+      bin += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+    return decodeURIComponent(escape(bin));
+  }
+  function xorSaveBytes(bytes) {
+    var key = utf8ToBytes(SAVE_CODE_KEY);
+    return bytes.map(function (b, i) {
+      return b ^ key[i % key.length] ^ ((i * 137 + 61) & 0xff);
+    });
+  }
+  function bytesToB64Url(bytes) {
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 8192)
+      bin += String.fromCharCode.apply(null, bytes.slice(i, i + 8192));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64UrlToBytes(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), out = [];
+    for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i));
+    return out;
+  }
+  function encodeSaveCode(save, exportedAt) {
+    var payload = {
+      app: "luciffar-gemstone", kind: "save", v: 1,
+      exportedAt: exportedAt || Date.now(),
+      save: sanitizeSaveData(save)
+    };
+    var plain = utf8ToBytes(JSON.stringify(payload));
+    return SAVE_CODE_PREFIX + bytesToB64Url(xorSaveBytes(plain)) + "." + saveCodeChecksum(plain);
+  }
+  function decodeSaveCode(text) {
+    if (typeof text !== "string" || !text.replace(/\s+/g, ""))
+      return { ok: false, error: "還沒有存檔碼。先把存檔碼貼到上面格子裡，或按「選 .json 檔匯入」。" };
+    if (text.length > 100000)
+      return { ok: false, error: "這串內容太長了，不像是存檔碼，請確認貼的是完整的存檔碼。" };
+    var trimmed = text.replace(/^\s+|\s+$/g, "");
+    if (trimmed.charAt(0) === "{") {
+      var j = null;
+      try { j = JSON.parse(trimmed); } catch (e) {}
+      if (j && typeof j.code === "string") return decodeSaveCode(j.code);
+      return { ok: false, error: "這個 JSON 不是寶石星盤的存檔檔（裡面沒有存檔碼），無法匯入。" };
+    }
+    var s = text.replace(/\s+/g, "");
+    if (s.indexOf(SAVE_CODE_PREFIX) !== 0)
+      return { ok: false, error: "這不是寶石星盤的存檔碼（開頭不對），請確認有完整複製。" };
+    var body = s.slice(SAVE_CODE_PREFIX.length);
+    var dot = body.lastIndexOf(".");
+    if (dot < 1 || body.length - dot !== 9)
+      return { ok: false, error: "存檔碼格式不完整（尾巴的校驗碼不見了），請重新複製完整的存檔碼。" };
+    var plain;
+    try { plain = xorSaveBytes(b64UrlToBytes(body.slice(0, dot))); }
+    catch (e) { return { ok: false, error: "存檔碼損壞，解不開。請重新複製完整的存檔碼。" }; }
+    if (saveCodeChecksum(plain) !== body.slice(dot + 1).toLowerCase())
+      return { ok: false, error: "校驗碼不符：存檔碼可能複製不完整、抄錯字，或被改過，無法匯入。" };
+    var payload = null;
+    try { payload = JSON.parse(bytesToUtf8(plain)); } catch (e) {}
+    if (!payload || payload.app !== "luciffar-gemstone" || !payload.save ||
+        typeof payload.save !== "object" || Array.isArray(payload.save))
+      return { ok: false, error: "這串存檔碼不是本遊戲的存檔，無法匯入。" };
+    return { ok: true, save: sanitizeSaveData(payload.save), exportedAt: payload.exportedAt || null };
+  }
+  function saveSummaryText(save, exportedAt) {
+    var t = "最高分（超簡單 " + save.best["超簡單"] + "／簡單 " + save.best["簡單"] +
+      "／普通 " + save.best["普通"] + "／困難 " + save.best["困難"] + "）" +
+      "・累計星星 ★ " + save.totalStars + "・局數 " + save.gamesPlayed +
+      "・星塵幣 " + save.coins + "・收藏 " + save.owned.length + "件" +
+      "・成就 " + save.achievements.length + "個" +
+      "・難度 " + save.settings.difficulty;
+    if (exportedAt)
+      t += "・匯出於 " + new Date(exportedAt).toLocaleString("zh-TW", { hour12: false });
+    return t;
+  }
+  function applyImportedSave(save) {
+    SAVE = sanitizeSaveData(save);
+    persistSave();
+    selectedDifficulty = SAVE.settings.difficulty;
+    volume = SAVE.settings.volume;
+    soundOn = SAVE.settings.sfx;
+    vibrateOn = SAVE.settings.vibrate !== false;
+    shakeOn = SAVE.settings.screenShake !== false;
+    engCustom = false;
+    if (state !== "playing") {
+      currentDifficulty = selectedDifficulty;
+      cfg = Object.assign({}, DIFF_PRESETS[currentDifficulty]);
+      presetName = currentDifficulty;
+      timeLeft = cfg.time;
+      lastTickSecond = cfg.time;
+      updateHud();
+      updateIntro();
+    }
+    best = SAVE.best[currentDifficulty];
+    bestVal.textContent = best;
+    updateDiffBadge();
+    updateLegend();
+    ensureDaily();
+    applyEquipped();
+    refreshSettingsUI();
+  }
+  var pendingImport = null;
+  var pendingTimer = null;
+  function setSaveStatus(msg, kind) {
+    var el = document.getElementById("saveStatus");
+    el.textContent = msg;
+    el.className = kind || "";
+  }
+  function disarmImport() {
+    pendingImport = null;
+    if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+    var b = document.getElementById("importSaveBtn");
+    b.textContent = "📥 匯入存檔";
+    b.classList.remove("armed");
+  }
+  function fillExportCode() {
+    var exportedAt = Date.now();
+    var code = encodeSaveCode(SAVE, exportedAt);
+    document.getElementById("saveCodeText").value = code;
+    return { code: code, exportedAt: exportedAt };
+  }
+  document.getElementById("exportCodeBtn").addEventListener("click", function () {
+    disarmImport();
+    var ex = fillExportCode();
+    setSaveStatus("已產生匯出碼（" + saveSummaryText(SAVE, ex.exportedAt) +
+      "）。還沒保存完成：再按「複製存檔碼」貼到備忘錄，或下載 .json 自己留著。", "warn");
+    this.blur();
+  });
+  document.getElementById("copyCodeBtn").addEventListener("click", function () {
+    var box = document.getElementById("saveCodeText");
+    if (!box.value.replace(/\s+/g, "")) fillExportCode();
+    function copied() {
+      setSaveStatus("📋 已複製存檔碼，貼到備忘錄保存好。清除瀏覽資料會洗掉存檔，這串碼就是你的備份。", "ok");
+    }
+    function manual() {
+      box.focus();
+      box.select();
+      setSaveStatus("這個瀏覽器不讓自動複製，已幫你全選存檔碼，長按（或按 Ctrl+C）複製後貼到備忘錄保存。", "warn");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(copied, manual);
+    } else {
+      box.focus();
+      box.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      if (done) copied(); else manual();
+    }
+    this.blur();
+  });
+  var SAVE_PICKER_ID = "luciffar-gemstone-save";
+  var SAVE_FILE_TYPES = [{
+    description: "寶石星盤存檔",
+    accept: { "application/json": [".json"], "text/plain": [".txt"] }
+  }];
+  document.getElementById("downloadSaveBtn").addEventListener("click", function () {
+    disarmImport();
+    var ex = fillExportCode();
+    var file = JSON.stringify({
+      app: "luciffar-gemstone", kind: "save-code", v: 1,
+      exportedAt: ex.exportedAt, code: ex.code
+    }, null, 2);
+    var d = new Date(ex.exportedAt);
+    function pad(n) { return ("0" + n).slice(-2); }
+    var name = "luciffar-gemstone-save-" + d.getFullYear() + pad(d.getMonth() + 1) +
+      pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+    function fallbackDownload() {
+      try {
+        var url = URL.createObjectURL(new Blob([file], { type: "application/json" }));
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setSaveStatus("⬇ 已下載 " + name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
+          "）。請確認檔案真的有存好，這就是你的手動備份；換手機或清完資料後選這個檔案匯入。", "ok");
+      } catch (e) {
+        setSaveStatus("這個瀏覽器不支援下載檔案，請改按「複製存檔碼」保存上面的存檔碼。", "warn");
+      }
+    }
+    if (typeof window !== "undefined" && window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        id: SAVE_PICKER_ID, suggestedName: name, types: SAVE_FILE_TYPES
+      }).then(function (handle) {
+        return handle.createWritable().then(function (writable) {
+          return writable.write(file).then(function () { return writable.close(); });
+        }).then(function () {
+          setSaveStatus("💾 已存好 " + handle.name + "（" + saveSummaryText(SAVE, ex.exportedAt) +
+            "），就在你選的資料夾裡。下次存檔和「選 .json 檔匯入」都會自動開在同一個資料夾。", "ok");
+        });
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") {
+          setSaveStatus("已取消存檔，沒有寫入檔案。要備份再按一次「下載 .json」選資料夾保存。", "warn");
+        } else {
+          fallbackDownload();
+        }
+      });
+    } else {
+      fallbackDownload();
+    }
+    this.blur();
+  });
+  function tryImport() {
+    var raw = document.getElementById("saveCodeText").value;
+    var res = decodeSaveCode(raw);
+    if (!res.ok) {
+      disarmImport();
+      setSaveStatus("❌ " + res.error, "err");
+      return;
+    }
+    if (pendingImport && pendingImport.raw === raw) {
+      var summary = saveSummaryText(res.save, res.exportedAt);
+      disarmImport();
+      applyImportedSave(res.save);
+      setSaveStatus("✅ 匯入成功！" + summary + "。", "ok");
+      return;
+    }
+    pendingImport = { raw: raw };
+    var b = document.getElementById("importSaveBtn");
+    b.textContent = "確定匯入？會覆蓋目前進度";
+    b.classList.add("armed");
+    setSaveStatus("讀到存檔：" + saveSummaryText(res.save, res.exportedAt) +
+      "。再按一次「確定匯入」就會覆蓋這台裝置目前的最高分、星星與設定。", "warn");
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(function () {
+      disarmImport();
+      setSaveStatus("已取消匯入，目前進度沒有被更動。", "");
+    }, 15000);
+  }
+  document.getElementById("importSaveBtn").addEventListener("click", function () {
+    tryImport();
+    this.blur();
+  });
+  document.getElementById("saveCodeText").addEventListener("input", function () {
+    if (pendingImport) disarmImport();
+  });
+  function handleImportFile(f) {
+    function onText(text) {
+      var res = decodeSaveCode(text);
+      if (!res.ok) {
+        disarmImport();
+        setSaveStatus("❌ 檔案「" + f.name + "」：" + res.error, "err");
+        return;
+      }
+      var code = text.replace(/\s+/g, "");
+      if (code.charAt(0) === "{") {
+        try { code = JSON.parse(text).code; } catch (err) {}
+      }
+      document.getElementById("saveCodeText").value = code;
+      disarmImport();
+      tryImport();
+    }
+    if (f.text) {
+      f.text().then(onText, function () {
+        setSaveStatus("❌ 檔案讀取失敗，請換個方式：把存檔碼貼到上面格子匯入。", "err");
+      });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function () { onText(String(reader.result || "")); };
+      reader.onerror = function () {
+        setSaveStatus("❌ 檔案讀取失敗，請換個方式：把存檔碼貼到上面格子匯入。", "err");
+      };
+      reader.readAsText(f);
+    }
+  }
+  document.getElementById("importFileBtn").addEventListener("click", function () {
+    if (typeof window !== "undefined" && window.showOpenFilePicker) {
+      window.showOpenFilePicker({
+        id: SAVE_PICKER_ID, multiple: false, types: SAVE_FILE_TYPES
+      }).then(function (handles) {
+        if (handles && handles[0])
+          return handles[0].getFile().then(handleImportFile);
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        document.getElementById("importFileInput").click();
+      });
+    } else {
+      document.getElementById("importFileInput").click();
+    }
+    this.blur();
+  });
+  document.getElementById("importFileInput").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (f) handleImportFile(f);
+  });
+
+  /* ============================================================
+     v4 商城／成就 邏輯（v7 起抽卡下架）
+     - 為什麼：給玩家長期目標——賺星塵幣、存天價、亮圖鑑。
+     - 改成什麼：結算分數換幣套難度倍率（照麻將）、每日任務上限
+       150、商城外觀天價、成就一次性送幣；
+       全部進自動存檔與存檔碼，舊 v3 存檔碼缺欄位自動補預設。
+     - 怎麼測：結算明細數字對；錢不夠買不了；成就只送一次；
+       匯出碼匯入後幣／收藏／成就都在。
+     ============================================================ */
+  var v4AutoPaused = false;
+  var shopCat = "entry";
+  var armedBuyId = null;
+  var armedBuyTimer = null;
+  var toastQueue = [];
+  var toastShowing = false;
+  var girlLineUntil = 0;
+  var lastIdleLineAt = 0;
+  var gameShuffles = 0;
+  var settledThisGame = false;
+
+  function todayStr() {
+    var d = new Date();
+    function pad(n) { return ("0" + n).slice(-2); }
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function ensureDaily() {
+    if (!SAVE.daily || SAVE.daily.date !== todayStr()) {
+      SAVE.daily = { date: todayStr(), progress: {}, claimed: {}, allClaimed: false };
+      persistSave();
+    }
+    return SAVE.daily;
+  }
+  function updateWalletUI() {
+    var text = "⭐ 星塵幣 " + SAVE.coins;
+    var badge = document.getElementById("walletBadge");
+    if (badge) badge.textContent = text;
+    var w = document.getElementById("v4Wallet");
+    if (w) w.textContent = text;
+  }
+  function addCoins(n) {
+    SAVE.coins = Math.max(0, SAVE.coins + Math.floor(n));
+    persistSave();
+    updateWalletUI();
+  }
+  function showToast(msg) {
+    toastQueue.push(msg);
+    if (!toastShowing) nextToast();
+  }
+  function nextToast() {
+    var box = document.getElementById("toastBox");
+    if (!box || !toastQueue.length) { toastShowing = false; return; }
+    toastShowing = true;
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = toastQueue.shift();
+    box.appendChild(el);
+    setTimeout(function () {
+      el.remove();
+      nextToast();
+    }, 2600);
+  }
+  function settlementCoins(finalScore, diffName) {
+    var base = Math.floor(finalScore / 100);
+    var mult = COIN_MULT[diffName] || 1;
+    return { base: base, mult: mult, coins: Math.floor(base * mult) };
+  }
+  function dailyEvent(taskId) {
+    var daily = ensureDaily();
+    var task = null;
+    DAILY_TASKS.forEach(function (t) { if (t.id === taskId) task = t; });
+    if (!task) return;
+    daily.progress[taskId] = Math.min(task.target, (daily.progress[taskId] || 0) + 1);
+    if (daily.progress[taskId] >= task.target && !daily.claimed[taskId]) {
+      daily.claimed[taskId] = true;
+      addCoins(task.reward);
+      showToast("📅 每日任務完成：" + task.name + "　+" + task.reward + " 星塵幣");
+    }
+    var allDone = DAILY_TASKS.every(function (t) { return daily.claimed[t.id]; });
+    if (allDone && !daily.allClaimed) {
+      daily.allClaimed = true;
+      addCoins(20);
+      showToast("📅 每日任務全完成！　+20 星塵幣");
+    }
+    persistSave();
+  }
+  function buildMetrics() {
+    var st = SAVE.stats;
+    var bestScore = 0;
+    DIFF_NAMES.forEach(function (n) { if (SAVE.best[n] > bestScore) bestScore = SAVE.best[n]; });
+    return {
+      maxChain: st.maxChain, lineMade: st.lineMade, bombMade: st.bombMade,
+      rainbowMade: st.rainbowMade, doubleRainbow: st.doubleRainbow,
+      scoreBest: bestScore, star3Games: st.star3Games,
+      totalCleared: st.totalCleared, gamesPlayed: SAVE.gamesPlayed,
+      normalStar3: st.normalStar3, hardStar3: st.hardStar3,
+      pauses: st.pauses, maxShuffleGame: st.maxShuffleGame, hintUsed: st.hintUsed,
+      ownedCount: SAVE.owned.length, coins: SAVE.coins
+    };
+  }
+  function checkAchievements() {
+    var metrics = buildMetrics();
+    var changed = false;
+    ACHIEVEMENTS.forEach(function (ach) {
+      if (SAVE.achievements.indexOf(ach.id) >= 0) return;
+      if ((metrics[ach.metric] || 0) >= ach.target) {
+        SAVE.achievements.push(ach.id);
+        SAVE.coins += ach.reward;
+        changed = true;
+        showToast("🏆 成就解鎖：" + ach.name + "　+" + ach.reward + " 星塵幣");
+        engLog("成就解鎖 " + ach.name + " +" + ach.reward);
+      }
+    });
+    if (changed) {
+      persistSave();
+      updateWalletUI();
+    }
+  }
+  function isOwned(id) { return SAVE.owned.indexOf(id) >= 0; }
+  function isEquipped(item) {
+    if (item.cat === "entry") return SAVE.equipped.entry.indexOf(item.id) >= 0;
+    return SAVE.equipped[item.cat] === item.id;
+  }
+  // v8 卸除：為什麼：v7 以前只有入門小物能卸下，其他七類裝上回不去
+  // 原本樣子。卸下只把欄位還原成 DEFAULT_EQUIP，擁有/幣都不動，可再裝。
+  function unequipItem(id) {
+    var item = ITEM_BY_ID[id];
+    if (!item) return { ok: false, msg: "找不到這件商品" };
+    if (item.cat === "entry") {
+      var idx = SAVE.equipped.entry.indexOf(id);
+      if (idx >= 0) SAVE.equipped.entry.splice(idx, 1);
+    } else {
+      SAVE.equipped[item.cat] = DEFAULT_EQUIP[item.cat];
+    }
+    persistSave();
+    applyEquipped();
+    return { ok: true, msg: "已卸下：" + item.name + "（恢復預設）" };
+  }
+  function resetEquipped() {
+    SAVE.equipped = { entry: [], skin: DEFAULT_EQUIP.skin, frame: DEFAULT_EQUIP.frame,
+      effect: DEFAULT_EQUIP.effect, girl: DEFAULT_EQUIP.girl, title: DEFAULT_EQUIP.title,
+      bgm: DEFAULT_EQUIP.bgm, dialogue: DEFAULT_EQUIP.dialogue };
+    persistSave();
+    applyEquipped();
+    return { ok: true, msg: "已全部恢復預設（購買的物品都還在，可隨時再裝備）" };
+  }
+  function equipItem(id) {
+    var item = ITEM_BY_ID[id];
+    if (!item || !isOwned(id)) return { ok: false, msg: "還沒擁有這件商品" };
+    // 已裝備再點一次＝卸下恢復預設（入門小物原本就是切換）
+    if (isEquipped(item)) return unequipItem(id);
+    if (item.cat === "entry") SAVE.equipped.entry.push(id);
+    else SAVE.equipped[item.cat] = id;
+    persistSave();
+    applyEquipped();
+    return { ok: true, msg: "已裝備：" + item.name };
+  }
+  function buyItem(id) {
+    var item = ITEM_BY_ID[id];
+    if (!item) return { ok: false, msg: "找不到這件商品" };
+    if (isOwned(id)) return equipItem(id);
+    if (SAVE.coins < item.price)
+      return { ok: false, msg: "星塵幣不夠：需要 " + item.price + "，你有 " + SAVE.coins + "。打幾局結算換幣、做每日任務再來！" };
+    SAVE.coins -= item.price;
+    SAVE.owned.push(id);
+    persistSave();
+    updateWalletUI();
+    equipItem(id);
+    checkAchievements();
+    engLog("購買 " + item.name + " -" + item.price);
+    return { ok: true, msg: "買到了：" + item.name + "（已自動裝備）" };
+  }
+  function gemDef(type) {
+    var base = GEMS[type];
+    var palette = SKIN_PALETTES[SAVE.equipped.skin];
+    if (!palette || !palette[type]) return base;
+    return { name: base.name, shape: base.shape, main: palette[type][0], light: palette[type][1], dark: palette[type][2] };
+  }
+  function effectColor(fallback) {
+    var pal = EFFECT_PALETTES[SAVE.equipped.effect];
+    if (!pal) return fallback;
+    return pal[Math.floor(Math.random() * pal.length)];
+  }
+  function currentGirl() {
+    return GIRLS[SAVE.equipped.girl] || GIRLS.girl_momei;
+  }
+  function girlSay(kind) {
+    var girl = currentGirl();
+    var lines = (girl[kind] || girl.idle).slice();
+    var pack = DIALOGUE_PACKS[SAVE.equipped.dialogue];
+    if (pack && pack[kind]) lines = lines.concat(pack[kind]);
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    var el = document.getElementById("girlLine");
+    if (el) el.textContent = line;
+    girlLineUntil = clock + 5000;
+  }
+  function drawGirl() {
+    var cv = document.getElementById("girlCanvas");
+    if (!cv || !cv.getContext) return;
+    var g = cv.getContext("2d");
+    var girl = currentGirl();
+    g.clearRect(0, 0, 112, 112);
+    // 頭髮（後層）
+    g.fillStyle = girl.hairDark;
+    g.beginPath(); g.ellipse(56, 52, 34, 40, 0, 0, Math.PI * 2); g.fill();
+    // 身體／洋裝
+    g.fillStyle = girl.dress;
+    g.beginPath();
+    g.moveTo(56, 66); g.lineTo(82, 110); g.lineTo(30, 110); g.closePath(); g.fill();
+    g.fillStyle = "#f5c542";
+    g.beginPath(); g.arc(56, 80, 5, 0, Math.PI * 2); g.fill();
+    // 臉
+    g.fillStyle = "#ffe3d0";
+    g.beginPath(); g.ellipse(56, 48, 24, 26, 0, 0, Math.PI * 2); g.fill();
+    // 瀏海
+    g.fillStyle = girl.hair;
+    g.beginPath(); g.ellipse(56, 32, 26, 16, 0, Math.PI, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(34, 48, 8, 20, .2, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(78, 48, 8, 20, -.2, 0, Math.PI * 2); g.fill();
+    // 眼睛
+    g.fillStyle = girl.eye;
+    g.beginPath(); g.ellipse(47, 52, 3.4, 5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(65, 52, 3.4, 5, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#fff";
+    g.beginPath(); g.arc(48, 50, 1.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(66, 50, 1.4, 0, Math.PI * 2); g.fill();
+    // 腮紅＋嘴
+    g.fillStyle = "rgba(244,114,182,.55)";
+    g.beginPath(); g.ellipse(40, 60, 5, 3, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(72, 60, 5, 3, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#be185d"; g.lineWidth = 2;
+    g.beginPath(); g.arc(56, 60, 4, .15 * Math.PI, .85 * Math.PI); g.stroke();
+    // 星塵髮夾（入門小物裝備時）
+    if (SAVE.equipped.entry.indexOf("entry_hairpin") >= 0) {
+      g.fillStyle = "#f5c542";
+      g.beginPath();
+      for (var s = 0; s < 10; s++) {
+        var a = -Math.PI / 2 + s * Math.PI / 5;
+        var rr = s % 2 === 0 ? 9 : 4;
+        var px = 80 + Math.cos(a) * rr, py = 26 + Math.sin(a) * rr;
+        if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+  }
+  function applyEquipped() {
+    var theme = FRAME_THEMES[SAVE.equipped.frame] || FRAME_THEMES.frame_default;
+    canvas.style.borderColor = theme.border;
+    canvas.style.boxShadow = "0 0 0 4px rgba(10,14,34,.9), 0 0 34px " + theme.glow + ", inset 0 0 40px rgba(0,0,0,.6)";
+    var nameEl = document.getElementById("girlName");
+    if (nameEl) nameEl.textContent = currentGirl().name;
+    drawGirl();
+    updateWalletUI();
+  }
+  function equippedTitleName() {
+    var item = ITEM_BY_ID[SAVE.equipped.title];
+    return item ? item.name.replace("稱號・", "") : "";
+  }
+
+  /* ---------- v4 面板 UI ---------- */
+  var v4Panel = document.getElementById("v4Panel");
+  function setV4Status(id, msg, kind) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "v4-status " + (kind || "");
+  }
+  function openV4(tab) {
+    initAudio();
+    ensureDaily();
+    if (state === "playing" && !paused && !pausePending) {
+      togglePause();
+      v4AutoPaused = true;
+    }
+    switchV4Tab(tab || "shop");
+    v4Panel.classList.add("open");
+  }
+  function closeV4() {
+    v4Panel.classList.remove("open");
+    disarmBuy();
+    if (v4AutoPaused && paused) exitPause();
+    else if (v4AutoPaused && pausePending) {
+      pausePending = false;
+      pauseBtn.textContent = "⏸ 暫停";
+    }
+    v4AutoPaused = false;
+  }
+  function switchV4Tab(tab) {
+    document.querySelectorAll(".v4-tab").forEach(function (b) {
+      b.classList.toggle("selected", b.getAttribute("data-tab") === tab);
+    });
+    document.getElementById("v4Shop").hidden = tab !== "shop";
+    document.getElementById("v4Ach").hidden = tab !== "ach";
+    document.getElementById("v4Title").textContent =
+      tab === "ach" ? "🏆 成就" : "🛒 商城";
+    updateWalletUI();
+    if (tab === "shop") renderShop();
+    if (tab === "ach") renderAchievements();
+  }
+  function disarmBuy() {
+    armedBuyId = null;
+    if (armedBuyTimer) { clearTimeout(armedBuyTimer); armedBuyTimer = null; }
+  }
+  var DEFAULT_NAMES = { skin: "預設寶石", frame: "預設邊框", effect: "預設特效",
+    girl: "星野小莓", title: "無稱號", bgm: "預設音樂", dialogue: "預設台詞" };
+  function equippedSummary() {
+    var parts = [];
+    ["skin", "frame", "effect", "girl", "title", "bgm", "dialogue"].forEach(function (slot) {
+      var it = ITEM_BY_ID[SAVE.equipped[slot]];
+      parts.push(CAT_NAMES[slot].replace(/^[^ ]+ /, "") + "：" + (it ? it.name : DEFAULT_NAMES[slot] + "（預設）"));
+    });
+    var entryNames = SAVE.equipped.entry.map(function (id) {
+      return ITEM_BY_ID[id] ? ITEM_BY_ID[id].name : id;
+    });
+    parts.push("入門小物：" + (entryNames.length ? entryNames.join("、") : "無（預設）"));
+    return "已裝備　" + parts.join("　");
+  }
+  function renderShop() {
+    updateWalletUI();
+    var eqInfo = document.getElementById("equippedInfo");
+    if (eqInfo) eqInfo.textContent = equippedSummary();
+    var pct = Math.round(SAVE.owned.length / SHOP_ITEMS.length * 100);
+    document.getElementById("collectInfo").textContent =
+      "　收集進度 " + SAVE.owned.length + "／" + SHOP_ITEMS.length + "（" + pct + "%）";
+    var catBox = document.getElementById("catBtns");
+    catBox.innerHTML = "";
+    Object.keys(CAT_NAMES).forEach(function (cat) {
+      var b = document.createElement("button");
+      b.className = "cat-btn" + (cat === shopCat ? " selected" : "");
+      b.textContent = CAT_NAMES[cat];
+      b.addEventListener("click", function () {
+        shopCat = cat;
+        disarmBuy();
+        renderShop();
+        this.blur();
+      });
+      catBox.appendChild(b);
+    });
+    var grid = document.getElementById("shopGrid");
+    grid.innerHTML = "";
+    SHOP_ITEMS.filter(function (it) { return it.cat === shopCat; }).forEach(function (item) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      var owned = isOwned(item.id);
+      var equipped = owned && isEquipped(item);
+      card.innerHTML =
+        '<div class="icon">' + item.icon + "</div>" +
+        '<div class="name">' + item.name + "</div>" +
+        '<div><span class="rarity ' + item.rarity + '">' + item.rarity + "</span>" +
+        (item.limited ? ' <span class="limited-tag">⏰ ' + item.limited + "</span>" : "") + "</div>" +
+        '<div class="desc">' + item.desc + "</div>";
+      var btn = document.createElement("button");
+      btn.className = "item-btn" + (equipped ? " equipped" : "") + (armedBuyId === item.id ? " armed" : "");
+      btn.textContent = equipped
+        ? (item.cat === "entry" ? "裝備中（點一下卸下）" : "卸下（恢復預設）")
+        : owned ? "裝備"
+        : armedBuyId === item.id ? "確定購買？ " + item.price + " ⭐"
+        : "購買 " + item.price + " ⭐";
+      btn.addEventListener("click", function () {
+        initAudio();
+        if (!owned && armedBuyId !== item.id) {
+          if (SAVE.coins < item.price) {
+            setV4Status("shopStatus", buyItem(item.id).msg, "err");
+            return;
+          }
+          armedBuyId = item.id;
+          clearTimeout(armedBuyTimer);
+          armedBuyTimer = setTimeout(function () { disarmBuy(); renderShop(); }, 6000);
+          setV4Status("shopStatus", "再按一次確定購買「" + item.name + "」（" + item.price + " 星塵幣）", "warn");
+          renderShop();
+          return;
+        }
+        disarmBuy();
+        var res = buyItem(item.id);
+        setV4Status("shopStatus", res.msg, res.ok ? "ok" : "err");
+        if (res.ok) sfx.create();
+        renderShop();
+        this.blur();
+      });
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+  function renderAchievements() {
+    ensureDaily();
+    var daily = SAVE.daily;
+    var list = document.getElementById("dailyList");
+    list.innerHTML = "";
+    DAILY_TASKS.forEach(function (task) {
+      var prog = Math.min(task.target, daily.progress[task.id] || 0);
+      var done = !!daily.claimed[task.id];
+      var row = document.createElement("div");
+      row.className = "daily-row" + (done ? " done" : "");
+      row.innerHTML = "<span>" + (done ? "✅ " : "⬜ ") + task.name + "（" + prog + "／" + task.target + "）</span>" +
+        "<span>+" + task.reward + " ⭐" + (done ? " 已領" : "") + "</span>";
+      list.appendChild(row);
+    });
+    var allRow = document.createElement("div");
+    allRow.className = "daily-row" + (daily.allClaimed ? " done" : "");
+    allRow.innerHTML = "<span>" + (daily.allClaimed ? "✅ " : "⬜ ") + "全完成獎勵</span>" +
+      "<span>+20 ⭐" + (daily.allClaimed ? " 已領" : "") + "</span>";
+    list.appendChild(allRow);
+    var metrics = buildMetrics();
+    document.getElementById("achCount").textContent =
+      "（" + SAVE.achievements.length + "／" + ACHIEVEMENTS.length + "）";
+    var grid = document.getElementById("achGrid");
+    grid.innerHTML = "";
+    ACHIEVEMENTS.forEach(function (ach) {
+      var unlocked = SAVE.achievements.indexOf(ach.id) >= 0;
+      var card = document.createElement("div");
+      card.className = "ach-card" + (unlocked ? "" : " locked");
+      var prog = Math.min(ach.target, metrics[ach.metric] || 0);
+      card.innerHTML =
+        '<div class="name">' + (unlocked ? "🏆 " : "？ ") + (unlocked || !ach.hidden ? ach.name : "？？？") + "</div>" +
+        '<div class="desc">' + (unlocked || !ach.hidden ? ach.desc : "隱藏成就，達成後揭曉") + "</div>" +
+        '<div class="prog">' + prog.toLocaleString() + "／" + ach.target.toLocaleString() +
+        "　獎勵 " + ach.reward + " ⭐" + (unlocked ? "（已領）" : "") + "</div>";
+      grid.appendChild(card);
+    });
+    var atlas = document.getElementById("gemAtlas");
+    atlas.innerHTML = "";
+    GEMS.forEach(function (gem, idx) {
+      var count = SAVE.stats.gemCounts[idx] || 0;
+      var lit = count >= 100;
+      var cell = document.createElement("div");
+      cell.className = "gem-cell" + (lit ? "" : " locked");
+      cell.innerHTML = '<div class="dot" style="color:' + gemDef(idx).main + '">' +
+        (lit ? "💎" : "？") + "</div>" + gem.name + "<br>消除 " + count.toLocaleString() + " 顆";
+      atlas.appendChild(cell);
+    });
+  }
+  document.getElementById("shopBtn").addEventListener("click", function () { openV4("shop"); this.blur(); });
+  document.getElementById("achBtn").addEventListener("click", function () { openV4("ach"); this.blur(); });
+  document.getElementById("v4CloseBtn").addEventListener("click", function () { closeV4(); this.blur(); });
+  document.getElementById("resetEquipBtn").addEventListener("click", function () {
+    var res = resetEquipped();
+    setV4Status("shopStatus", res.msg, "ok");
+    renderShop();
+    this.blur();
+  });
+  v4Panel.addEventListener("click", function (e) { if (e.target === v4Panel) closeV4(); });
+  document.querySelectorAll(".v4-tab").forEach(function (b) {
+    b.addEventListener("click", function () { switchV4Tab(b.getAttribute("data-tab")); this.blur(); });
   });
 
   /* ---------- rendering ---------- */
@@ -1039,7 +2773,7 @@
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, rad, i * Math.PI / 3 + clock / 900, (i + 1) * Math.PI / 3 + clock / 900);
         ctx.closePath();
-        ctx.fillStyle = GEMS[i].main;
+        ctx.fillStyle = gemDef(i).main;
         ctx.fill();
       }
       ctx.shadowBlur = 0;
@@ -1065,7 +2799,7 @@
       return;
     }
 
-    var def = GEMS[g.type];
+    var def = gemDef(g.type);
     ctx.shadowColor = def.main;
     ctx.shadowBlur = cell * .22;
     shapePath(def.shape, rad);
@@ -1156,15 +2890,38 @@
     if (!size) return;
     var dpr = canvas.width / size;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (shakeOn && clock < shakeUntil) {
+      var sh = shakeMag * (shakeUntil - clock) / 400;
+      ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
+    }
     var cell = size / N;
 
     // background
+    var theme = FRAME_THEMES[SAVE.equipped.frame] || FRAME_THEMES.frame_default;
     var bg = ctx.createRadialGradient(size / 2, size / 2, size * .1, size / 2, size / 2, size * .75);
-    bg.addColorStop(0, "#16224d");
-    bg.addColorStop(.6, "#0b1230");
-    bg.addColorStop(1, "#05081a");
+    bg.addColorStop(0, theme.bg[0]);
+    bg.addColorStop(.6, theme.bg[1]);
+    bg.addColorStop(1, theme.bg[2]);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, size, size);
+    if (SAVE.equipped.entry.indexOf("entry_mat") >= 0) {
+      ctx.fillStyle = "rgba(249,168,212,.13)";
+      ctx.fillRect(0, 0, size, size);
+    }
+    if (theme.petals) {
+      ctx.fillStyle = "rgba(249,168,212,.75)";
+      for (var pi = 0; pi < 26; pi++) {
+        var px = ((pi * 137.5 + clock / 28) % size);
+        var py = ((pi * 89.3 + clock / 17) % size);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(clock / 600 + pi);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 6, 3.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
 
     // stars
     stars.forEach(function (st) {
@@ -1250,10 +3007,10 @@
     }
 
     // beams
-    beams = beams.filter(function (bm) { return clock - bm.start < 360; });
+    beams = beams.filter(function (bm) { return clock - bm.start < 520; });
     beams.forEach(function (bm) {
-      var t = (clock - bm.start) / 360;
-      var alpha = (1 - t) * .85;
+      var t = (clock - bm.start) / 520;
+      var alpha = (1 - t) * .95;
       var grad;
       if (bm.dir === "row") {
         grad = ctx.createLinearGradient(0, bm.index * cell, 0, (bm.index + 1) * cell);
@@ -1272,14 +3029,67 @@
       }
     });
 
+    beams.forEach(function (bm) {
+      var t2 = (clock - bm.start) / 520;
+      ctx.save();
+      ctx.globalAlpha = (1 - t2);
+      ctx.strokeStyle = "#fff7d6";
+      ctx.lineWidth = cell * .22 * (1 - t2 * .5);
+      ctx.shadowColor = "#f5c542"; ctx.shadowBlur = cell * .5;
+      ctx.beginPath();
+      if (bm.dir === "row") { ctx.moveTo(0, (bm.index + .5) * cell); ctx.lineTo(size, (bm.index + .5) * cell); }
+      else { ctx.moveTo((bm.index + .5) * cell, 0); ctx.lineTo((bm.index + .5) * cell, size); }
+      ctx.stroke();
+      ctx.restore();
+    });
+    // shockwave rings
+    rings = rings.filter(function (rg) { return rg.life < rg.max; });
+    rings.forEach(function (rg) {
+      var rt = rg.life / rg.max;
+      ctx.save();
+      ctx.globalAlpha = (1 - rt) * .8;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = Math.max(2, cell * .09 * (1 - rt));
+      ctx.beginPath();
+      ctx.arc(rg.x * cell, rg.y * cell, rg.maxR * cell * (0.25 + rt * .95), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+    // rainbow flash
+    if (clock < flashUntil) {
+      ctx.save();
+      ctx.globalAlpha = (flashUntil - clock) / 420 * .55;
+      ctx.fillStyle = "#fff7d6";
+      ctx.fillRect(-20, -20, size + 40, size + 40);
+      ctx.restore();
+    }
     // particles
     particles.forEach(function (p) {
       var a = 1 - p.life / p.max;
       ctx.globalAlpha = Math.max(0, a);
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x * cell, p.y * cell, p.size * cell * (0.5 + a * .5), 0, Math.PI * 2);
-      ctx.fill();
+      if (p.petal) {
+        ctx.save();
+        ctx.translate(p.x * cell, p.y * cell);
+        ctx.rotate(p.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size * cell * 1.5, p.size * cell * .8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (p.shard) {
+        ctx.save();
+        ctx.translate(p.x * cell, p.y * cell);
+        ctx.rotate(p.rot);
+        var ss = p.size * cell * (0.6 + a * .7);
+        ctx.beginPath();
+        ctx.moveTo(0, -ss); ctx.lineTo(ss * .7, ss); ctx.lineTo(-ss * .7, ss);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x * cell, p.y * cell, p.size * cell * (0.5 + a * .5), 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
     ctx.globalAlpha = 1;
 
@@ -1321,8 +3131,9 @@
       }
     }
     // particles & floaters
+    rings.forEach(function (rg) { rg.life += dt; });
     particles = particles.filter(function (p) {
-      p.life += dt;
+      p.life += dt; p.rot += p.vr * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.vy += 5.5 * dt;
       return p.life < p.max;
@@ -1332,8 +3143,12 @@
       return f.life < f.max;
     });
 
+    if (clock > girlLineUntil && clock - lastIdleLineAt > 9000) {
+      lastIdleLineAt = clock;
+      girlSay("idle");
+    }
     // timer
-    if (state === "playing") {
+    if (state === "playing" && !paused) {
       timeLeft -= dt;
       var sec = Math.ceil(timeLeft);
       if (sec !== lastTickSecond) {
@@ -1345,10 +3160,10 @@
         if (!busy) gameOver();
       }
       // idle hint
-      if (!busy && clock - lastActionAt > 6000 && (!hintCells || clock >= hintUntil)) {
+      if (!busy && clock - lastActionAt > cfg.hintDelay * 1000 && (!hintCells || clock >= hintUntil)) {
         var mv = findMove();
         if (mv) { hintCells = mv; hintUntil = clock + 1600; }
-        lastActionAt = clock - 4000; // re-hint every ~2s after first
+        lastActionAt = clock - Math.max(0, cfg.hintDelay * 1000 - 2500);
       }
       updateHud();
     }
@@ -1361,20 +3176,317 @@
     var g0 = board[r0][c0];
     g0.y = g0.r; g0.x = g0.c;
   }
+  bestVal.textContent = best;
+  updateDiffBadge();
+  updateLegend();
+  updateIntro();
+  refreshSettingsUI();
+  ensureDaily();
+  applyEquipped();
+  updateWalletUI();
   updateHud();
   requestAnimationFrame(frame);
 
+  /* ---------- engineering mode (Ctrl+Shift+E, password gate) ---------- */
+  var engVerified = false;
+  var ENG_SALT = "bHVjaWZmYXItZ2Vtc3RvbmUtZW5n";
+  var ENG_HASH = "mcISXcb7yTw8uuISIWU0O1qc68njRhZv1LHMS3WpJMQ=";
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var bin = "";
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function verifyPassword(pw) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(false);
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]).then(function (km) {
+      return crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: b64ToBytes(ENG_SALT), iterations: 100000 },
+        km, 256);
+    }).then(function (bits) {
+      return bytesToB64(new Uint8Array(bits)) === ENG_HASH;
+    }).catch(function () { return false; });
+  }
+
+  var engPanel = document.createElement("div");
+  engPanel.id = "engPanel";
+  engPanel.innerHTML =
+    '<div id="engHead"><span>工程模式 v8</span><span>' +
+    '<button id="engMin">－</button> <button id="engClose">✕</button></span></div>' +
+    '<div id="engBody">' +
+    '<div class="engBtns" id="engPresets"></div>' +
+    '<div id="engSliders"></div>' +
+    '<div class="engBtns">' +
+    '<button class="engBtn" id="engCopy">複製設定</button>' +
+    '<button class="engBtn" id="engReset">恢復預設（簡單）</button></div>' +
+    '<div class="engBtns">' +
+    '<button class="engBtn" id="engAddTime">+30 秒</button>' +
+    '<button class="engBtn" id="engRainbow">生彩虹寶石</button>' +
+    '<button class="engBtn" id="engEnd">立即結算</button></div>' +
+    '<div class="engBtns">' +
+    '<button class="engBtn" id="engAddCoins">＋1,000,000 星塵幣</button></div>' +
+    '<textarea id="engLog" readonly></textarea>' +
+    '<div class="engBtns">' +
+    '<button class="engBtn" id="engLogCopy">複製 log</button>' +
+    '<button class="engBtn" id="engLogClear">清除 log</button></div>' +
+    '<div style="color:#9fb4e8">寶石種類對新補位的寶石即時生效；時間滑桿會直接改目前剩餘時間。調好按「複製設定」貼給奶茶。</div>' +
+    '</div>';
+  document.body.appendChild(engPanel);
+
+  var pwGate = document.createElement("div");
+  pwGate.id = "pwGate";
+  pwGate.innerHTML = '<div class="pwBox"><div style="color:#f5c542;font-weight:800;margin-bottom:10px">工程模式密碼</div>' +
+    '<input id="pwInput" type="password" inputmode="numeric" autocomplete="off"><br><br>' +
+    '<button class="engBtn" id="pwOk">確認</button> <button class="engBtn" id="pwCancel">取消</button>' +
+    '<div id="pwMsg" style="color:#ff5d6c;margin-top:8px;min-height:18px"></div></div>';
+  document.body.appendChild(pwGate);
+
+  var engLogEl = engPanel.querySelector("#engLog");
+  function engLog(msg) {
+    if (!engLogEl) return;
+    var now = new Date();
+    var ts = now.toTimeString().slice(0, 8);
+    engLogEl.value += "[" + ts + "] " + msg + "\n";
+    engLogEl.scrollTop = engLogEl.scrollHeight;
+  }
+
+  var SLIDERS = [
+    { k: "chainBias", label: "連環爆炸機率 %", min: 0, max: 90, step: 1 },
+    { k: "time", label: "遊戲時間（秒）", min: 60, max: 180, step: 5 },
+    { k: "types", label: "寶石種類", min: 4, max: 6, step: 1 },
+    { k: "chainTime", label: "連鎖加時間（秒）", min: 0, max: 5, step: 1 },
+    { k: "specialRate", label: "特殊寶石出現率 %", min: 0, max: 20, step: 1 },
+    { k: "scoreMult", label: "分數倍率", min: 0.5, max: 3, step: 0.5 },
+    { k: "hintDelay", label: "提示延遲（秒）", min: 2, max: 15, step: 1 },
+    { k: "timeCap", label: "累計加時上限（秒）", min: 0, max: 300, step: 10 }
+  ];
+  var sliderEls = {};
+  var slidersBox = engPanel.querySelector("#engSliders");
+  SLIDERS.forEach(function (def) {
+    var row = document.createElement("div");
+    row.className = "engRow";
+    row.innerHTML = '<label><span>' + def.label + '</span><b></b></label>' +
+      '<input type="range" min="' + def.min + '" max="' + def.max + '" step="' + def.step + '">';
+    slidersBox.appendChild(row);
+    var input = row.querySelector("input"), val = row.querySelector("b");
+    sliderEls[def.k] = { input: input, val: val, def: def };
+    input.addEventListener("input", function () {
+      cfg[def.k] = parseFloat(input.value);
+      presetName = "自訂";
+      engCustom = true;
+      val.textContent = input.value;
+      if (def.k === "time" && state === "playing") { timeLeft = cfg.time; lastTickSecond = cfg.time; updateHud(); }
+      engLog(def.label + " = " + input.value);
+    });
+  });
+  function refreshSliders() {
+    SLIDERS.forEach(function (def) {
+      sliderEls[def.k].input.value = cfg[def.k];
+      sliderEls[def.k].val.textContent = cfg[def.k];
+    });
+  }
+  var presetsBox = engPanel.querySelector("#engPresets");
+  Object.keys(PRESETS).forEach(function (name) {
+    var b = document.createElement("button");
+    b.className = "engBtn";
+    b.textContent = name;
+    b.addEventListener("click", function () {
+      cfg = Object.assign({}, PRESETS[name]);
+      presetName = name;
+      engCustom = true;
+      refreshSliders();
+      if (state === "playing") { timeLeft = cfg.time; lastTickSecond = cfg.time; updateHud(); }
+      engLog("套用預設：" + name);
+    });
+    presetsBox.appendChild(b);
+  });
+  refreshSliders();
+
+  function settingsText() {
+    return "寶石星盤 v8 工程設定（" + presetName + "）\n" +
+      "連環爆炸機率=" + cfg.chainBias + "%\n" +
+      "遊戲時間=" + cfg.time + "秒\n" +
+      "寶石種類=" + cfg.types + "\n" +
+      "連鎖加時間=" + cfg.chainTime + "秒（3連鎖以上+1）\n" +
+      "特殊寶石出現率=" + cfg.specialRate + "%\n" +
+      "分數倍率=" + cfg.scoreMult + "\n" +
+      "提示延遲=" + cfg.hintDelay + "秒\n" +
+      "累計加時上限=" + cfg.timeCap + "秒";
+  }
+  function copyText(text, what) {
+    function done() { engLog("已複製" + what); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      done();
+    }
+  }
+  engPanel.querySelector("#engCopy").addEventListener("click", function () { copyText(settingsText(), "設定"); });
+  engPanel.querySelector("#engReset").addEventListener("click", function () {
+    cfg = Object.assign({}, PRESETS["簡單"]);
+    presetName = "簡單";
+    engCustom = true;
+    refreshSliders();
+    engLog("恢復預設（簡單）");
+  });
+  engPanel.querySelector("#engAddTime").addEventListener("click", function () {
+    if (state === "playing") { timeLeft += 30; updateHud(); engLog("+30 秒"); }
+  });
+  engPanel.querySelector("#engRainbow").addEventListener("click", function () {
+    var g = board[3][3];
+    if (g) { g.special = "rainbow"; g.type = -1; ring(3.5, 3.5, "#f5c542", 1.6); engLog("生成彩虹寶石"); }
+  });
+  engPanel.querySelector("#engEnd").addEventListener("click", function () {
+    if (state === "playing") { timeLeft = 0; gameOver(); }
+  });
+  // v6 工程測試加幣：為什麼：商城 32 件全買要 664,250，逐局賺幣測不完。
+  // 改成什麼：工程面板（密碼門後）加「＋1,000,000 星塵幣」，按一次加一百萬，
+  // 更新錢包 UI、自動存檔並寫 log；一般玩家看不到這個按鈕。
+  // 怎麼測：開工程模式按一次，餘額 +1,000,000，重新整理後還在。
+  engPanel.querySelector("#engAddCoins").addEventListener("click", function () {
+    addCoins(1000000);
+    engLog("工程測試 +1,000,000 星塵幣，餘額 " + SAVE.coins);
+  });
+  engPanel.querySelector("#engLogCopy").addEventListener("click", function () { copyText(engLogEl.value, " log"); });
+  engPanel.querySelector("#engLogClear").addEventListener("click", function () { engLogEl.value = ""; });
+  engPanel.querySelector("#engClose").addEventListener("click", function () { engPanel.classList.remove("open"); });
+  var engBody = engPanel.querySelector("#engBody");
+  engPanel.querySelector("#engMin").addEventListener("click", function () {
+    engBody.style.display = engBody.style.display === "none" ? "" : "none";
+  });
+
+  // drag + remember pos/size
+  try {
+    var saved = JSON.parse(localStorage.getItem("gemstoneEngPanel") || "null");
+    if (saved) {
+      engPanel.style.left = saved.left + "px";
+      engPanel.style.top = saved.top + "px";
+      engPanel.style.bottom = "auto";
+      engPanel.style.width = saved.width + "px";
+      engPanel.style.height = saved.height + "px";
+    }
+  } catch (e) {}
+  function savePanel() {
+    try {
+      var r = engPanel.getBoundingClientRect();
+      localStorage.setItem("gemstoneEngPanel", JSON.stringify(
+        { left: r.left, top: r.top, width: r.width, height: r.height }));
+    } catch (e) {}
+  }
+  var dragOff = null;
+  engPanel.querySelector("#engHead").addEventListener("pointerdown", function (e) {
+    if (e.target.tagName === "BUTTON") return;
+    var r = engPanel.getBoundingClientRect();
+    dragOff = { x: e.clientX - r.left, y: e.clientY - r.top };
+    engPanel.style.bottom = "auto";
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!dragOff) return;
+    engPanel.style.left = Math.max(0, e.clientX - dragOff.x) + "px";
+    engPanel.style.top = Math.max(0, e.clientY - dragOff.y) + "px";
+  });
+  document.addEventListener("pointerup", function () {
+    if (dragOff) { dragOff = null; savePanel(); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(savePanel).observe(engPanel);
+
+  function openEng() {
+    engPanel.classList.add("open");
+    refreshSliders();
+    engLog("工程模式開啟，目前預設：" + presetName);
+  }
+  var pwInput = pwGate.querySelector("#pwInput");
+  var pwMsg = pwGate.querySelector("#pwMsg");
+  function tryPassword() {
+    verifyPassword(pwInput.value).then(function (ok) {
+      pwInput.value = "";
+      if (ok) {
+        engVerified = true;
+        pwGate.classList.remove("open");
+        pwMsg.textContent = "";
+        openEng();
+      } else {
+        pwMsg.textContent = "密碼錯誤";
+      }
+    });
+  }
+  pwGate.querySelector("#pwOk").addEventListener("click", tryPassword);
+  pwGate.querySelector("#pwCancel").addEventListener("click", function () {
+    pwInput.value = ""; pwMsg.textContent = ""; pwGate.classList.remove("open");
+  });
+  pwInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") tryPassword();
+    e.stopPropagation();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.shiftKey && (e.key === "E" || e.key === "e")) {
+      e.preventDefault();
+      if (engPanel.classList.contains("open")) { engPanel.classList.remove("open"); return; }
+      if (engVerified) openEng();
+      else { pwGate.classList.add("open"); pwInput.focus(); }
+    }
+  });
+
   // small debug/testing hook
   window.__baoShi = {
-    state: function () { return { state: state, score: score, best: best, busy: busy, timeLeft: timeLeft, maxChain: maxChain, cleared: clearedTotal, specials: specialsMade }; },
+    state: function () { return { state: state, score: score, best: best, busy: busy, paused: paused, pausePending: pausePending, timeLeft: timeLeft, bonusEarned: bonusEarned, maxChain: maxChain, cleared: clearedTotal, specials: specialsMade, difficulty: currentDifficulty, selectedDifficulty: selectedDifficulty, screenShake: shakeOn, vibrate: vibrateOn, shakeUntil: shakeUntil, clock: clock }; },
+    togglePause: togglePause,
+    save: function () { return JSON.parse(JSON.stringify(SAVE)); },
+    exportCode: function () { return encodeSaveCode(SAVE); },
+    decodeCode: decodeSaveCode,
+    applyImportedSave: applyImportedSave,
+    setDifficulty: function (name) {
+      if (DIFF_NAMES.indexOf(name) < 0) return false;
+      selectedDifficulty = name;
+      SAVE.settings.difficulty = name;
+      persistSave();
+      engCustom = false;
+      refreshSettingsUI();
+      return true;
+    },
     findMove: function () { return findMove(); },
     start: startGame,
-    swap: trySwap
+    swap: trySwap,
+    cfg: function () { return Object.assign({}, cfg); },
+    setCfg: function (o) { Object.assign(cfg, o); refreshSliders(); },
+    coins: function () { return SAVE.coins; },
+    addCoins: addCoins,
+    addTime: addTime,
+    buyItem: buyItem,
+    equipItem: equipItem,
+    unequipItem: unequipItem,
+    resetEquipped: resetEquipped,
+    equippedSummary: equippedSummary,
+    bgmPack: function () { return BGM_PACKS[SAVE.equipped.bgm] || BGM_PACKS.bgm_default; },
+    playWarStep: playWarStep,
+    startBgm: startBgm,
+    settlementCoins: settlementCoins,
+    dailyEvent: dailyEvent,
+    checkAchievements: checkAchievements,
+    catalog: function () {
+      return { items: SHOP_ITEMS.length,
+        totalPrice: SHOP_ITEMS.reduce(function (a, it) { return a + it.price; }, 0),
+        achievements: ACHIEVEMENTS.length };
+    },
+    setDailyDate: function (d) { SAVE.daily = { date: d, progress: {}, claimed: {}, allClaimed: false }; persistSave(); },
+    openV4: openV4,
+    closeV4: closeV4
   };
 })();
 </script>
-<!-- Cloudflare Web Analytics -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script>
-<!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
