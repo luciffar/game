@@ -332,7 +332,7 @@
 <div class="wrap">
   <header>
     <h1>寶石星盤</h1>
-    <div class="sub">GEM ASTROLABE</div><div class="ver">v8</div>
+    <div class="sub">GEM ASTROLABE</div><div class="ver">v9</div>
     <div><span id="diffBadge">難度：簡單</span><span id="walletBadge">⭐ 星塵幣 0</span></div>
   </header>
 
@@ -415,7 +415,7 @@
       <div class="item-grid" id="shopGrid"></div>
     </div>
     <div id="v4Ach" hidden>
-      <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:6px 0">📅 每日任務（上限 150 星塵幣，午夜重置）</h3>
+      <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:6px 0">📅 每日任務（上限 1,000 星塵幣，午夜重置）</h3>
       <div id="dailyList"></div>
       <h3 style="color:#ffe9ad;letter-spacing:.14em;margin:16px 0 8px">🏆 成就圖鑑 <span id="achCount"></span></h3>
       <div class="ach-grid" id="achGrid"></div>
@@ -441,7 +441,7 @@
       <button class="diff-btn" data-diff="困難">困難</button>
     </div>
     <div class="diff-red-note">難度變更後，需重新開始才會生效</div>
-    <div style="font-size:12.5px;color:#9fb4e8;margin-top:6px;line-height:1.7">結算換幣倍率：超簡單 ×0.5／簡單 ×1.5／普通 ×2.5／困難 ×4（每日任務不套倍率）</div>
+    <div style="font-size:12.5px;color:#9fb4e8;margin-top:6px;line-height:1.7">結算換幣倍率：超簡單 ×0.25／簡單 ×0.75／普通 ×1.25／困難 ×2（每日任務不套倍率）</div>
     <div id="saveSummary"></div>
     <h3>💾 存檔碼（手動備份／換手機用）</h3>
     <div class="save-warning">
@@ -520,7 +520,22 @@
      - 怎麼測：畫面找不到抽卡入口；成就總數少 4；v6 存檔碼
        匯入後幣/收藏/裝備都在，商城照常買賣裝備。
      ============================================================ */
-  var COIN_MULT = { "超簡單": 0.5, "簡單": 1.5, "普通": 2.5, "困難": 4 };
+  /* ============================================================
+     v9 每日任務提高＋結算換幣減半
+     - 為什麼：玩家實測超簡單一局 204,945 分換 1,024 幣，每日
+       任務上限 150 只佔一局約 15%，做不做沒差、失去意義；
+       使用者決定把收入重心移到每日任務。
+     - 改成什麼：每日任務總額 150→1,000（玩3局/5連鎖/彩虹各
+       200、三星 250、全完成 150，見 DAILY_TASKS 與
+       DAILY_ALL_REWARD）；結算倍率減半為超簡單 0.25／簡單
+       0.75／普通 1.25／困難 2（取代上方 v5 的 0.5/1.5/2.5/4，
+       上方註解保留作歷史）。每日任務仍不套倍率。
+     - 注意：今天已用舊金額領過的任務維持已領、不補差額，
+       午夜重置後才用新金額（claimed 旗標本來就擋重複領）。
+     - 怎麼測：每日四項＋全完成恰好入帳 1,000 且不重複領；
+       結算明細如 204945÷100=2049×超簡單倍率0.25=+512。
+     ============================================================ */
+  var COIN_MULT = { "超簡單": 0.25, "簡單": 0.75, "普通": 1.25, "困難": 2 };
   var RARITY_ORDER = ["N", "R", "SR", "SSR"];
   var CAT_NAMES = {
     entry: "✨ 入門小物", skin: "💎 寶石皮膚", frame: "🖼 邊框背景",
@@ -628,12 +643,14 @@
         { root: 65.41, triad: [130.81, 164.81, 196] }
       ] }
   };
+  // v9：每日任務獎勵提高（總額含全完成 = 1,000，見上方 v9 註解）。
   var DAILY_TASKS = [
-    { id: "games", name: "玩 3 局", target: 3, reward: 30 },
-    { id: "chain5", name: "達成 5 連鎖", target: 1, reward: 30 },
-    { id: "rainbow", name: "做出彩虹寶石", target: 1, reward: 30 },
-    { id: "star3", name: "三星結算一次", target: 1, reward: 40 }
+    { id: "games", name: "玩 3 局", target: 3, reward: 200 },
+    { id: "chain5", name: "達成 5 連鎖", target: 1, reward: 200 },
+    { id: "rainbow", name: "做出彩虹寶石", target: 1, reward: 200 },
+    { id: "star3", name: "三星結算一次", target: 1, reward: 250 }
   ];
+  var DAILY_ALL_REWARD = 150;
   var ACHIEVEMENTS = [
     { id: "chain3", name: "連鎖入門", desc: "達成 3 連鎖", reward: 30, metric: "maxChain", target: 3 },
     { id: "chain5", name: "連鎖高手", desc: "達成 5 連鎖", reward: 60, metric: "maxChain", target: 5 },
@@ -2274,7 +2291,7 @@
      v4 商城／成就 邏輯（v7 起抽卡下架）
      - 為什麼：給玩家長期目標——賺星塵幣、存天價、亮圖鑑。
      - 改成什麼：結算分數換幣套難度倍率（照麻將）、每日任務上限
-       150、商城外觀天價、成就一次性送幣；
+       150（v9 已提高為 1,000）、商城外觀天價、成就一次性送幣；
        全部進自動存檔與存檔碼，舊 v3 存檔碼缺欄位自動補預設。
      - 怎麼測：結算明細數字對；錢不夠買不了；成就只送一次；
        匯出碼匯入後幣／收藏／成就都在。
@@ -2350,8 +2367,8 @@
     var allDone = DAILY_TASKS.every(function (t) { return daily.claimed[t.id]; });
     if (allDone && !daily.allClaimed) {
       daily.allClaimed = true;
-      addCoins(20);
-      showToast("📅 每日任務全完成！　+20 星塵幣");
+      addCoins(DAILY_ALL_REWARD);
+      showToast("📅 每日任務全完成！　+" + DAILY_ALL_REWARD + " 星塵幣");
     }
     persistSave();
   }
@@ -2669,7 +2686,7 @@
     var allRow = document.createElement("div");
     allRow.className = "daily-row" + (daily.allClaimed ? " done" : "");
     allRow.innerHTML = "<span>" + (daily.allClaimed ? "✅ " : "⬜ ") + "全完成獎勵</span>" +
-      "<span>+20 ⭐" + (daily.allClaimed ? " 已領" : "") + "</span>";
+      "<span>+" + DAILY_ALL_REWARD + " ⭐" + (daily.allClaimed ? " 已領" : "") + "</span>";
     list.appendChild(allRow);
     var metrics = buildMetrics();
     document.getElementById("achCount").textContent =
@@ -3216,7 +3233,7 @@
   var engPanel = document.createElement("div");
   engPanel.id = "engPanel";
   engPanel.innerHTML =
-    '<div id="engHead"><span>工程模式 v8</span><span>' +
+    '<div id="engHead"><span>工程模式 v9</span><span>' +
     '<button id="engMin">－</button> <button id="engClose">✕</button></span></div>' +
     '<div id="engBody">' +
     '<div class="engBtns" id="engPresets"></div>' +
@@ -3308,7 +3325,7 @@
   refreshSliders();
 
   function settingsText() {
-    return "寶石星盤 v8 工程設定（" + presetName + "）\n" +
+    return "寶石星盤 v9 工程設定（" + presetName + "）\n" +
       "連環爆炸機率=" + cfg.chainBias + "%\n" +
       "遊戲時間=" + cfg.time + "秒\n" +
       "寶石種類=" + cfg.types + "\n" +
