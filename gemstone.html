@@ -332,7 +332,7 @@
 <div class="wrap">
   <header>
     <h1>寶石星盤</h1>
-    <div class="sub">GEM ASTROLABE</div><div class="ver">v9</div>
+    <div class="sub">GEM ASTROLABE</div><div class="ver">v10</div>
     <div><span id="diffBadge">難度：簡單</span><span id="walletBadge">⭐ 星塵幣 0</span></div>
   </header>
 
@@ -425,6 +425,11 @@
   </div>
 </div>
 
+<div id="fxPrompt" style="display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:rgba(10,18,40,.95);border:1px solid #f5c542;border-radius:14px;padding:12px 16px;color:#fff;font-size:14px;max-width:92vw;text-align:center">
+  <div style="margin-bottom:8px">偵測到畫面有點卡（低於 60fps），要降低特效讓遊戲更順嗎？</div>
+  <button class="savebtn" id="fxPromptYes">降低特效</button>
+  <button class="savebtn" id="fxPromptNo">不用</button>
+</div>
 <div id="settingsPanel">
   <div class="settings-box">
     <div class="settings-head"><h2>⚙ 設定</h2><button class="ctl" id="setCloseBtn">✕ 關閉</button></div>
@@ -433,6 +438,14 @@
     <div class="set-row"><span>音效</span><button class="savebtn" id="sfxToggleBtn">♪ 音效：開</button></div>
     <div class="set-row"><span>畫面震動</span><button class="savebtn" id="shakeToggleBtn">畫面震動：開</button></div>
     <div class="set-row"><span>手機震動</span><button class="savebtn" id="vibrateToggleBtn">📳 手機震動：開</button></div>
+    <div class="set-row"><span>特效</span></div>
+    <div class="diff-btns" id="fxBtns">
+      <button class="diff-btn" data-fx="full">全開</button>
+      <button class="diff-btn" data-fx="balance">平衡</button>
+      <button class="diff-btn" data-fx="eco">省電（全關）</button>
+      <button class="diff-btn" data-fx="auto">系統偵測</button>
+    </div>
+    <div style="font-size:12.5px;color:#9fb4e8;margin-top:6px;line-height:1.7">系統偵測：偵測到持續低於 60fps 會建議降低特效，三小時內只問一次</div>
     <h3>難易度</h3>
     <div class="diff-btns" id="diffBtns">
       <button class="diff-btn" data-diff="超簡單">超簡單</button>
@@ -688,7 +701,7 @@
       best: { "超簡單": 0, "簡單": 0, "普通": 0, "困難": 0 },
       totalStars: 0,
       gamesPlayed: 0,
-      settings: { volume: 100, sfx: true, vibrate: true, screenShake: true, difficulty: "簡單" },
+      settings: { volume: 100, sfx: true, vibrate: true, screenShake: true, difficulty: "簡單", effects: "auto", fxLow: false, fxPromptAt: 0 },
       coins: 0,
       owned: [],
       equipped: { entry: [], skin: DEFAULT_EQUIP.skin, frame: DEFAULT_EQUIP.frame,
@@ -719,6 +732,11 @@
       out.settings.screenShake = raw.settings.screenShake !== false;
       if (DIFF_NAMES.indexOf(raw.settings.difficulty) >= 0)
         out.settings.difficulty = raw.settings.difficulty;
+      // v10 欄位：舊存檔沒有特效設定，缺欄位預設系統偵測。
+      if (["full","balance","eco","auto"].indexOf(raw.settings.effects) >= 0)
+        out.settings.effects = raw.settings.effects;
+      out.settings.fxLow = raw.settings.fxLow === true;
+      out.settings.fxPromptAt = clampNum(raw.settings.fxPromptAt, 0, 9999999999999, 0);
     }
     // v4 欄位：舊 v3 存檔碼沒有這些欄位，全部補預設，不拒絕匯入。
     // 怎麼測：貼 v3 存檔碼匯入成功，幣 0、收藏空、其他數字不變。
@@ -889,7 +907,9 @@
     if (tgl) tgl.textContent = vibrateOn ? "📳 手機震動：開" : "📳 手機震動：關";
   }
   function buzz(pattern) {
-    if (!vibrateOn) return;
+    // v10：所有手機震動統一走這裡，每次直接讀存檔設定，關閉就全關
+    // （連鎖、特殊寶石、一般操作觸發的都一樣），不靠快取變數。
+    if (SAVE.settings.vibrate === false || !vibrateOn) return;
     try {
       if (navigator && typeof navigator.vibrate === "function")
         navigator.vibrate(pattern);
@@ -901,6 +921,43 @@
   }
   function buzzSpecial() {
     buzz([60, 40, 120]);
+  }
+  /* v10 特效分級：全開/平衡/省電（全關）/系統偵測（預設）。
+     系統偵測量測 FPS，持續低於 60 建議降低特效（三小時只問一次），
+     同意後依 FPS 自動分級。怎麼測：設定切省電，粒子/陰影/震屏消失。 */
+  var fxFps = 60, fxLowSince = 0, fxPromptShown = false;
+  function fxTier() {
+    var m = SAVE.settings.effects || "auto";
+    if (m === "full" || m === "balance" || m === "eco") return m;
+    if (!SAVE.settings.fxLow) return "full";
+    return fxFps < 40 ? "eco" : "balance";
+  }
+  function fxShadow(v) { var t = fxTier(); return t === "full" ? v : (t === "balance" ? v * .4 : 0); }
+  function refreshFxButtons() {
+    var m = SAVE.settings.effects || "auto";
+    document.querySelectorAll("#fxBtns .diff-btn").forEach(function (b) {
+      b.classList.toggle("selected", b.getAttribute("data-fx") === m);
+    });
+  }
+  function fxMaybePrompt() {
+    if (fxPromptShown || fxTier() === "eco") return;
+    var now = Date.now();
+    if (now - (SAVE.settings.fxPromptAt || 0) < 3 * 60 * 60 * 1000) return;
+    SAVE.settings.fxPromptAt = now;
+    persistSave();
+    fxPromptShown = true;
+    var el = document.getElementById("fxPrompt");
+    if (el) el.style.display = "block";
+  }
+  function fxTrackFps(rawDtMs) {
+    if (rawDtMs <= 0 || rawDtMs > 250) return;
+    var fps = 1000 / rawDtMs;
+    fxFps = fxFps * .92 + fps * .08;
+    if (state !== "playing" || paused || document.hidden) { fxLowSince = 0; return; }
+    if (fxFps < 58) {
+      if (!fxLowSince) fxLowSince = clock;
+      else if (clock - fxLowSince > 3000) { fxLowSince = 0; fxMaybePrompt(); }
+    } else fxLowSince = 0;
   }
   /* ============================================================
      v6 畫面震動開關
@@ -919,7 +976,7 @@
     if (tgl) tgl.textContent = shakeOn ? "畫面震動：開" : "畫面震動：關";
   }
   function triggerShake(durMs, mag) {
-    if (!shakeOn) return;
+    if (!shakeOn || fxTier() === "eco") return;
     shakeUntil = clock + durMs;
     shakeMag = mag;
   }
@@ -1062,8 +1119,11 @@
   function addFloater(x, y, text, color, size) {
     floaters.push({ x: x, y: y, text: text, color: color || "#fff", size: size || .42, life: 0, max: 1.05 });
   }
-  function ring(x, y, color, maxR) { rings.push({ x: x, y: y, color: color, life: 0, max: .45, maxR: maxR || .9 }); }
+  function ring(x, y, color, maxR) { if (fxTier() === "eco") return; rings.push({ x: x, y: y, color: color, life: 0, max: .45, maxR: maxR || .9 }); }
   function burst(x, y, color, count, speed) {
+    var t = fxTier();
+    if (t === "eco") return;
+    if (t === "balance") count = Math.ceil(count * .4);
     for (var k = 0; k < count; k++) {
       var a = Math.random() * Math.PI * 2, v = (speed || 2.6) * (.35 + Math.random() * .85);
       particles.push({
@@ -1920,6 +1980,7 @@
     applyAudioSettings();
     applyVibrateSettings();
     applyShakeSettings();
+    refreshFxButtons();
     refreshDiffButtons();
     refreshSaveSummary();
   }
@@ -1960,7 +2021,29 @@
     persistSave();
     applyVibrateSettings();
     if (vibrateOn) buzz(30);
+    else { try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
     this.blur();
+  });
+  document.querySelectorAll("#fxBtns .diff-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      SAVE.settings.effects = b.getAttribute("data-fx");
+      if (SAVE.settings.effects !== "auto") SAVE.settings.fxLow = false;
+      persistSave();
+      refreshFxButtons();
+      this.blur();
+    });
+  });
+  document.getElementById("fxPromptYes").addEventListener("click", function () {
+    document.getElementById("fxPrompt").style.display = "none";
+    fxPromptShown = false;
+    if ((SAVE.settings.effects || "auto") === "auto") SAVE.settings.fxLow = true;
+    else SAVE.settings.effects = "eco";
+    persistSave();
+    refreshFxButtons();
+  });
+  document.getElementById("fxPromptNo").addEventListener("click", function () {
+    document.getElementById("fxPrompt").style.display = "none";
+    fxPromptShown = false;
   });
   document.getElementById("shakeToggleBtn").addEventListener("click", function () {
     shakeOn = !shakeOn;
@@ -2081,6 +2164,9 @@
     soundOn = SAVE.settings.sfx;
     vibrateOn = SAVE.settings.vibrate !== false;
     shakeOn = SAVE.settings.screenShake !== false;
+    applyVibrateSettings();
+    applyShakeSettings();
+    refreshFxButtons();
     engCustom = false;
     if (state !== "playing") {
       currentDifficulty = selectedDifficulty;
@@ -2784,7 +2870,7 @@
 
     if (g.special === "rainbow" || g.type < 0) {
       // rainbow orb
-      ctx.shadowColor = "#f5c542"; ctx.shadowBlur = cell * .3;
+      ctx.shadowColor = "#f5c542"; ctx.shadowBlur = fxShadow(cell * .3);
       for (var i = 0; i < 6; i++) {
         ctx.beginPath();
         ctx.moveTo(0, 0);
@@ -2818,7 +2904,7 @@
 
     var def = gemDef(g.type);
     ctx.shadowColor = def.main;
-    ctx.shadowBlur = cell * .22;
+    ctx.shadowBlur = fxShadow(cell * .22);
     shapePath(def.shape, rad);
     var bodyGrad = ctx.createLinearGradient(0, -rad, 0, rad);
     bodyGrad.addColorStop(0, def.light);
@@ -3052,7 +3138,7 @@
       ctx.globalAlpha = (1 - t2);
       ctx.strokeStyle = "#fff7d6";
       ctx.lineWidth = cell * .22 * (1 - t2 * .5);
-      ctx.shadowColor = "#f5c542"; ctx.shadowBlur = cell * .5;
+      ctx.shadowColor = "#f5c542"; ctx.shadowBlur = fxShadow(cell * .5);
       ctx.beginPath();
       if (bm.dir === "row") { ctx.moveTo(0, (bm.index + .5) * cell); ctx.lineTo(size, (bm.index + .5) * cell); }
       else { ctx.moveTo((bm.index + .5) * cell, 0); ctx.lineTo((bm.index + .5) * cell, size); }
@@ -3073,7 +3159,7 @@
       ctx.restore();
     });
     // rainbow flash
-    if (clock < flashUntil) {
+    if (clock < flashUntil && fxTier() !== "eco") {
       ctx.save();
       ctx.globalAlpha = (flashUntil - clock) / 420 * .55;
       ctx.fillStyle = "#fff7d6";
@@ -3132,6 +3218,7 @@
   function frame(ts) {
     requestAnimationFrame(frame);
     if (lastTs === null) lastTs = ts;
+    fxTrackFps(ts - lastTs);
     var dtMs = Math.min(ts - lastTs, 50);
     lastTs = ts;
     clock += dtMs;
@@ -3204,7 +3291,7 @@
   updateHud();
   requestAnimationFrame(frame);
 
-  /* ---------- engineering mode (Ctrl+Shift+E, password gate) ---------- */
+  /* ---------- DEV (password gate) ---------- */
   var engVerified = false;
   var ENG_SALT = "bHVjaWZmYXItZ2Vtc3RvbmUtZW5n";
   var ENG_HASH = "mcISXcb7yTw8uuISIWU0O1qc68njRhZv1LHMS3WpJMQ=";
@@ -3233,7 +3320,7 @@
   var engPanel = document.createElement("div");
   engPanel.id = "engPanel";
   engPanel.innerHTML =
-    '<div id="engHead"><span>工程模式 v9</span><span>' +
+    '<div id="engHead"><span>DEV v10</span><span>' +
     '<button id="engMin">－</button> <button id="engClose">✕</button></span></div>' +
     '<div id="engBody">' +
     '<div class="engBtns" id="engPresets"></div>' +
@@ -3257,7 +3344,7 @@
 
   var pwGate = document.createElement("div");
   pwGate.id = "pwGate";
-  pwGate.innerHTML = '<div class="pwBox"><div style="color:#f5c542;font-weight:800;margin-bottom:10px">工程模式密碼</div>' +
+  pwGate.innerHTML = '<div class="pwBox"><div style="color:#f5c542;font-weight:800;margin-bottom:10px">DEV 密碼</div>' +
     '<input id="pwInput" type="password" inputmode="numeric" autocomplete="off"><br><br>' +
     '<button class="engBtn" id="pwOk">確認</button> <button class="engBtn" id="pwCancel">取消</button>' +
     '<div id="pwMsg" style="color:#ff5d6c;margin-top:8px;min-height:18px"></div></div>';
@@ -3325,7 +3412,7 @@
   refreshSliders();
 
   function settingsText() {
-    return "寶石星盤 v9 工程設定（" + presetName + "）\n" +
+    return "寶石星盤 v10 DEV 設定（" + presetName + "）\n" +
       "連環爆炸機率=" + cfg.chainBias + "%\n" +
       "遊戲時間=" + cfg.time + "秒\n" +
       "寶石種類=" + cfg.types + "\n" +
@@ -3371,7 +3458,7 @@
   // v6 工程測試加幣：為什麼：商城 32 件全買要 664,250，逐局賺幣測不完。
   // 改成什麼：工程面板（密碼門後）加「＋1,000,000 星塵幣」，按一次加一百萬，
   // 更新錢包 UI、自動存檔並寫 log；一般玩家看不到這個按鈕。
-  // 怎麼測：開工程模式按一次，餘額 +1,000,000，重新整理後還在。
+  // 怎麼測：開 DEV 按一次，餘額 +1,000,000，重新整理後還在。
   engPanel.querySelector("#engAddCoins").addEventListener("click", function () {
     addCoins(1000000);
     engLog("工程測試 +1,000,000 星塵幣，餘額 " + SAVE.coins);
@@ -3423,7 +3510,7 @@
   function openEng() {
     engPanel.classList.add("open");
     refreshSliders();
-    engLog("工程模式開啟，目前預設：" + presetName);
+    engLog("DEV 開啟，目前預設：" + presetName);
   }
   var pwInput = pwGate.querySelector("#pwInput");
   var pwMsg = pwGate.querySelector("#pwMsg");
