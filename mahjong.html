@@ -56,10 +56,10 @@
     font-size: 15px; font-weight: 900; letter-spacing: 2px;
   }
   .panel .ver-badge:empty { display: none; }
-  /* 版號常駐角落小字：捲動也看得到，不擋牌、不擋按鈕（點擊穿透） */
+  /* v17 版號移到頂欄最右（重開按鈕旁）：舊版固定右下會壓住手牌；
+     併入 topbar 排版，手機換行時跟著排、不蓋對手資訊與按鈕 */
   .ver-corner {
-    position: fixed; right: 8px; z-index: 40; pointer-events: none;
-    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: inline-block; pointer-events: none; white-space: nowrap;
     padding: 1px 8px; border-radius: 999px;
     border: 1px solid rgba(255,217,112,.5); background: rgba(4,14,36,.82);
     color: #ffe9ad; font-size: 11px; font-weight: 900; letter-spacing: 1px;
@@ -933,7 +933,7 @@
   /* v16 商店全部恢復預設 */
   .shop-reset-row { text-align: center; margin-top: 10px; }
 
-  /* ---------- 工程模式（Ctrl+Shift+E，密碼門） ---------- */
+  /* ---------- DEV（密碼門） ---------- */
   .eng-panel {
     position: fixed; z-index: 90; display: none; flex-direction: column;
     left: 12px;
@@ -1076,7 +1076,6 @@
 </style>
 </head>
 <body>
-<div class="ver-corner" data-game-version aria-hidden="true"></div>
 <div id="app">
   <div class="topbar">
     <div class="brand">✦ 星盤立直麻將<span class="ver-tag" data-game-version></span></div>
@@ -1091,6 +1090,7 @@
     <button class="iconbtn" id="muteBtn" aria-label="音效開關">🔊</button>
     <button class="iconbtn" id="rulesBtn" aria-label="規則說明">？</button>
     <button class="iconbtn" id="restartBtn">重開</button>
+    <span class="ver-corner" data-game-version aria-hidden="true"></span>
   </div>
 
   <section class="oppzone">
@@ -1316,8 +1316,8 @@
                27-33 東 南 西 北 白 發 中
    ============================================================ */
 /* 版號（整數編號，每次改版 +1）：只改這一處，開始畫面、遊戲中左上角、
-   瀏覽器分頁標題、工程模式 log 開頭都會跟著變。交付檔名 mahjong_v16.html。 */
-var GAME_VERSION = "v16";
+   瀏覽器分頁標題、DEV log 開頭都會跟著變。交付檔名 mahjong_v17.html。 */
+var GAME_VERSION = "v17";
 function applyGameVersion(){
   if (typeof document === "undefined") return;
   document.title = "星盤立直麻將 " + GAME_VERSION;
@@ -2484,11 +2484,11 @@ function mkTile(t, red){ return { t: t, red: !!red, id: tileIdSeq++ }; }
 
 
 /* ============================================================
-   工程模式（Ctrl+Shift+E，密碼門）＋ 難度參數
-   - DIFF 是全域難度參數，工程模式的滑桿即時改這裡
+   DEV（密碼門）＋ 難度參數
+   - DIFF 是全域難度參數，DEV的滑桿即時改這裡
    - 設定與視窗位置存在瀏覽器另外的 key，不進存檔碼，
      玩家存檔（成就／星塵幣／收集冊／對局）不受影響
-   - 正式預設「簡單」：使用者在工程模式實測調校後貼回的數字
+   - 正式預設「簡單」：使用者在DEV實測調校後貼回的數字
      （起手聽牌 10%／一向聽 30%／天胡 1%／大牌主題 80%／
      摸牌偏向 45%／寶牌指示 1 張／放槍倍率 60%／立直倍率 140%／
      防守 35%），開頁面就用這組；其他預設依此重新校準階梯，
@@ -2570,7 +2570,7 @@ var ENG = {
   lastDrawReason: "", panelPos: null, lastStatsRender: 0,
   stats: freshEngStats()
 };
-var ENG_KEY = "luciffar-mahjong-eng-v1"; /* 工程設定專用 key，不進存檔碼 */
+var ENG_KEY = "luciffar-mahjong-eng-v1"; /* DEV設定專用 key，不進存檔碼 */
 function setDiffValues(raw){
   DIFF_FIELDS.forEach(function(f){
     var n = raw ? Math.floor(+raw[f.key]) : NaN;
@@ -2585,7 +2585,7 @@ function loadEngSettings(){
     var data = JSON.parse(raw);
     if (!data || typeof data !== "object") return;
     if (data.diff){
-      /* 存的若正是上一版正式預設（沒自己調過，只是工程視窗
+      /* 存的若正是上一版正式預設（沒自己調過，只是DEV視窗
          存檔時順便寫下的），不套用，改用新正式預設；
          自己調過的自訂值（包括跟新預設相同那組）照舊套用 */
       var isPrevDefault = DIFF_FIELDS.every(function(f){
@@ -2595,7 +2595,7 @@ function loadEngSettings(){
     }
     if (data.panel && typeof data.panel === "object") ENG.panelPos = data.panel;
     if (["diff", "log", "tools", "stats"].indexOf(data.tab) >= 0) ENG.tab = data.tab;
-  } catch (e) { /* 工程設定讀不到就用預設，不影響遊戲 */ }
+  } catch (e) { /* DEV設定讀不到就用預設，不影響遊戲 */ }
 }
 function saveEngSettings(){
   try {
@@ -2640,7 +2640,7 @@ function diffShortName(id){
 }
 function diffCoinRate(id){
   var p = diffPresetById(id);
-  return p ? p.coin : 1; /* 工程自訂難度結算倍率 ×1 */
+  return p ? p.coin : 1; /* DEV自訂難度結算倍率 ×1 */
 }
 function coinRateText(r){ return "×" + r; }
 function diffLabelById(id, rate){
@@ -2656,7 +2656,7 @@ function lockedDiffLabel(){
   return diffLabelById(typeof SAVE !== "undefined" && SAVE ? SAVE.diffId : "easy");
 }
 /* v12 真實日麻真隨機開關：以本場半莊鎖定為準（G.realRandom，
-   工程模式套用其他預設可切換測試）；滑桿微調不關掉真隨機。
+   DEV套用其他預設可切換測試）；滑桿微調不關掉真隨機。
    還沒開局時看目前 DIFF 是否為真實日麻預設。 */
 function isRealRandomMode(){
   if (typeof G !== "undefined" && G && typeof G.realRandom === "boolean")
@@ -2665,7 +2665,7 @@ function isRealRandomMode(){
     return G.diffId === "real";
   return currentDiffPresetId() === "real";
 }
-/* 工程指定下一局（主題/起手有指定）優先於真隨機，測試工具照常用 */
+/* DEV指定下一局（主題/起手有指定）優先於真隨機，測試工具照常用 */
 function engPendingForcesDeal(){
   var p = ENG.pending;
   return !!(p && ((p.theme && p.theme !== "random") ||
@@ -2695,7 +2695,7 @@ function diffSummaryText(){
   lines.push("星塵幣結算倍率：" + coinRateText(diffCoinRate(currentDiffPresetId())) +
              "（玩家選擇：" + diffShortName(typeof SAVE !== "undefined" ? SAVE.diffId : null) + "）");
   if (isRealRandomMode())
-    lines.push("真實日麻真隨機：雙方隨機發13張、寶牌隨機翻、牌山不種牌、摸牌偏向0、對手不弱化（起手/主題/天胡/摸牌偏向滑桿不作用；工程指定下一局仍優先）");
+    lines.push("真實日麻真隨機：雙方隨機發13張、寶牌隨機翻、牌山不種牌、摸牌偏向0、對手不弱化（起手/主題/天胡/摸牌偏向滑桿不作用；DEV指定下一局仍優先）");
   var eff = engEffective();
   lines.push("目前對手 " + oppName() + " 實際放槍率 " + engPct(eff.gift) +
              "、實際立直率 " + engPct(eff.riichi));
@@ -2712,9 +2712,9 @@ function engEffective(){
     winDrawRiichi: Math.min(0.95, (isRealRandomMode() ? 0 : DIFF.drawBias) * 0.006)
   };
 }
-/* 工程訊息 log：從開頁面就記錄，開面板就看得到之前的過程 */
+/* DEV訊息 log：從開頁面就記錄，開面板就看得到之前的過程 */
 function engLog(tag, msg){
-  if (ENG.logPaused && tag !== "工程") return;
+  if (ENG.logPaused && tag !== "DEV") return;
   var d = new Date();
   function pad(n){ return ("0" + n).slice(-2); }
   ENG.logLines.push("[" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" +
@@ -2797,7 +2797,7 @@ function genPlayerHand(){
     for (var i = 0; i < themes.length; i++){ r -= themes[i][1]; if (r < 0) return themes[i][0]; }
     return "honitsu";
   }
-  /* 難度參數（或工程模式指定）決定這一局的起手；指定只用一次 */
+  /* 難度參數（或DEV指定）決定這一局的起手；指定只用一次 */
   var force = ENG.pending; ENG.pending = null;
   var targetShanten;
   if (force && force.start === "tenpai") targetShanten = 0;
@@ -3032,7 +3032,7 @@ function dealHandRealRandom(){
 }
 
 function dealHand(){
-  /* v12：真實日麻走真隨機；工程指定下一局（主題/起手）優先於隨機 */
+  /* v12：真實日麻走真隨機；DEV指定下一局（主題/起手）優先於隨機 */
   if (isRealRandomMode() && !engPendingForcesDeal()){
     ENG.pending = null; /* 隨機指定視為沒指定，照真隨機發 */
     return dealHandRealRandom();
@@ -3260,7 +3260,7 @@ function takeFromWall(type){
   for (var i = 0; i < G.wall.length; i++) if (G.wall[i].t === type){ idx = i; break; }
   if (idx >= 0) return G.wall.splice(idx, 1)[0];
   /* cheat-code advantage: the tile you need finds its way into the wall
-     （成功率受工程模式「摸牌偏向強度」控制） */
+     （成功率受DEV「摸牌偏向強度」控制） */
   if (G.wall.length && copiesInPlay(type) < 4 && Math.random() * 100 < DIFF.drawBias){
     G.wall.splice(rand(G.wall.length), 1);
     engLog("摸牌", "牌山裡沒有" + tileName(type) + "，摸牌偏向把它生出來了");
@@ -3315,7 +3315,7 @@ function oppFuriten(){
 }
 
 function speedFactor(){
-  if (ENG.speed20) return 20; /* 工程模式測試加速 */
+  if (ENG.speed20) return 20; /* DEV測試加速 */
   /* v8：只有立直後才五倍加速自動摸打；聽牌不立直（取消立直）
      就手動打牌、正常速度，副露聽牌也一樣手動打 */
   if (!G || !G.players) return 1;
@@ -3372,7 +3372,7 @@ function startHand(){
   ENG.stats.hands++;
   if (ENG.forceGift){
     ENG.forceGift = false;
-    engLog("工程", "強制放槍指定已過期清除（新局開始）");
+    engLog("DEV", "強制放槍指定已過期清除（新局開始）");
   }
   engLog("發牌", roundLabel(G.handNo) + (G.honba ? "・" + G.honba + "本場" : "") +
     " 莊家=" + (G.dealer === 0 ? "你" : oppShortName()) +
@@ -3407,7 +3407,7 @@ function biasedPlayerDraw(){
   var dora = doraTypesNow();
   ENG.lastDrawReason = "隨機摸牌";
   /* v12 真實日麻：摸牌偏向0，真隨機從牌山摸；
-     工程強制天胡仍優先（指定起手聽牌後第一摸必胡） */
+     DEV強制天胡仍優先（指定起手聽牌後第一摸必胡） */
   if (isRealRandomMode()){
     ENG.lastDrawReason = "真隨機摸牌";
     if (ENG.forceTenho && pl.firstDraw && s === 0){
@@ -3425,8 +3425,8 @@ function biasedPlayerDraw(){
       }
       if (fTile){
         ENG.forceTenho = false;
-        ENG.lastDrawReason = "工程強制天胡";
-        engLog("摸牌判定", "真實日麻真隨機中，工程強制天胡優先：摸到" +
+        ENG.lastDrawReason = "DEV強制天胡";
+        engLog("摸牌判定", "真實日麻真隨機中，DEV強制天胡優先：摸到" +
           tileName(fTile.t));
         return fTile;
       }
@@ -3446,7 +3446,7 @@ function biasedPlayerDraw(){
       if (pl.firstDraw){
         /* 第一摸胡牌（天和／地和）改由「天胡機率」控制，正式預設 1% 稀有彩蛋 */
         pWin = ENG.forceTenho ? 1 : DIFF.tenho / 100;
-        firstNote = ENG.forceTenho ? "（工程強制天胡）"
+        firstNote = ENG.forceTenho ? "（DEV強制天胡）"
                                    : "（天胡機率 " + DIFF.tenho + "%）";
         if (ENG.forceTenho) ENG.forceTenho = false;
       }
@@ -3586,7 +3586,7 @@ function oppDiscardChoice(){
   var opp = G.players[1];
   var counts = countsOf(opp.hand);
   /* careless: sometimes throws the player's winning tile
-     （小櫻最常放槍、莉莉絲最少；實際機率再乘工程模式放槍倍率） */
+     （小櫻最常放槍、莉莉絲最少；實際機率再乘DEV放槍倍率） */
   var ai = opponentChar().ai;
   var waits = playerWaits();
   var giftTile = waits.length
@@ -3600,15 +3600,15 @@ function oppDiscardChoice(){
     engLog("放槍判定", oppShortName() + "手上有你的等待牌" + tileName(giftTile.t) +
       " 放槍率 " + engPct(pGift) + "（角色" + engPct(ai.gift) + "×倍率" +
       DIFF.giftRate + "%）骰 " + engPct(giftDice) + " → " +
-      (forced ? "工程強制放槍" : willGift ? "放槍！" : "不放槍"));
+      (forced ? "DEV強制放槍" : willGift ? "放槍！" : "不放槍"));
     if (willGift){
       ENG.stats.giftHits++;
       if (forced){ ENG.stats.giftForced++; ENG.forceGift = false; }
       return { tile: giftTile, riichi: false,
-               reason: forced ? "工程強制放槍" : "放槍給你" };
+               reason: forced ? "DEV強制放槍" : "放槍給你" };
     }
   } else if (ENG.forceGift && waits.length && !giftTile){
-    engLog("放槍判定", "工程強制放槍指定中，但" + oppShortName() +
+    engLog("放槍判定", "DEV強制放槍指定中，但" + oppShortName() +
       "手上沒有你的等待牌，這打放不了");
   }
   /* 防守：你聽牌時，對手有機會改打安全牌（避開你的等待牌） */
@@ -3636,7 +3636,7 @@ function oppDiscardChoice(){
         "% 骰" + engPct(defDice) + "）");
     }
   }
-  /* riichi（實際機率乘工程模式立直倍率） */
+  /* riichi（實際機率乘DEV立直倍率） */
   var canRiichi = !opp.riichi && G.scores[1] >= 1000 && G.wall.length >= 2;
   if (canRiichi){
     var tenpaiDiscards = [];
@@ -4603,7 +4603,7 @@ function describeDiscard(a){
    槓（暗槓・明槓・加槓，含可槓又可立直）／榮和・自摸・見逃／
    吃碰槓後打牌（含食替不可打標示）。
    評分重用 analyzeDiscardList／evalWaitRoute，和打牌推薦同一把尺；
-   結果依狀態快取，工程模式 log 每個決策狀態只記一次。
+   結果依狀態快取，DEV log 每個決策狀態只記一次。
    ============================================================ */
 var DECISION_CACHE = { key: null, value: null };
 
@@ -6690,7 +6690,7 @@ function refreshDiffUI(){
         "<br>成就照常解鎖，每日任務獎勵不套倍率。";
     }
   } else if (SAVE.diffId === "custom"){
-    note.innerHTML = "目前是工程模式的<b>自訂</b>難度（星塵幣 ×1）。" +
+    note.innerHTML = "目前是DEV的<b>自訂</b>難度（星塵幣 ×1）。" +
       "點上面任一檔就切回五檔難度；選越難，半莊結算倍率越高。";
   } else {
     note.innerHTML = "選越難，對手越會打，但半莊結算星塵幣倍率越高。" +
@@ -7144,7 +7144,7 @@ function buildYakuList(){
 
 
 /* ============================================================
-   工程模式 UI：Ctrl+Shift+E → 密碼門 → 左下角可拖移／縮放視窗
+   DEV UI：密碼門 → 左下角可拖移／縮放視窗
    分頁：難度滑桿／訊息 log／測試工具／統計
    ============================================================ */
 var engEls = {};
@@ -7197,7 +7197,7 @@ function engCopyText(text, btn){
     else if (btn){
       var old = btn.textContent;
       btn.textContent = "複製失敗，請看 log";
-      engLog("工程", "複製失敗，內容如下：\n" + text);
+      engLog("DEV", "複製失敗，內容如下：\n" + text);
       setTimeout(function(){ btn.textContent = old; }, 2000);
     }
   }
@@ -7209,7 +7209,7 @@ function initEng(){
   if (typeof document === "undefined" || engEls.panel) return;
   buildEngDOM();
   document.addEventListener("keydown", engKeydown, true);
-  engLog("工程", "星盤立直麻將 " + GAME_VERSION + " 頁面載入，難度=" +
+  engLog("DEV", "星盤立直麻將 " + GAME_VERSION + " 頁面載入，難度=" +
     diffPresetName() + "（星塵幣 " +
     coinRateText(diffCoinRate(currentDiffPresetId())) +
     "，玩家選擇：" + diffShortName(SAVE.diffId) +
@@ -7217,8 +7217,8 @@ function initEng(){
       diffShortName(SAVE.match.diffId || "easy") : "") +
     "；" + diffShortText() + "）");
   if (diffPresetName() === "自訂")
-    engLog("工程", "注意：目前是工程自訂難度（星塵幣 ×1），" +
-      "按 Ctrl+Shift+E 可在難度分頁恢復預設，或在開始畫面選五檔難度");
+    engLog("DEV", "注意：目前是DEV自訂難度（星塵幣 ×1），" +
+      "可在 DEV 難度分頁恢復預設，或在開始畫面選五檔難度");
 }
 function engKeydown(e){
   var isE = e.code === "KeyE" || e.key === "e" || e.key === "E";
@@ -7255,15 +7255,15 @@ function submitEngPassword(){
       ENG.authed = true; /* 只記在本次開頁面，重新整理要重輸 */
       hideEngGate();
       openEngPanel();
-      engLog("工程", "密碼驗證通過，工程模式開啟");
+      engLog("DEV", "密碼驗證通過，DEV開啟");
     } else {
-      engEls.gateErr.textContent = "密碼錯誤，工程模式不開啟";
+      engEls.gateErr.textContent = "密碼錯誤，DEV不開啟";
       engEls.gateInput.value = "";
       engEls.gateInput.focus();
       engEls.gateBox.classList.remove("shake");
       void engEls.gateBox.offsetWidth; /* 重新觸發晃動動畫 */
       engEls.gateBox.classList.add("shake");
-      engLog("工程", "密碼輸入錯誤，拒絕開啟工程模式");
+      engLog("DEV", "密碼輸入錯誤，拒絕開啟DEV");
     }
   });
 }
@@ -7280,7 +7280,7 @@ function closeEngPanel(){
   saveEngPanelPos();
   engEls.panel.classList.remove("show");
   ENG.panelOpen = false;
-  engLog("工程", "工程模式視窗關閉（再按 Ctrl+Shift+E 開啟，本次不用重輸密碼）");
+  engLog("DEV", "DEV 視窗關閉（本次不用重輸密碼）");
 }
 function applyEngPanelPos(){
   var panel = engEls.panel, p = ENG.panelPos || {};
@@ -7351,7 +7351,7 @@ function updateEngEffective(){
     engPct(eff.winDrawRiichi) + "</b>）<br>" +
     (isRealRandomMode()
       ? "<b>真實日麻真隨機</b>：雙方隨機發13張、寶牌隨機翻、摸牌偏向0、對手不弱化" +
-        "（起手/主題/天胡/摸牌偏向滑桿不作用；工程指定下一局仍優先）"
+        "（起手/主題/天胡/摸牌偏向滑桿不作用；DEV指定下一局仍優先）"
       : "天胡整體機率約 <b>" + (Math.round(DIFF.tenpaiStart * DIFF.tenho / 100 * 10) / 10) +
         "%</b>（聽牌起手 " + DIFF.tenpaiStart + "% × 天胡 " + DIFF.tenho + "%）");
 }
@@ -7413,7 +7413,7 @@ function engStatsCalc(){
 function engStatsReport(){
   var c = engStatsCalc();
   return [
-    "星盤立直麻將 工程統計（" + new Date().toLocaleString("zh-TW", { hour12: false }) + "）",
+    "星盤立直麻將 DEV統計（" + new Date().toLocaleString("zh-TW", { hour12: false }) + "）",
     "難度預設：" + diffPresetName() + "（" + diffShortText() + "）",
     "測試時間：" + c.elapsedMin + " 分鐘",
     "已發牌局數：" + c.hands,
@@ -7510,7 +7510,7 @@ function engRefreshWalletUI(){
 function engNeedGame(){
   if (G && G.players) return true;
   engToolStatus("還沒開始對局，先按「開始對局」再用這個工具。");
-  engLog("工程", "測試工具操作失敗：尚未開始對局");
+  engLog("DEV", "測試工具操作失敗：尚未開始對局");
   return false;
 }
 function engApplyPendingFromSelects(){
@@ -7520,7 +7520,7 @@ function engApplyPendingFromSelects(){
       : ENG_THEME_NAMES[ENG.pending.theme] || ENG.pending.theme) +
     "、起手=" + engStartLabel(ENG.pending.start) + "（只用一次）";
   engToolStatus(msg);
-  engLog("工程", msg);
+  engLog("DEV", msg);
   updateEngLive();
 }
 function engToolAction(act, btn){
@@ -7530,7 +7530,7 @@ function engToolAction(act, btn){
     if (!preset) return;
     setDiffValues(preset.diff);
     saveEngSettings();
-    SAVE.diffId = preset.id; /* 工程改預設 = 改玩家難度選擇 */
+    SAVE.diffId = preset.id; /* DEV改預設 = 改玩家難度選擇 */
     if (G && G.players) G.realRandom = preset.id === "real";
     persistSave();
     refreshEngSliders();
@@ -7542,7 +7542,7 @@ function engToolAction(act, btn){
   switch (act){
     case "copyDiff":
       engCopyText(diffSummaryText(), btn);
-      engLog("工程", "已複製目前難度設定");
+      engLog("DEV", "已複製目前難度設定");
       break;
     case "resetDiff":
       setDiffValues(DIFF_DEFAULT);
@@ -7561,12 +7561,12 @@ function engToolAction(act, btn){
       ENG.logLines = [];
       engEls.logRenderedTotal = ENG.logTotal;
       renderEngLog(true);
-      engLog("工程", "訊息已清除");
+      engLog("DEV", "訊息已清除");
       break;
     case "pauseLog":
       ENG.logPaused = !ENG.logPaused;
       updateEngLogCount();
-      engLog("工程", ENG.logPaused ? "暫停記錄 log" : "繼續記錄 log");
+      engLog("DEV", ENG.logPaused ? "暫停記錄 log" : "繼續記錄 log");
       break;
     case "coins1000": case "coins10000":
       n = act === "coins1000" ? 1000 : 10000;
@@ -7576,7 +7576,7 @@ function engToolAction(act, btn){
       engRefreshWalletUI();
       engToolStatus("已加 🪙" + fmtScore(n) + "，錢包 🪙" + fmtScore(walletCoins()) +
         "（會寫進存檔，匯出存檔碼也會帶著）");
-      engLog("工程", "測試加幣 +" + fmtScore(n) + "（錢包 🪙" + fmtScore(walletCoins()) + "）");
+      engLog("DEV", "測試加幣 +" + fmtScore(n) + "（錢包 🪙" + fmtScore(walletCoins()) + "）");
       break;
     case "unlockAll":
       SAVE_CLEARED = false;
@@ -7590,14 +7590,14 @@ function engToolAction(act, btn){
       applyShopVisuals();
       engRefreshWalletUI();
       engToolStatus("收集冊全解鎖（新解鎖 " + unlocked + " 件，會寫進存檔）");
-      engLog("工程", "收集冊全解鎖，新解鎖 " + unlocked + " 件");
+      engLog("DEV", "收集冊全解鎖，新解鎖 " + unlocked + " 件");
       break;
     case "questReset":
       SAVE.daily = freshDaily();
       persistSave();
       engRefreshWalletUI();
       engToolStatus("今日任務已重置（已拿到的星塵幣不會扣回）");
-      engLog("工程", "重置今日每日任務");
+      engLog("DEV", "重置今日每日任務");
       break;
     case "questComplete":
       var d = ensureDaily();
@@ -7608,7 +7608,7 @@ function engToolAction(act, btn){
       persistSave();
       engRefreshWalletUI();
       engToolStatus("今日任務已標記全完成（不發星塵幣，要錢用上面的加幣）");
-      engLog("工程", "今日每日任務標記全完成（不發幣）");
+      engLog("DEV", "今日每日任務標記全完成（不發幣）");
       break;
     case "applyPending":
       engApplyPendingFromSelects();
@@ -7617,7 +7617,7 @@ function engToolAction(act, btn){
       ENG.pending = null;
       ENG.forceTenho = false;
       engToolStatus("已清除下一局指定");
-      engLog("工程", "清除下一局指定");
+      engLog("DEV", "清除下一局指定");
       updateEngLive();
       break;
     case "forceTenho": case "forceTenpai": case "forceNormal":
@@ -7630,24 +7630,24 @@ function engToolAction(act, btn){
       engApplyPendingFromSelects();
       el("resultOverlay").classList.remove("show");
       el("startOverlay").classList.remove("show");
-      engLog("工程", "立刻用指定重發本局（點數、莊家、局數不變）");
+      engLog("DEV", "立刻用指定重發本局（點數、莊家、局數不變）");
       startHand();
       break;
     case "toggleOppHand":
       ENG.showOppHand = !ENG.showOppHand;
-      engLog("工程", (ENG.showOppHand ? "顯示" : "隱藏") + "對手手牌");
+      engLog("DEV", (ENG.showOppHand ? "顯示" : "隱藏") + "對手手牌");
       if (G && G.players) render(); else updateEngLive();
       break;
     case "toggleWall":
       ENG.showWall = !ENG.showWall;
-      engLog("工程", (ENG.showWall ? "顯示" : "隱藏") + "牌山");
+      engLog("DEV", (ENG.showWall ? "顯示" : "隱藏") + "牌山");
       updateEngLive();
       break;
     case "forceGift":
       if (!engNeedGame()) break;
       ENG.forceGift = true;
       engToolStatus("已指定：你聽牌時，" + oppShortName() + "下一打必放槍");
-      engLog("工程", "指定對手下一打放槍（你聽牌且她手上有等待牌時生效）");
+      engLog("DEV", "指定對手下一打放槍（你聽牌且她手上有等待牌時生效）");
       updateEngLive();
       break;
     case "jumpSouth4":
@@ -7655,7 +7655,7 @@ function engToolAction(act, btn){
       G.handNo = 8;
       render();
       engToolStatus("已跳到南4局（本局繼續打完，莊家換人就結算半莊）");
-      engLog("工程", "跳到南4局");
+      engLog("DEV", "跳到南4局");
       break;
     case "applyScores":
       if (!engNeedGame()) break;
@@ -7670,7 +7670,7 @@ function engToolAction(act, btn){
       render();
       engToolStatus("點數已設定：你 " + fmtScore(G.scores[0]) + "／" +
         oppShortName() + " " + fmtScore(G.scores[1]));
-      engLog("工程", "設定點數：你 " + fmtScore(G.scores[0]) + "／" +
+      engLog("DEV", "設定點數：你 " + fmtScore(G.scores[0]) + "／" +
         oppShortName() + " " + fmtScore(G.scores[1]));
       break;
     case "endMatch":
@@ -7689,24 +7689,24 @@ function engToolAction(act, btn){
       });
       LAST_QUEST_REWARDS = recordDailyProgress("match", 1);
       LAST_MATCH_REWARD = settleMatchReward();
-      engLog("工程", "直接結束半莊看結算（最終點數 你 " + fmtScore(G.scores[0]) +
+      engLog("DEV", "直接結束半莊看結算（最終點數 你 " + fmtScore(G.scores[0]) +
         "／" + oppShortName() + " " + fmtScore(G.scores[1]) + "）");
       render();
       showRyuukyokuResult(tenpai, 0);
       break;
     case "toggleSpeed":
       ENG.speed20 = !ENG.speed20;
-      engLog("工程", "測試速度 ×20 " + (ENG.speed20 ? "開啟" : "關閉"));
+      engLog("DEV", "測試速度 ×20 " + (ENG.speed20 ? "開啟" : "關閉"));
       if (G && G.players) render(); else updateEngLive();
       break;
     case "copyStats":
       engCopyText(engStatsReport(), btn);
-      engLog("工程", "已複製統計報告");
+      engLog("DEV", "已複製統計報告");
       break;
     case "resetStats":
       ENG.stats = freshEngStats();
       renderEngStats();
-      engLog("工程", "統計已重置");
+      engLog("DEV", "統計已重置");
       break;
   }
 }
@@ -7716,10 +7716,10 @@ function buildEngDOM(){
   gate.className = "eng-gate";
   gate.innerHTML =
     '<div class="eng-gate-box" id="engGateBox">' +
-    "<h2>🔧 工程模式</h2>" +
-    '<div class="sub">輸入密碼開啟工程模式<br>（同一次開頁面驗證過就不用重輸，重新整理要再輸一次）</div>' +
+    "<h2>🔧 DEV</h2>" +
+    '<div class="sub">輸入密碼開啟DEV<br>（同一次開頁面驗證過就不用重輸，重新整理要再輸一次）</div>' +
     '<input id="engGateInput" type="password" inputmode="numeric" autocomplete="off" ' +
-    'placeholder="••••" aria-label="工程模式密碼">' +
+    'placeholder="••••" aria-label="DEV密碼">' +
     '<div class="eng-gate-err" id="engGateErr" aria-live="polite"></div>' +
     '<div class="eng-gate-btns">' +
     '<button class="eng-btn" id="engGateCancel">取消</button>' +
@@ -7739,7 +7739,7 @@ function buildEngDOM(){
     if (e.target === gate) hideEngGate();
   });
 
-  /* ---- 工程視窗 ---- */
+  /* ---- DEV視窗 ---- */
   var themeOptions = '<option value="random">隨機主題</option>' +
     '<option value="plain">普通牌型</option>' +
     Object.keys(ENG_THEME_NAMES).filter(function(k){ return k !== "plain"; })
@@ -7749,10 +7749,10 @@ function buildEngDOM(){
   var panel = document.createElement("div");
   panel.className = "eng-panel";
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "工程模式");
+  panel.setAttribute("aria-label", "DEV");
   panel.innerHTML =
     '<div class="eng-head" id="engHead">' +
-    '<span class="eng-title">🔧 工程模式</span>' +
+    '<span class="eng-title">🔧 DEV</span>' +
     '<button id="engMinBtn" title="最小化" aria-label="最小化">—</button>' +
     '<button id="engCloseBtn" title="關閉（Esc）" aria-label="關閉">✕</button>' +
     "</div>" +
@@ -8482,7 +8482,7 @@ function initUI(){
     pressTile(+btn.getAttribute("data-idx"));
   });
   /* 點手牌外空白處取消選取：按鈕、連結、輸入欄、說明欄、浮層、
-     工程面板、任務提示等可互動區域不算空白，照常執行原功能。 */
+     DEV面板、任務提示等可互動區域不算空白，照常執行原功能。 */
   document.addEventListener("click", function(e){
     if (!G || G.selected < 0) return;
     var t = e.target;
@@ -8565,7 +8565,7 @@ function initUI(){
      S 胡牌（能胡優先、不能胡=下移）、Q 吃、Z 碰、E 槓、
      C 取消選取、R 跳過/取消、F 全文、G 鍵盤說明。
      不能用的動作鍵按了安靜沒反應（不跳提醒、不出聲）；
-     打字輸入/浮層/工程模式時停用；立直自動摸打時動作鍵無效。
+     打字輸入/浮層/DEV時停用；立直自動摸打時動作鍵無效。
      ============================================================ */
   function kbEnabledActs(){
     var btns = el("actions").querySelectorAll("button[data-act]:not([disabled])");
@@ -8590,7 +8590,7 @@ function initUI(){
     render();
   }
   document.addEventListener("keydown", function(e){
-    if (e.ctrlKey || e.metaKey || e.altKey) return; /* Ctrl+Shift+E 工程模式不干擾 */
+    if (e.ctrlKey || e.metaKey || e.altKey) return; /* DEV 快捷鍵不干擾 */
     var t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
               t.tagName === "SELECT" || t.isContentEditable)) return;
@@ -8764,7 +8764,7 @@ function initUI(){
     el("resultOverlay").classList.remove("show");
     nextHand();
   });
-  initEng(); /* 工程模式：Ctrl+Shift+E → 密碼門 */
+  initEng(); /* DEV：密碼門 */
 }
 if (typeof document !== "undefined") initUI();
 if (typeof module !== "undefined" && module.exports){
